@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoomGo.com - Your Next Trip Start Here</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <style>
+    .home-hero {
+      min-height: 520px;
+      height: 62vh;
+      max-height: 620px;
+      cursor: default;
+    }
+
+    .hero-static-note {
+      font-size: 15.5px;
+      line-height: 1.65;
+      font-weight: 500;
+      color: #1c2230;
+      max-width: 680px;
+    }
+
+    .quick-filter-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .filter-chip {
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(94, 131, 174, 0.35);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      color: #141744;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .filter-chip:hover,
+    .filter-chip.is-active {
+      background: #5E83AE;
+      border-color: #5E83AE;
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(94, 131, 174, 0.28);
+    }
+
+    /* 酒店卡片推荐区：完整显示所有卡片、不裁切边缘，带层叠与选中/悬停动画 */
+    .showcase-stage-wrap {
+      max-width: 1280px;
+      margin: 52px auto 0;
+      padding: 0 28px;
+    }
+
+    .showcase-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .showcase-sub {
+      font-size: 13.5px;
+      color: #555f73;
+      margin-top: 6px;
+    }
+
+    .card-carousel-track {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 440px;
+      padding: 20px 24px 28px;
+      overflow-x: auto;
+      overflow-y: visible;
+      scrollbar-width: none;
+    }
+
+    .card-carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* 5张卡片总宽控制在容器内，适度重叠且首尾完整可见 */
+    .p2-hotel-card {
+      position: relative;
+      width: 236px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border-radius: 22px;
+      overflow: hidden;
+      color: #121622;
+      border: 1px solid rgba(94, 131, 174, 0.18);
+      box-shadow: 0 12px 28px rgba(20, 23, 68, 0.09);
+      margin-left: -18px;
+      transform: scale(0.95) translateY(6px);
+      opacity: 0.92;
+      z-index: 1;
+      cursor: pointer;
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        margin 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.32s ease,
+        box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .p2-hotel-card:first-child {
+      margin-left: 0;
+    }
+
+    .p2-hotel-card.is-featured,
+    .p2-hotel-card:hover {
+      transform: scale(1.07) translateY(-10px);
+      opacity: 1;
+      z-index: 10;
+      margin-left: 10px;
+      margin-right: 10px;
+      box-shadow:
+        0 24px 46px rgba(94, 131, 174, 0.26),
+        0 0 0 2px rgba(94, 131, 174, 0.45);
+    }
+
+    .p2-hotel-card:first-child.is-featured,
+    .p2-hotel-card:first-child:hover {
+      margin-left: 0;
+      margin-right: 14px;
+    }
+
+    .p2-hotel-card:last-child.is-featured,
+    .p2-hotel-card:last-child:hover {
+      margin-left: 14px;
+      margin-right: 0;
+    }
+
+    /* ZUS 风格斜向微光扫过 */
+    .p2-hotel-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 22%,
+        rgba(255, 255, 255, 0.42) 50%,
+        transparent 78%
+      );
+      transform: translateX(-135%);
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .p2-hotel-card:hover::after {
+      transform: translateX(135%);
+    }
+
+    .p2-card-img-box {
+      position: relative;
+      height: 152px;
+      overflow: hidden;
+      border-bottom-left-radius: 18px;
+      border-bottom-right-radius: 18px;
+    }
+
+    .p2-card-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .p2-hotel-card:hover .p2-card-img-box img,
+    .p2-hotel-card.is-featured .p2-card-img-box img {
+      transform: scale(1.06);
+    }
+
+    .p2-card-body {
+      padding: 13px 15px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .p2-card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #11141d;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p2-card-loc {
+      font-size: 10.5px;
+      color: #4b5563;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p2-card-desc-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #11141d;
+      margin-top: 2px;
+    }
+
+    .p2-card-desc {
+      font-size: 10.5px;
+      line-height: 1.42;
+      color: #5b6376;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 44px;
+    }
+
+    .p2-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding-top: 6px;
+      border-top: 1px solid #eef1f6;
+      text-align: center;
+    }
+
+    .p2-metric-name {
+      font-size: 9.5px;
+      color: #6b7280;
+    }
+
+    .p2-metric-val {
+      font-size: 11px;
+      font-weight: 800;
+      color: #2667b8;
+      margin-top: 1px;
+    }
+
+    .p2-card-footer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-top: 5px;
+    }
+
+    .p2-price-label {
+      font-size: 9.5px;
+      color: #6b7280;
+    }
+
+    .p2-price-val {
+      font-size: 16px;
+      font-weight: 900;
+      color: #111318;
+      line-height: 1.1;
+    }
+
+    .p2-plane-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #141720;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(20, 23, 32, 0.22);
+      transition: transform 0.25s ease, background-color 0.25s ease;
+    }
+
+    .p2-plane-btn:hover {
+      background: #5E83AE;
+      transform: scale(1.1) rotate(12deg);
+    }
+
+    @media (max-width: 1180px) {
+      .card-carousel-track {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .p2-hotel-card {
+        width: 248px;
+        margin-left: 0 !important;
+        margin-right: 12px !important;
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body data-page="home">
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+ <header class="navbar">
+    <a href="index.html" class="logo" aria-label="RoomGo.com">
+      <img
+        src="images/logo.png"
+        alt="RoomGo.com"
+        class="logo-img"
+      />
+    </a>
+
+    <nav class="nav-pill" aria-label="主导航">
+      <button type="button" class="nav-item active" data-nav="stays" data-i18n="navStays" aria-current="page">Stays</button>
+      <button type="button" class="nav-item" data-nav="menu" data-i18n="navMenu">Menu</button>
+      <button type="button" class="nav-item" data-nav="about" data-i18n="navAbout">About</button>
+      <button type="button" class="nav-item" data-nav="contact" data-i18n="navContact">Contact us</button>
+    </nav>
+
+    <div class="nav-actions">
+      <button
+        type="button"
+        class="icon-btn"
+        id="openDisplayModalBtn"
+        title="显示设置 / Display settings"
+        aria-label="显示设置"
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="9.5" />
+          <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
+          <line x1="2.8" y1="9" x2="21.2" y2="9" />
+          <line x1="2.8" y1="15" x2="21.2" y2="15" />
+        </svg>
+      </button>
+
+      <button type="button" class="signin-btn" id="signInBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6" />
+        </svg>
+        <span data-i18n="signIn">Sign-In</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-content" id="top">
+    <section class="hero-banner home-hero">
+      <img
+        class="bg-img parallax-img"
+        data-speed="0.22"
+        src="https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=1600&q=80"
+        alt="城市地标与天际线"
+      />
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-ambient-glow" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <span class="hero-eyebrow" data-i18n="homeEyebrow">ROOMGO HOTEL &amp; STAY DISCOVERY</span>
+        <h1 class="section-title hero-title" data-i18n="homeTitle">- Your Next Trip Start Here -</h1>
+        <p class="hero-static-note" data-i18n="homeHeroNote">
+          精选城市套房、海景度假公寓与温泉旅宿 —— 滑动探索、一键收藏，点击预订自动记录至 Recently Reviewed。
+        </p>
+
+        <form class="search-capsule" id="homeSearchForm">
+          <div class="search-field">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2667b8" stroke-width="2">
+                <path d="M12 21s7-5.5 7-11.5a7 7 0 1 0-14 0C5 15.5 12 21 12 21z" />
+                <circle cx="12" cy="9.5" r="2.5" />
+              </svg>
+            </span>
+            <div class="search-input-group">
+              <label for="destInput" data-i18n="searchDest">Destination</label>
+              <input
+                id="destInput"
+                type="text"
+                placeholder="Where u want to go"
+                data-i18n-placeholder="searchDestPlaceholder"
+              />
+            </div>
+          </div>
+
+          <span class="search-divider" aria-hidden="true"></span>
+
+          <div class="search-field">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2667b8" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="3" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </span>
+            <div class="search-input-group">
+              <label for="dateInput" data-i18n="searchDate">Add date</label>
+              <input
+                id="dateInput"
+                type="text"
+                placeholder="Check-in — Check-out"
+                data-i18n-placeholder="searchDatePlaceholder"
+              />
+            </div>
+          </div>
+
+          <span class="search-divider" aria-hidden="true"></span>
+
+          <div class="search-field">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2667b8" stroke-width="2">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M5 20c0-3.5 3.2-6 7-6s7 2.5 7 6" />
+              </svg>
+            </span>
+            <div class="search-input-group">
+              <label for="guestInput" data-i18n="searchGuest">Add person</label>
+              <input
+                id="guestInput"
+                type="text"
+                placeholder="2 adults · 1 room"
+                data-i18n-placeholder="searchGuestPlaceholder"
+              />
+            </div>
+          </div>
+
+          <button type="submit" class="find-room-btn" data-i18n="findRoom">Find a Room</button>
+        </form>
+
+        <div class="quick-filter-strip" id="quickCityFilters">
+          <button type="button" class="filter-chip is-active" data-city="" data-i18n="filterAll">全部精选</button>
+          <button type="button" class="filter-chip" data-city="Melaka">Melaka</button>
+          <button type="button" class="filter-chip" data-city="Ipoh">Ipoh</button>
+          <button type="button" class="filter-chip" data-city="Kuala Lumpur">Kuala Lumpur</button>
+          <button type="button" class="filter-chip" data-city="Penang">Penang</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="showcase-stage-wrap">
+      <div class="showcase-head">
+        <div>
+          <span class="eyebrow-pill" data-i18n="destEyebrow">CURATED GETAWAYS</span>
+          <h2 class="subpage-heading" data-i18n="destHeading">Featured Destinations &amp; Stays</h2>
+          <p class="showcase-sub" data-i18n="homeCardTip">
+            鼠标悬停或点击卡片可将其放大聚焦；点击右上角爱心点赞/取消赞，点击卡片或右下角 ✈ 将自动记录至 Recently Reviewed。
+          </p>
+        </div>
+
+        <div class="quick-links-bar">
+          <a href="favourite.html" class="ghost-pill-btn" data-i18n="goFavourite">Your Favourite ♥</a>
+          <a href="recently-reviewed.html" class="ghost-pill-btn" data-i18n="goReviewed">Recently Reviewed 🕒</a>
+        </div>
+      </div>
+
+      <div class="card-carousel-track" id="homeFeaturedHotels"></div>
+    </section>
+
+    <section class="deals-carousel-section" id="malaysiaDealsSection">
+      <div class="deals-header-row">
+        <div>
+          <h2 class="deals-section-title" data-i18n="dealsTitle">Sale: Up to 50% off select stays</h2>
+          <p class="deals-section-sub" data-i18n="dealsSub">Showing deals across 50+ stays in Malaysia · Click → for more</p>
+        </div>
+        <span class="deals-counter-pill" id="dealsCounterPill">50 Hotels · MY</span>
+      </div>
+
+      <div class="deals-viewport-wrap">
+        <button
+          type="button"
+          class="deals-prev-btn"
+          id="dealsPrevBtn"
+          aria-label="Previous hotels"
+          title="Previous hotels"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+
+        <div class="deals-track" id="malaysiaDealsTrack"></div>
+
+        <button
+          type="button"
+          class="deals-next-btn"
+          id="dealsNextBtn"
+          aria-label="More hotels"
+          title="More hotels"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="./js/script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const chips = document.querySelectorAll('#quickCityFilters .filter-chip');
+      const destInput = document.getElementById('destInput');
+      const searchForm = document.getElementById('homeSearchForm');
+
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          chips.forEach((c) => c.classList.remove('is-active'));
+          chip.classList.add('is-active');
+          if (destInput) destInput.value = chip.dataset.city || '';
+          if (searchForm) searchForm.dispatchEvent(new Event('submit', { cancelable: true }));
+        });
+      });
+    });
+  </script>
+</body>
+</html>

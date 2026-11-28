@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Favourite - RoomGo.com</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body data-page="favourite">
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <a href="index.html" class="logo" aria-label="RoomGo.com">
+      <img
+        src="https://dummyimage.com/160x48/2667b8/ffffff&text=RoomGo.com"
+        alt="RoomGo.com"
+        class="logo-img"
+      />
+    </a>
+
+    <nav class="nav-pill" aria-label="主导航">
+      <button type="button" class="nav-item" data-nav="stays" data-i18n="navStays">Stays</button>
+      <button type="button" class="nav-item active" data-nav="menu" data-i18n="navMenu" aria-current="page">Menu</button>
+      <button type="button" class="nav-item" data-nav="about" data-i18n="navAbout">About</button>
+      <button type="button" class="nav-item" data-nav="contact" data-i18n="navContact">Contact us</button>
+    </nav>
+
+    <div class="nav-actions">
+      <button
+        type="button"
+        class="icon-btn"
+        id="openDisplayModalBtn"
+        title="显示设置 / Display settings"
+        aria-label="显示设置"
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="9.5" />
+          <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
+          <line x1="2.8" y1="9" x2="21.2" y2="9" />
+          <line x1="2.8" y1="15" x2="21.2" y2="15" />
+        </svg>
+      </button>
+
+      <button type="button" class="signin-btn" id="signInBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6" />
+        </svg>
+        <span data-i18n="signIn">Sign-In</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-content" id="top">
+    <section class="hero-banner subpage-hero">
+      <img
+        class="bg-img parallax-img"
+        data-speed="0.2"
+        src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1600&q=80"
+        alt="飞机起飞仰拍"
+      />
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-ambient-glow" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <a href="menu.html" class="back-crumb">← <span data-i18n="backToMenu">Back to Menu</span></a>
+        <h1 class="section-title hero-title" data-i18n="favTitle">- Your Favourite -</h1>
+        <p class="typewriter-text" data-typewriter-key="favPageNote">
+          你点赞收藏的酒店都在这里 —— 支持随时点赞/取消赞，点击卡片或 BOOKING 即可记录浏览。
+        </p>
+      </div>
+    </section>
+
+    <section class="hotel-feed-section">
+      <div class="feed-toolbar">
+        <div>
+          <span class="eyebrow-pill">SAVED COLLECTION</span>
+          <h2 class="feed-heading" data-i18n="favHeading">Saved Hotels &amp; Suites</h2>
+          <p class="feed-subnote" data-i18n="favSubnote">
+            点击图片右上角爱心可点赞或取消赞；点击酒店卡片或 BOOKING 将自动出现在 Recently Reviewed。
+          </p>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <a href="index.html" class="ghost-pill-btn">+ Browse More Stays</a>
+          <span class="count-badge" id="favCountBadge">0 间收藏</span>
+        </div>
+      </div>
+
+      <div class="hotel-list" id="favouriteHotelList"></div>
+    </section>
+  </main>
+
+  <script src="./js/script.js"></script>
+</body>
+</html>
