@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile &amp; Bookings — RoomGo.com</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="rg-profile-body">
+  <!-- 顶部导航保持与全站完全一致 -->
+  <header class="navbar">
+    <a href="index.html" class="logo" aria-label="RoomGo.com">
+      <img
+        src="images/logo.png"
+        alt="RoomGo.com"
+        class="logo-img"
+      />
+    </a>
+
+    <nav class="nav-pill" aria-label="主导航">
+      <button type="button" class="nav-item active" data-nav="stays" data-i18n="navStays" aria-current="page">Stays</button>
+      <button type="button" class="nav-item" data-nav="menu" data-i18n="navMenu">Menu</button>
+      <button type="button" class="nav-item" data-nav="about" data-i18n="navAbout">About</button>
+      <button type="button" class="nav-item" data-nav="contact" data-i18n="navContact">Contact us</button>
+    </nav>
+
+    <div class="nav-actions">
+      <button
+        type="button"
+        class="icon-btn"
+        id="openDisplayModalBtn"
+        title="显示设置 / Display settings"
+        aria-label="显示设置"
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="9.5" />
+          <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
+          <line x1="2.8" y1="9" x2="21.2" y2="9" />
+          <line x1="2.8" y1="15" x2="21.2" y2="15" />
+        </svg>
+      </button>
+
+      <button type="button" class="signin-btn" id="signInBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6" />
+        </svg>
+        <span data-i18n="signIn">Sign-In</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="rg-prof-container">
+    <!-- 左侧：会员名片 + 菜单切换 -->
+    <aside class="rg-prof-sidebar">
+      <div class="rg-prof-usercard">
+        <div class="rg-prof-avatar" id="rgProfAvatar">RG</div>
+        <h1 class="rg-prof-name" id="rgProfDisplayName">RoomGo Traveler</h1>
+        <p class="rg-prof-email" id="rgProfDisplayEmail">member@roomgo.com</p>
+        <span class="rg-prof-tier-badge" id="rgProfTierBadge" data-i18n="profTierBadge">✨ RoomGo Silver Member</span>
+
+        <div class="rg-prof-stats">
+          <div>
+            <strong id="rgStatBookings">0</strong>
+            <span data-i18n="profStatBookings">Bookings</span>
+          </div>
+          <div>
+            <strong id="rgStatSaved">0</strong>
+            <span data-i18n="profStatSaved">Saved</span>
+          </div>
+          <div>
+            <strong id="rgStatPoints">250</strong>
+            <span data-i18n="profStatPoints">Points</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="rg-prof-menu" aria-label="Profile sections">
+        <button type="button" class="rg-prof-tab active" data-tab="bookings">
+          <span>🧳 <span data-i18n="profTabBookings">My Bookings</span></span>
+          <span class="rg-prof-count" id="rgTabBookingCount">0</span>
+        </button>
+        <button type="button" class="rg-prof-tab" data-tab="details">
+          <span>🪪 <span data-i18n="profTabDetails">Personal Details</span></span>
+        </button>
+        <button type="button" class="rg-prof-tab" data-tab="saved">
+          <span>❤️ <span data-i18n="profTabSaved">Saved &amp; Recent</span></span>
+          <span class="rg-prof-count" id="rgTabSavedCount">0</span>
+        </button>
+        <button type="button" class="rg-prof-tab" data-tab="rewards">
+          <span>🎁 <span data-i18n="profTabRewards">Rewards &amp; Perks</span></span>
+        </button>
+        <button type="button" class="rg-prof-tab danger" id="rgProfSignOutBtn">
+          <span>🚪 <span data-i18n="profSignOut">Sign Out</span></span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- 右侧：内容面板 -->
+    <section class="rg-prof-main">
+      <!-- 面板 1：My Bookings -->
+      <div class="rg-prof-panel active" id="panel-bookings">
+        <div class="rg-prof-panel-head">
+          <div>
+            <h2 data-i18n="profBookingsTitle">My Bookings</h2>
+            <p data-i18n="profBookingsSub">View and manage your hotel reservations made on RoomGo.com.</p>
+          </div>
+          <div class="rg-booking-filters">
+            <button type="button" class="rg-filter-chip active" data-filter="all" data-i18n="profFilterAll">All</button>
+            <button type="button" class="rg-filter-chip" data-filter="Confirmed" data-i18n="profFilterUpcoming">Upcoming</button>
+            <button type="button" class="rg-filter-chip" data-filter="Cancelled" data-i18n="profFilterCancelled">Cancelled</button>
+          </div>
+        </div>
+
+        <div id="rgBookingsList" class="rg-bookings-list"></div>
+      </div>
+
+      <!-- 面板 2：Personal Details -->
+      <div class="rg-prof-panel" id="panel-details">
+        <div class="rg-prof-panel-head">
+          <div>
+            <h2 data-i18n="profDetailsTitle">Personal Details</h2>
+            <p data-i18n="profDetailsSub">Keep your traveler information updated for faster hotel check-ins.</p>
+          </div>
+        </div>
+
+        <form id="rgProfileForm" class="rg-prof-form">
+          <div class="rg-prof-grid">
+            <label class="rg-field">
+              <span data-i18n="profFullName">Full Name</span>
+              <input type="text" id="profFullName" data-i18n-placeholder="profFullNamePh" placeholder="e.g. Alex Tan" />
+            </label>
+            <label class="rg-field">
+              <span data-i18n="profEmailAddr">Email Address</span>
+              <input type="email" id="profEmail" readonly />
+            </label>
+            <label class="rg-field">
+              <span data-i18n="profPhone">Phone Number</span>
+              <input type="tel" id="profPhone" placeholder="+60 12-345 6789" />
+            </label>
+            <label class="rg-field">
+              <span data-i18n="profCountry">Nationality / Region</span>
+              <input type="text" id="profCountry" placeholder="Malaysia" />
+            </label>
+            <label class="rg-field">
+              <span data-i18n="profRoomPref">Preferred Room Type</span>
+              <select id="profRoomPref">
+                <option value="King Bed · Non-smoking" data-i18n="profRoomOpt1">King Bed · Non-smoking</option>
+                <option value="Twin Beds · High Floor" data-i18n="profRoomOpt2">Twin Beds · High Floor</option>
+                <option value="Sea / City View Suite" data-i18n="profRoomOpt3">Sea / City View Suite</option>
+                <option value="Family Apartment" data-i18n="profRoomOpt4">Family Apartment</option>
+              </select>
+            </label>
+            <label class="rg-field">
+              <span data-i18n="profNotes">Dietary / Stay Notes</span>
+              <input type="text" id="profNotes" data-i18n-placeholder="profNotesPh" placeholder="e.g. Late check-in after 8 PM" />
+            </label>
+          </div>
+
+          <div class="rg-prof-form-footer">
+            <button type="submit" class="rg-prof-save-btn" data-i18n="profSaveChanges">Save Changes</button>
+            <span id="rgProfSaveMsg" class="rg-prof-save-msg"></span>
+          </div>
+        </form>
+      </div>
+
+      <!-- 面板 3：Saved & Recent -->
+      <div class="rg-prof-panel" id="panel-saved">
+        <div class="rg-prof-panel-head">
+          <div>
+            <h2 data-i18n="profSavedTitle">Saved Stays &amp; Favourites</h2>
+            <p data-i18n="profSavedSub">Hotels you liked across RoomGo.com. Book directly anytime.</p>
+          </div>
+          <a href="index.html" class="rg-prof-outline-btn" data-i18n="profExploreMore">Explore More Stays</a>
+        </div>
+
+        <div id="rgSavedList" class="rg-saved-grid"></div>
+      </div>
+
+      <!-- 面板 4：Rewards & Perks -->
+      <div class="rg-prof-panel" id="panel-rewards">
+        <div class="rg-prof-panel-head">
+          <div>
+            <h2 data-i18n="profRewardsTitle">RoomGo Rewards &amp; Member Perks</h2>
+            <p data-i18n="profRewardsSub">Earn 100 points for every completed hotel booking.</p>
+          </div>
+        </div>
+
+        <div class="rg-reward-banner">
+          <div>
+            <span class="rg-reward-kicker" data-i18n="profRewardKicker">CURRENT BALANCE</span>
+            <h3 id="rgRewardPointsBig">250 RoomGo Points</h3>
+            <p id="rgRewardNextHint" data-i18n="profRewardNextHint">Book 2 more stays to unlock Gold Tier (15% off + free late checkout).</p>
+          </div>
+          <div class="rg-reward-progress-wrap">
+            <div class="rg-reward-bar"><div id="rgRewardBarFill" style="width: 35%;"></div></div>
+            <small data-i18n="profRewardTierProgress">Silver → Gold Tier</small>
+          </div>
+        </div>
+
+        <div class="rg-perks-grid">
+          <div class="rg-perk-card">
+            <strong data-i18n="profPerk1Title">🏷️ 10% Member Rate</strong>
+            <p data-i18n="profPerk1Desc">Instant savings on featured stays in Kuala Lumpur, Penang, Melaka &amp; Ipoh.</p>
+          </div>
+          <div class="rg-perk-card">
+            <strong data-i18n="profPerk2Title">🕒 Priority Check-in</strong>
+            <p data-i18n="profPerk2Desc">Complimentary early check-in subject to room availability upon arrival.</p>
+          </div>
+          <div class="rg-perk-card">
+            <strong data-i18n="profPerk3Title">🔄 Flexible Modification</strong>
+            <p data-i18n="profPerk3Desc">Free date changes or cancellation up to 24 hours before check-in on eligible rooms.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

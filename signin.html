@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in or create an account — RoomGo.com</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="rg-signin-body">
+  <main class="rg-signin-wrap">
+    <a href="index.html" class="rg-signin-logo" aria-label="RoomGo.com Home">
+      <img src="images/logo.png" alt="RoomGo.com" />
+    </a>
+
+    <h1 class="rg-signin-heading" data-i18n="signinHeading">Sign in or create an account</h1>
+    <p class="rg-signin-subtitle" data-i18n="signinSub">
+      Unlock a world of travel with one account across RoomGo.com.
+    </p>
+
+    <section class="rg-signin-card" aria-label="Sign in form">
+      <form id="rgSigninForm" novalidate>
+        <!-- 第一步：输入 Email -->
+        <div id="rgEmailStep" class="rg-signin-step">
+          <label for="rgSigninEmail" class="rg-signin-label" data-i18n="signinEmailLabel">Email</label>
+          <input
+            id="rgSigninEmail"
+            type="email"
+            class="rg-signin-input"
+            placeholder="Enter your email address"
+            data-i18n-placeholder="signinEmailPlaceholder"
+            autocomplete="email"
+            required
+          />
+          <button type="submit" id="rgContinueBtn" class="rg-signin-primary-btn" data-i18n="signinContinue">
+            Continue
+          </button>
+        </div>
+
+        <!-- 第二步：输入 6 位验证码（输入后才登录） -->
+        <div id="rgOtpStep" class="rg-signin-step" style="display: none;">
+          <p id="rgOtpSentDesc" class="rg-otp-desc"></p>
+          <label for="rgSigninOtp" class="rg-signin-label" data-i18n="signinOtpLabel">Verification Code</label>
+          <input
+            id="rgSigninOtp"
+            type="text"
+            inputmode="numeric"
+            maxlength="6"
+            class="rg-signin-input rg-signin-otp-input"
+            placeholder="••••••"
+            autocomplete="one-time-code"
+          />
+          <button type="button" id="rgVerifyOtpBtn" class="rg-signin-primary-btn" data-i18n="signinVerifyBtn">
+            Verify &amp; Sign in
+          </button>
+          <div class="rg-otp-actions">
+            <button type="button" id="rgChangeEmailBtn" class="rg-signin-link-btn" data-i18n="signinChangeEmail">
+              Change email
+            </button>
+            <button type="button" id="rgResendOtpBtn" class="rg-signin-link-btn" data-i18n="signinResendCode">
+              Resend code
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div id="rgSigninFeedback" class="rg-signin-feedback" aria-live="polite"></div>
+
+      <div class="rg-signin-divider" data-i18n="signinOr">or</div>
+
+      <div class="rg-signin-socials">
+        <button type="button" class="rg-signin-social-btn" data-provider="Google">
+          <span class="rg-social-badge rg-g">G</span>
+          <span data-i18n="signinGoogle">Continue with Google</span>
+        </button>
+        <button type="button" class="rg-signin-social-btn" data-provider="Facebook">
+          <span class="rg-social-badge rg-f">f</span>
+          <span data-i18n="signinFacebook">Continue with Facebook</span>
+        </button>
+        <button type="button" class="rg-signin-social-btn" data-provider="Apple">
+          <span class="rg-social-badge rg-a"></span>
+          <span data-i18n="signinApple">Continue with Apple</span>
+        </button>
+      </div>
+    </section>
+
+    <p class="rg-signin-legal" id="rgSigninLegal">
+      <span data-i18n="signinLegalPrefix">By signing in or registering, you are deemed to have agreed to the</span>
+      <a href="about.html" data-i18n="signinTerms">RoomGo.com Terms and Conditions</a>
+      <span data-i18n="signinLegalAnd">and</span>
+      <a href="contact.html" data-i18n="signinPrivacy">Privacy Statement</a>.
+    </p>
+
+    <a href="index.html" class="rg-signin-back" data-i18n="signinBackHome">← Back to RoomGo.com</a>
+  </main>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

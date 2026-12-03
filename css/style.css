@@ -1671,3 +1671,940 @@ a:active,
 .rg-done-btn:hover {
   background: #5E83AE;
 }
+
+/* =========================================================
+   Sign-In 卡片（贴合截图视觉）与个人中心扩展样式
+========================================================= */
+.rg-signin-body {
+  min-height: 100vh;
+  margin: 0;
+  background: #ffffff;
+  color: #111827;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.rg-signin-wrap {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rg-signin-logo {
+  margin-bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rg-signin-logo img {
+  height: 68px;
+  width: auto;
+  display: block;
+}
+
+.rg-signin-heading {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 800;
+  color: #111827;
+  text-align: center;
+}
+
+.rg-signin-subtitle {
+  margin: 0 0 22px;
+  font-size: 13px;
+  color: #6b7280;
+  text-align: center;
+}
+
+.rg-signin-card {
+  width: 100%;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #f1f5f9;
+  border-radius: 36px;
+  padding: 28px 24px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+}
+
+.rg-signin-step {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rg-signin-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #374151;
+}
+
+.rg-signin-input {
+  width: 100%;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  font-size: 13.5px;
+  color: #111827;
+  background: #f3f4f6;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.rg-signin-input:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #6583a8;
+  box-shadow: 0 0 0 3px rgba(101, 131, 168, 0.18);
+}
+
+.rg-signin-otp-input {
+  text-align: center;
+  letter-spacing: 0.35em;
+  font-size: 18px;
+  font-weight: 800;
+  background: #ffffff;
+}
+
+.rg-signin-primary-btn {
+  width: 100%;
+  height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: #6583a8;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.rg-signin-primary-btn:hover {
+  background: #4f6d92;
+}
+
+.rg-signin-primary-btn:active {
+  transform: scale(0.99);
+}
+
+.rg-otp-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #334155;
+  text-align: center;
+}
+
+.rg-otp-demo-badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.rg-otp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rg-signin-link-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #4f6d92;
+  cursor: pointer;
+}
+
+.rg-signin-link-btn:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.rg-signin-link-btn:disabled {
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.rg-signin-feedback {
+  min-height: 20px;
+  margin-top: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.rg-signin-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 14px;
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.rg-signin-divider::before,
+.rg-signin-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e5e7eb;
+}
+
+.rg-signin-socials {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rg-signin-social-btn {
+  width: 100%;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid #f1f5f9;
+  background: #ffffff;
+  color: #111827;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  transition: transform 0.12s ease, box-shadow 0.16s ease;
+}
+
+.rg-signin-social-btn:hover {
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.09);
+}
+
+.rg-social-badge {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rg-social-badge.rg-g {
+  color: #ea4335;
+}
+
+.rg-social-badge.rg-f {
+  background: #1877f2;
+  color: #ffffff;
+}
+
+.rg-social-badge.rg-a {
+  color: #111827;
+  font-size: 14px;
+}
+
+.rg-signin-legal {
+  margin: 18px 0 6px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #6b7280;
+  text-align: center;
+}
+
+.rg-signin-legal a {
+  color: #374151;
+  text-decoration: underline;
+}
+
+.rg-signin-back {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: #4b5563;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.rg-signin-back:hover {
+  color: #111827;
+  text-decoration: underline;
+}
+
+/* =========================================================
+   My Profile（profile.html）完整布局与面板样式修复
+========================================================= */
+.rg-profile-body {
+  min-height: 100vh;
+  margin: 0;
+  background: #f4f7fb;
+  color: #0f172a;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.rg-unified-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 28px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.rg-unified-topbar .brand-logo img {
+  height: 42px;
+  width: auto;
+  display: block;
+}
+
+.rg-unified-topbar .main-nav-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 5px;
+  border-radius: 999px;
+}
+
+.rg-unified-topbar .nav-pill-item {
+  text-decoration: none;
+  color: #334155;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: 999px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.rg-unified-topbar .nav-pill-item:hover {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.rg-unified-topbar .header-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rg-unified-topbar .lang-btn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rg-prof-pill {
+  text-decoration: none;
+  background: #141744;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rg-prof-container {
+  max-width: 1180px;
+  margin: 28px auto 56px;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* 左侧侧边栏 */
+.rg-prof-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rg-prof-usercard {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 22px;
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+}
+
+.rg-prof-avatar {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #141744, #2563eb);
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rg-prof-name {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.rg-prof-email {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #64748b;
+  word-break: break-all;
+}
+
+.rg-prof-tier-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rg-prof-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.rg-prof-stats > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rg-prof-stats strong {
+  font-size: 17px;
+  font-weight: 800;
+  color: #141744;
+}
+
+.rg-prof-stats span {
+  font-size: 11.5px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.rg-prof-menu {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.rg-prof-tab {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #334155;
+  padding: 11px 14px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.rg-prof-tab:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.rg-prof-tab.active {
+  background: #141744;
+  color: #ffffff;
+}
+
+.rg-prof-tab.danger {
+  color: #b91c1c;
+  margin-top: 4px;
+}
+
+.rg-prof-tab.danger:hover {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.rg-prof-count {
+  background: rgba(100, 116, 139, 0.16);
+  color: inherit;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* 右侧主面板 */
+.rg-prof-main {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 24px;
+  padding: 26px 28px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
+  min-width: 0;
+}
+
+.rg-prof-panel {
+  display: none;
+}
+
+.rg-prof-panel.active {
+  display: block;
+}
+
+.rg-prof-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.rg-prof-panel-head h2 {
+  margin: 0 0 4px;
+  font-size: 21px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.rg-prof-panel-head p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #64748b;
+}
+
+.rg-booking-filters {
+  display: inline-flex;
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 999px;
+}
+
+.rg-filter-chip {
+  border: none;
+  background: transparent;
+  color: #475569;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rg-filter-chip.active {
+  background: #ffffff;
+  color: #141744;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+/* 预订卡片与缩略图修复（防止图片无限放大） */
+.rg-bookings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rg-booking-card {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  background: #ffffff;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.rg-booking-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+}
+
+.rg-booking-card img {
+  width: 168px;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+}
+
+.rg-booking-ref {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.rg-booking-title {
+  margin: 0 0 6px;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.rg-booking-meta {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.rg-booking-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 120px;
+}
+
+.rg-booking-status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.rg-booking-status.Confirmed {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.rg-booking-status.Cancelled {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.rg-booking-price {
+  font-size: 16px;
+  font-weight: 800;
+  color: #141744;
+}
+
+.rg-booking-cancel-btn {
+  border: 1px solid #fecaca;
+  background: #fff5f5;
+  color: #b91c1c;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rg-booking-cancel-btn:hover {
+  background: #fee2e2;
+}
+
+/* 表单与按钮 */
+.rg-prof-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rg-field span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.rg-field input,
+.rg-field select {
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  font-size: 13.5px;
+  color: #0f172a;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.rg-field input[readonly] {
+  background: #f8fafc;
+  color: #64748b;
+}
+
+.rg-prof-form-footer {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rg-prof-save-btn {
+  border: none;
+  background: #141744;
+  color: #ffffff;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rg-prof-save-btn:hover {
+  background: #2563eb;
+}
+
+.rg-prof-outline-btn {
+  text-decoration: none;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.rg-prof-outline-btn:hover {
+  background: #f8fafc;
+}
+
+.rg-prof-save-msg {
+  font-size: 13px;
+  font-weight: 700;
+  color: #15803d;
+}
+
+/* Saved Stays & Rewards */
+.rg-saved-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rg-saved-item {
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.rg-saved-item img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  display: block;
+}
+
+.rg-saved-body {
+  padding: 14px;
+}
+
+.rg-saved-body h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.rg-saved-body p {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.rg-saved-book-btn {
+  border: none;
+  background: #141744;
+  color: #ffffff;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rg-reward-banner {
+  background: linear-gradient(135deg, #141744 0%, #2563eb 100%);
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.rg-reward-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+
+.rg-reward-banner h3 {
+  margin: 4px 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.rg-reward-banner p {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.92;
+}
+
+.rg-reward-progress-wrap {
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rg-reward-bar {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+
+.rg-reward-bar > div {
+  height: 100%;
+  background: #ffffff;
+  border-radius: 999px;
+}
+
+.rg-perks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rg-perk-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 16px;
+  background: #f8fafc;
+}
+
+.rg-perk-card strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 6px;
+  color: #0f172a;
+}
+
+.rg-perk-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.rg-empty-box {
+  text-align: center;
+  padding: 36px 20px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 18px;
+  color: #475569;
+}
+
+.rg-empty-box a {
+  display: inline-block;
+  margin-top: 12px;
+  text-decoration: none;
+  background: #141744;
+  color: #ffffff;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .rg-prof-container {
+    grid-template-columns: 1fr;
+  }
+  .rg-perks-grid,
+  .rg-saved-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .rg-unified-topbar {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+  .rg-prof-main {
+    padding: 20px 16px;
+  }
+  .rg-booking-card {
+    grid-template-columns: 1fr;
+  }
+  .rg-booking-card img {
+    width: 100%;
+    height: 170px;
+  }
+  .rg-booking-right {
+    align-items: flex-start;
+  }
+  .rg-prof-grid {
+    grid-template-columns: 1fr;
+  }
+}
