@@ -1,13 +1,67 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Profile &amp; Bookings — RoomGo.com</title>
   <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body[data-page="profile"] {
+      background: #f4f7fb;
+    }
+
+    body[data-page="profile"] .rg-prof-container {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 96px 24px 56px;
+      grid-template-columns: 272px minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    body[data-page="profile"] .rg-prof-usercard {
+      padding: 20px 18px;
+      border-radius: 20px;
+    }
+
+    body[data-page="profile"] .rg-prof-avatar {
+      width: 56px;
+      height: 56px;
+      min-width: 56px;
+      font-size: 20px;
+    }
+
+    body[data-page="profile"] .rg-prof-name {
+      font-size: 17.5px;
+    }
+
+    body[data-page="profile"] .rg-prof-main {
+      padding: 22px 24px;
+      border-radius: 20px;
+    }
+
+    body[data-page="profile"] .rg-prof-panel-head {
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    body[data-page="profile"] .rg-prof-panel-head h2 {
+      font-size: 19px;
+    }
+
+    @media (max-width: 900px) {
+      body[data-page="profile"] .rg-prof-container {
+        grid-template-columns: 1fr;
+        padding-top: 126px;
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+  </style>
 </head>
-<body class="rg-profile-body">
-  <!-- 顶部导航保持与全站完全一致 -->
+<body class="rg-profile-body" data-page="profile">
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
   <header class="navbar">
     <a href="index.html" class="logo" aria-label="RoomGo.com">
       <img
@@ -18,10 +72,11 @@
     </a>
 
     <nav class="nav-pill" aria-label="主导航">
-      <button type="button" class="nav-item active" data-nav="stays" data-i18n="navStays" aria-current="page">Stays</button>
-      <button type="button" class="nav-item" data-nav="menu" data-i18n="navMenu">Menu</button>
-      <button type="button" class="nav-item" data-nav="about" data-i18n="navAbout">About</button>
-      <button type="button" class="nav-item" data-nav="contact" data-i18n="navContact">Contact us</button>
+      <a href="index.html" class="nav-item" data-nav="home" data-i18n="navHome">Home</a>
+      <a href="stay.html" class="nav-item" data-nav="stays" data-i18n="navStays">Stays</a>
+      <a href="menu.html" class="nav-item" data-nav="menu" data-i18n="navMenu">Menu</a>
+      <a href="about.html" class="nav-item" data-nav="about" data-i18n="navAbout">About</a>
+      <a href="contact.html" class="nav-item" data-nav="contact" data-i18n="navContact">Contact us</a>
     </nav>
 
     <div class="nav-actions">
@@ -41,7 +96,7 @@
       </button>
 
       <button type="button" class="signin-btn" id="signInBtn">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E83AE" stroke-width="1.8">
           <circle cx="12" cy="8" r="4" />
           <path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6" />
         </svg>
@@ -51,7 +106,6 @@
   </header>
 
   <main class="rg-prof-container">
-    <!-- 左侧：会员名片 + 菜单切换 -->
     <aside class="rg-prof-sidebar">
       <div class="rg-prof-usercard">
         <div class="rg-prof-avatar" id="rgProfAvatar">RG</div>
@@ -96,9 +150,7 @@
       </nav>
     </aside>
 
-    <!-- 右侧：内容面板 -->
     <section class="rg-prof-main">
-      <!-- 面板 1：My Bookings -->
       <div class="rg-prof-panel active" id="panel-bookings">
         <div class="rg-prof-panel-head">
           <div>
@@ -115,7 +167,6 @@
         <div id="rgBookingsList" class="rg-bookings-list"></div>
       </div>
 
-      <!-- 面板 2：Personal Details -->
       <div class="rg-prof-panel" id="panel-details">
         <div class="rg-prof-panel-head">
           <div>
@@ -164,7 +215,6 @@
         </form>
       </div>
 
-      <!-- 面板 3：Saved & Recent -->
       <div class="rg-prof-panel" id="panel-saved">
         <div class="rg-prof-panel-head">
           <div>
@@ -177,7 +227,6 @@
         <div id="rgSavedList" class="rg-saved-grid"></div>
       </div>
 
-      <!-- 面板 4：Rewards & Perks -->
       <div class="rg-prof-panel" id="panel-rewards">
         <div class="rg-prof-panel-head">
           <div>

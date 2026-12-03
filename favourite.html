@@ -19,10 +19,11 @@
     </a>
 
     <nav class="nav-pill" aria-label="主导航">
-      <button type="button" class="nav-item" data-nav="stays" data-i18n="navStays">Stays</button>
-      <button type="button" class="nav-item active" data-nav="menu" data-i18n="navMenu" aria-current="page">Menu</button>
-      <button type="button" class="nav-item" data-nav="about" data-i18n="navAbout">About</button>
-      <button type="button" class="nav-item" data-nav="contact" data-i18n="navContact">Contact us</button>
+      <a href="index.html" class="nav-item" data-nav="home" data-i18n="navHome">Home</a>
+      <a href="stay.html" class="nav-item" data-nav="stays" data-i18n="navStays">Stays</a>
+      <a href="menu.html" class="nav-item active" data-nav="menu" data-i18n="navMenu" aria-current="page">Menu</a>
+      <a href="about.html" class="nav-item" data-nav="about" data-i18n="navAbout">About</a>
+      <a href="contact.html" class="nav-item" data-nav="contact" data-i18n="navContact">Contact us</a>
     </nav>
 
     <div class="nav-actions">
@@ -82,7 +83,7 @@
         </div>
 
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-          <a href="index.html" class="ghost-pill-btn">+ Browse More Stays</a>
+          <a href="stay.html" class="ghost-pill-btn" data-i18n="browseMoreStays">+ Browse More Stays</a>
           <span class="count-badge" id="favCountBadge">0 间收藏</span>
         </div>
       </div>

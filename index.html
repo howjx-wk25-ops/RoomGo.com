@@ -6,11 +6,25 @@
   <title>RoomGo.com - Your Next Trip Start Here</title>
   <link rel="stylesheet" href="./css/style.css" />
   <style>
-    .home-hero {
-      min-height: 520px;
-      height: 62vh;
-      max-height: 620px;
-      cursor: default;
+    /* 半透明磨砂顶栏（贴合设计稿） */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(232, 240, 248, 0.52);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .navbar .signin-btn {
+      background: rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      color: #1f2937;
     }
 
     .hero-static-note {
@@ -304,7 +318,7 @@
 <body data-page="home">
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
- <header class="navbar">
+  <header class="navbar">
     <a href="index.html" class="logo" aria-label="RoomGo.com">
       <img
         src="images/logo.png"
@@ -314,10 +328,11 @@
     </a>
 
     <nav class="nav-pill" aria-label="主导航">
-      <button type="button" class="nav-item active" data-nav="stays" data-i18n="navStays" aria-current="page">Stays</button>
-      <button type="button" class="nav-item" data-nav="menu" data-i18n="navMenu">Menu</button>
-      <button type="button" class="nav-item" data-nav="about" data-i18n="navAbout">About</button>
-      <button type="button" class="nav-item" data-nav="contact" data-i18n="navContact">Contact us</button>
+      <a href="index.html" class="nav-item active" data-nav="home" data-i18n="navHome" aria-current="page">Home</a>
+      <a href="stay.html" class="nav-item" data-nav="stays" data-i18n="navStays">Stays</a>
+      <a href="menu.html" class="nav-item" data-nav="menu" data-i18n="navMenu">Menu</a>
+      <a href="about.html" class="nav-item" data-nav="about" data-i18n="navAbout">About</a>
+      <a href="contact.html" class="nav-item" data-nav="contact" data-i18n="navContact">Contact us</a>
     </nav>
 
     <div class="nav-actions">
@@ -496,22 +511,78 @@
     </section>
   </main>
 
-  <script src="./js/script.js"></script>
+<script src="./js/script.js"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const chips = document.querySelectorAll('#quickCityFilters .filter-chip');
-      const destInput = document.getElementById('destInput');
-      const searchForm = document.getElementById('homeSearchForm');
+    (function () {
+      function syncNavHighlight(targetNav) {
+        const pill = document.querySelector('.nav-pill');
+        const items = document.querySelectorAll('.nav-pill .nav-item');
+        const activeItem = document.querySelector(`.nav-pill [data-nav="${targetNav}"]`);
+        if (!pill || !activeItem) return;
 
-      chips.forEach((chip) => {
-        chip.addEventListener('click', () => {
-          chips.forEach((c) => c.classList.remove('is-active'));
-          chip.classList.add('is-active');
-          if (destInput) destInput.value = chip.dataset.city || '';
-          if (searchForm) searchForm.dispatchEvent(new Event('submit', { cancelable: true }));
+        items.forEach((el) => {
+          const isTarget = el === activeItem;
+          el.classList.toggle('active', isTarget);
+          el.classList.remove('hide-divider');
+          if (isTarget) {
+            el.setAttribute('aria-current', 'page');
+          } else {
+            el.removeAttribute('aria-current');
+          }
+        });
+
+        if (activeItem.previousElementSibling?.classList.contains('nav-item')) {
+          activeItem.previousElementSibling.classList.add('hide-divider');
+        }
+
+        const indicator = pill.querySelector('.nav-indicator');
+        if (indicator) {
+          indicator.style.width = `${activeItem.offsetWidth}px`;
+          indicator.style.transform = `translateX(${activeItem.offsetLeft - 4}px)`;
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        syncNavHighlight('home');
+        setTimeout(() => syncNavHighlight('home'), 60);
+
+        // 防止 script.js 拦截 Home / Stays 跳转
+        const homeLink = document.querySelector('.nav-pill [data-nav="home"]');
+        const stayLink = document.querySelector('.nav-pill [data-nav="stays"]');
+
+        if (homeLink) {
+          homeLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            window.location.href = 'index.html';
+          }, true);
+        }
+
+        if (stayLink) {
+          stayLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            window.location.href = 'stay.html';
+          }, true);
+        }
+
+        const chips = document.querySelectorAll('#quickCityFilters .filter-chip');
+        const destInput = document.getElementById('destInput');
+        const searchForm = document.getElementById('homeSearchForm');
+
+        chips.forEach((chip) => {
+          chip.addEventListener('click', () => {
+            chips.forEach((c) => c.classList.remove('is-active'));
+            chip.classList.add('is-active');
+            if (destInput) destInput.value = chip.dataset.city || '';
+            if (searchForm) searchForm.dispatchEvent(new Event('submit', { cancelable: true }));
+          });
         });
       });
-    });
+
+      window.addEventListener('load', () => syncNavHighlight('home'));
+      window.addEventListener('resize', () => syncNavHighlight('home'));
+    })();
   </script>
 </body>
 </html>

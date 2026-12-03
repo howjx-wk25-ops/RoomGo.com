@@ -29,7 +29,15 @@ body {
   overflow-x: hidden;
 }
 
-/* 顶部滚动进度条（#5E83AE） */
+body,
+button,
+input,
+textarea,
+select {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+/* 顶部滚动进度条 */
 .scroll-progress {
   position: fixed;
   top: 0;
@@ -42,66 +50,72 @@ body {
   pointer-events: none;
 }
 
-/* 顶部导航栏 */
+/* 顶部半透明磨砂导航栏（统一 sticky 占据文档流，避免遮挡） */
 .navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
   width: 100%;
   padding: 12px 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  background-color: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(17, 19, 24, 0.05);
-  position: sticky;
-  top: 0;
+  background: rgba(232, 240, 248, 0.35);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
   z-index: 100;
 }
 
-.logo {
+.navbar .logo {
   display: inline-flex;
   align-items: center;
   text-decoration: none;
   user-select: none;
   flex-shrink: 0;
+  height: 54px;
   transition: transform 0.25s var(--ease-out-expo);
 }
 
-.logo:hover {
+.navbar .logo:hover {
   transform: translateY(-1px);
 }
 
-.logo-img {
-  height: 44px;
+.navbar .logo-img {
+  height: 48px;
   width: auto;
-  max-width: 180px;
+  max-width: 220px;
   object-fit: contain;
   display: block;
 }
 
-.nav-pill {
+.navbar .nav-pill {
   position: relative;
   display: flex;
   align-items: center;
-  background-color: var(--nav-pill-bg);
+  background: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.62);
   border-radius: 999px;
   padding: 4px;
   height: 46px;
   width: 100%;
   max-width: 720px;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4px 18px rgba(20, 23, 68, 0.06);
 }
 
-.nav-indicator {
+.navbar .nav-indicator {
   position: absolute;
   top: 4px;
   bottom: 4px;
   left: 4px;
   border-radius: 999px;
-  background-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.78);
   box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.08),
+    0 2px 8px rgba(20, 23, 68, 0.08),
     0 1px 2px rgba(0, 0, 0, 0.04);
   transition:
     transform 0.32s var(--ease-out-expo),
@@ -110,13 +124,13 @@ body {
   z-index: 1;
 }
 
-.nav-item {
+.navbar .nav-pill .nav-item {
   flex: 1;
   height: 100%;
   border: none;
   border-radius: 999px;
   background: transparent;
-  color: #555861;
+  color: #1f2937;
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.3px;
@@ -156,9 +170,9 @@ body {
   transform: scale(0.97);
 }
 
-.nav-item.active {
-  color: #111111;
-  font-weight: 600;
+.navbar .nav-pill .nav-item.active {
+  color: #111827;
+  font-weight: 700;
 }
 
 .nav-actions {
@@ -187,13 +201,15 @@ body {
   transform: rotate(18deg);
 }
 
-.signin-btn {
+.navbar .signin-btn {
   height: 36px;
   padding: 0 22px;
   border-radius: 999px;
-  border: 1px solid #8e8e8e;
-  background-color: #ffffff;
-  color: var(--text-dark);
+  background: rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  color: #1f2937;
   font-size: 13.5px;
   font-weight: 500;
   letter-spacing: 1.5px;
@@ -204,8 +220,8 @@ body {
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-out-expo);
 }
 
-.signin-btn:hover {
-  background-color: #f7f8fc;
+.navbar .signin-btn:hover {
+  background-color: rgba(255, 255, 255, 0.85);
   border-color: var(--navy-primary);
   transform: translateY(-1px);
 }
@@ -215,12 +231,11 @@ body {
   padding-bottom: 96px;
 }
 
-/* Hero & #5E83AE 视差光晕 */
 .hero-banner {
   position: relative;
   width: 100%;
-  min-height: 490px;
-  height: 60vh;
+  height: 600px;
+  min-height: 600px;
   max-height: 600px;
   overflow: hidden;
   display: flex;
@@ -344,6 +359,17 @@ body {
 .hero-title {
   font-size: 44px;
   letter-spacing: 6px;
+}
+
+.stays-hero-title {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.28);
+  margin: 0;
 }
 
 .typewriter-text {
@@ -725,7 +751,7 @@ body {
   transform: translateX(4px);
 }
 
-/* Favourite & Recently Reviewed 统一精致酒店卡片风格 */
+/* Favourite & Recently Reviewed 酒店卡片 */
 .hotel-feed-section {
   max-width: 960px;
   margin: 40px auto 0;
@@ -926,30 +952,9 @@ body {
   margin-top: 6px;
 }
 
-.hotel-bottom-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: auto;
-}
-
 .hotel-stay-meta {
   font-size: 11.5px;
   color: #6b7280;
-}
-
-.hotel-price-main {
-  font-size: 18px;
-  font-weight: 800;
-  color: #111318;
-  text-align: right;
-}
-
-.hotel-tax-note {
-  font-size: 11px;
-  color: #6b7280;
-  text-align: right;
 }
 
 .hotel-bottom-row {
@@ -1135,7 +1140,7 @@ body {
 }
 
 @media (max-width: 480px) {
-  .logo-img {
+  .navbar .logo-img {
     height: 36px;
   }
 
@@ -1155,263 +1160,222 @@ body {
   }
 }
 
+/* 50 酒店横向轮播 */
 .deals-carousel-section {
-      max-width: 1280px;
-      margin: 56px auto 72px;
-      padding: 0 28px;
-    }
+  max-width: 1280px;
+  margin: 56px auto 72px;
+  padding: 0 28px;
+}
 
-    .deals-header-row {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
+.deals-header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
 
-    .deals-section-title {
-      font-size: 22px;
-      font-weight: 800;
-      color: #11141d;
-      letter-spacing: -0.2px;
-    }
+.deals-section-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #11141d;
+  letter-spacing: -0.2px;
+}
 
-    .deals-section-sub {
-      font-size: 13px;
-      color: #5b6376;
-      margin-top: 4px;
-    }
+.deals-section-sub {
+  font-size: 13px;
+  color: #5b6376;
+  margin-top: 4px;
+}
 
-    .deals-counter-pill {
-      font-size: 12px;
-      font-weight: 700;
-      color: #2667b8;
-      background: #eef4fb;
-      padding: 6px 12px;
-      border-radius: 999px;
-    }
+.deals-counter-pill {
+  font-size: 12px;
+  font-weight: 700;
+  color: #2667b8;
+  background: #eef4fb;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
 
-    .deals-viewport-wrap {
-      position: relative;
-    }
+.deals-viewport-wrap {
+  position: relative;
+}
 
-    .deals-track {
-      display: flex;
-      gap: 18px;
-      overflow-x: auto;
-      scroll-behavior: smooth;
-      padding: 6px 4px 18px;
-      scrollbar-width: none;
-    }
+.deals-track {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding: 6px 4px 18px;
+  scrollbar-width: none;
+}
 
-    .deals-track::-webkit-scrollbar {
-      display: none;
-    }
+.deals-track::-webkit-scrollbar {
+  display: none;
+}
 
-    .deal-card {
-      position: relative;
-      width: 278px;
-      flex-shrink: 0;
-      background: #ffffff;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid #e6eaf0;
-      box-shadow: 0 8px 22px rgba(17, 20, 29, 0.06);
-      cursor: pointer;
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
+.deal-card {
+  position: relative;
+  width: 278px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #e6eaf0;
+  box-shadow: 0 8px 22px rgba(17, 20, 29, 0.06);
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
 
-    .deal-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 14px 30px rgba(38, 103, 184, 0.14);
-    }
+.deal-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(38, 103, 184, 0.14);
+}
 
-    .deal-card-img-wrap {
-      position: relative;
-      height: 168px;
-      background: #e2e8f0;
-      overflow: hidden;
-    }
+.deal-card-img-wrap {
+  position: relative;
+  height: 168px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
 
-    .deal-card-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+.deal-card-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
-    .deal-card-body {
-      padding: 14px 16px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+.deal-card-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 
-    .deal-title-score {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
+.deal-title-score {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
 
-    .deal-hotel-name {
-      font-size: 15px;
-      font-weight: 800;
-      color: #11141d;
-      line-height: 1.3;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
+.deal-hotel-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: #11141d;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
-    .deal-rating-meta {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-      font-size: 11px;
-      color: #5b6376;
-    }
-
-    .deal-score-pill {
-      background: #1e7e34;
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 11.5px;
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-
-    .deal-city-text {
-      font-size: 12.5px;
-      color: #4b5563;
-    }
-
-    .deal-badge-tag {
-      display: inline-block;
-      align-self: flex-start;
-      background: #14171f;
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 8px;
-      margin: 2px 0;
-    }
-
-    .deal-price-line {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 2px;
-    }
-
-    .deal-total-price {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: #11141d;
-    }
-
-    .deal-old-price {
-      font-size: 12px;
-      color: #6b7280;
-      text-decoration: line-through;
-    }
-
-    .deal-nightly-price {
-      font-size: 12px;
-      color: #374151;
-    }
-
-    .deal-tax-sub {
-      font-size: 11px;
-      color: #6b7280;
-    }
-
-    .deals-next-btn {
-      position: absolute;
-      right: -12px;
-      top: 175px;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 1px solid #dbeafe;
-      background: #e8f1fb;
-      color: #2667b8;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(38, 103, 184, 0.2);
-      z-index: 8;
-      transition: transform 0.2s ease, background-color 0.2s ease;
-    }
-
-    .deals-next-btn:hover {
-      background: #2667b8;
-      color: #ffffff;
-      transform: scale(1.06);
-    }
-
-    .deals-prev-btn,
-    .deals-next-btn {
-      position: absolute;
-      top: 175px;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 1px solid #dbeafe;
-      background: #e8f1fb;
-      color: #2667b8;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(38, 103, 184, 0.2);
-      z-index: 8;
-      transition: transform 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
-    }
-
-    .deals-prev-btn {
-      left: -12px;
-    }
-
-    .deals-next-btn {
-      right: -12px;
-    }
-
-    .deals-prev-btn:hover,
-    .deals-next-btn:hover {
-      background: #2667b8;
-      color: #ffffff;
-      transform: scale(1.06);
-    }
-
-    .deals-prev-btn.is-hidden,
-    .deals-next-btn.is-hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .navbar .logo {
+.deal-rating-meta {
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   flex-shrink: 0;
-  height: 54px;
+  font-size: 11px;
+  color: #5b6376;
 }
 
-.navbar .logo-img {
-  height: 48px !important; /* 想更大可调到 54px 或 60px */
-  width: auto !important;
-  max-height: none !important;
-  max-width: 220px !important;
-  object-fit: contain;
-  display: block;
+.deal-score-pill {
+  background: #1e7e34;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 11.5px;
+  padding: 2px 6px;
+  border-radius: 6px;
 }
 
-/* 消除 menu.html 等页面中 <a> 标签的浏览器默认下划线与紫色访问态 */
+.deal-city-text {
+  font-size: 12.5px;
+  color: #4b5563;
+}
+
+.deal-badge-tag {
+  display: inline-block;
+  align-self: flex-start;
+  background: #14171f;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  margin: 2px 0;
+}
+
+.deal-price-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.deal-total-price {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #11141d;
+}
+
+.deal-old-price {
+  font-size: 12px;
+  color: #6b7280;
+  text-decoration: line-through;
+}
+
+.deal-nightly-price {
+  font-size: 12px;
+  color: #374151;
+}
+
+.deal-tax-sub {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.deals-prev-btn,
+.deals-next-btn {
+  position: absolute;
+  top: 175px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #dbeafe;
+  background: #e8f1fb;
+  color: #2667b8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(38, 103, 184, 0.2);
+  z-index: 8;
+  transition: transform 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.deals-prev-btn {
+  left: -12px;
+}
+
+.deals-next-btn {
+  right: -12px;
+}
+
+.deals-prev-btn:hover,
+.deals-next-btn:hover {
+  background: #2667b8;
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+.deals-prev-btn.is-hidden,
+.deals-next-btn.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
 a,
 a:visited,
 a:hover,
@@ -1422,9 +1386,7 @@ a:active,
   text-decoration: none !important;
 }
 
-/* =========================================================
-   首页搜索栏：原位触发（无打字光标/无打字效果） & 双月日历/人数浮窗
-========================================================= */
+/* 首页搜索栏：原位触发与浮窗 */
 .rg-no-caret,
 .rg-no-caret * {
   caret-color: transparent !important;
@@ -1672,9 +1634,7 @@ a:active,
   background: #5E83AE;
 }
 
-/* =========================================================
-   Sign-In 卡片（贴合截图视觉）与个人中心扩展样式
-========================================================= */
+/* Sign-In 卡片 */
 .rg-signin-body {
   min-height: 100vh;
   margin: 0;
@@ -1946,9 +1906,7 @@ a:active,
   text-decoration: underline;
 }
 
-/* =========================================================
-   My Profile（profile.html）完整布局与面板样式修复
-========================================================= */
+/* My Profile 布局与面板 */
 .rg-profile-body {
   min-height: 100vh;
   margin: 0;
@@ -2034,14 +1992,13 @@ a:active,
 .rg-prof-container {
   max-width: 1180px;
   margin: 28px auto 56px;
-  padding: 0 20px;
+  padding: 28px 20px 0;
   display: grid;
   grid-template-columns: 290px minmax(0, 1fr);
   gap: 24px;
   align-items: start;
 }
 
-/* 左侧侧边栏 */
 .rg-prof-sidebar {
   display: flex;
   flex-direction: column;
@@ -2060,13 +2017,16 @@ a:active,
 .rg-prof-avatar {
   width: 64px;
   height: 64px;
+  min-width: 64px;
   margin: 0 auto 12px;
+  padding: 0 10px;
   border-radius: 50%;
   background: linear-gradient(135deg, #141744, #2563eb);
   color: #ffffff;
   font-size: 22px;
   font-weight: 800;
-  display: flex;
+  letter-spacing: 0.5px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
 }
@@ -2180,7 +2140,6 @@ a:active,
   font-weight: 700;
 }
 
-/* 右侧主面板 */
 .rg-prof-main {
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -2247,7 +2206,6 @@ a:active,
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
 }
 
-/* 预订卡片与缩略图修复（防止图片无限放大） */
 .rg-bookings-list {
   display: flex;
   flex-direction: column;
@@ -2345,7 +2303,6 @@ a:active,
   background: #fee2e2;
 }
 
-/* 表单与按钮 */
 .rg-prof-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2428,7 +2385,6 @@ a:active,
   color: #15803d;
 }
 
-/* Saved Stays & Rewards */
 .rg-saved-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
