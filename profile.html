@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Profile &amp; Bookings — RoomGo.com</title>
   <link rel="stylesheet" href="css/style.css" />
-  <style>
+<style>
     body[data-page="profile"] {
       background: #f4f7fb;
     }
@@ -47,6 +47,27 @@
 
     body[data-page="profile"] .rg-prof-panel-head h2 {
       font-size: 19px;
+    }
+
+    /* 取消中间 Menu 的高亮 */
+    body[data-page="profile"] .nav-pill .nav-item[data-nav="menu"],
+    body[data-page="profile"] .nav-pill .nav-item[data-nav="menu"].active {
+      color: inherit;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    body[data-page="profile"] .nav-pill .nav-indicator {
+      opacity: 0;
+    }
+
+    /* 顶栏右侧个人中心按钮：直接套用与导航胶囊一致的选中态 */
+    body[data-page="profile"] .navbar .signin-btn,
+    body[data-page="profile"] .navbar #signInBtn {
+      background: #ffffff;
+      color: #141744;
+      border-color: rgba(20, 23, 68, 0.16);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
 
     @media (max-width: 900px) {

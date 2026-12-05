@@ -7,12 +7,12 @@ document.addEventListener('DOMContentLoaded', () => {
     return 'en';
   };
 
-  function showRoomGoDialog({ type = 'notice', title = '', message = '' } = {}) {
+  function showRoomGoDialog({ type = 'notice', tone = 'primary', kicker = '', badge = '', title = '', message = '', confirmText = '', cancelText = '' } = {}) {
     const lang = roomGoDialogLang();
     const words = {
-      'zh-CN': { ok: '知道了', cancel: '再想想', confirm: '确认', success: '操作成功', question: '请确认操作', close: '关闭' },
-      en: { ok: 'Got it', cancel: 'Keep it', confirm: 'Confirm', success: 'Completed', question: 'Please confirm', close: 'Close' },
-      ms: { ok: 'Faham', cancel: 'Kembali', confirm: 'Sahkan', success: 'Berjaya', question: 'Sila sahkan', close: 'Tutup' }
+      'zh-CN': { ok: '知道了', cancel: '取消', confirm: '确认', success: '操作成功', question: '请确认操作', close: '关闭' },
+      en: { ok: 'Got it', cancel: 'Cancel', confirm: 'Confirm', success: 'Completed', question: 'Please confirm', close: 'Close' },
+      ms: { ok: 'Faham', cancel: 'Batal', confirm: 'Sahkan', success: 'Berjaya', question: 'Sila sahkan', close: 'Tutup' }
     }[lang];
 
     return new Promise((resolve) => {
@@ -20,48 +20,67 @@ document.addEventListener('DOMContentLoaded', () => {
       if (old) old.remove();
 
       const isConfirm = type === 'confirm';
+      const isDanger = tone === 'danger';
       const overlay = document.createElement('div');
       overlay.id = 'roomgoElegantDialog';
       overlay.className = 'rg-elegant-overlay';
+
+      const iconSvg = isDanger
+        ? `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`
+        : isConfirm
+        ? `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+        : `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
       overlay.innerHTML = `
         <section class="rg-elegant-dialog" role="dialog" aria-modal="true" aria-labelledby="rgElegantTitle" aria-describedby="rgElegantMessage">
           <button class="rg-elegant-x" type="button" aria-label="${words.close}">×</button>
-          <div class="rg-elegant-icon ${isConfirm ? 'is-question' : 'is-success'}">${isConfirm ? '？' : '✓'}</div>
-          <div class="rg-elegant-kicker">ROOMGO · ${isConfirm ? 'CONFIRMATION' : 'NOTIFICATION'}</div>
+          <div class="rg-elegant-icon ${isDanger ? 'is-danger' : isConfirm ? 'is-question' : 'is-success'}">${iconSvg}</div>
+          <div class="rg-elegant-kicker">${kicker || (isConfirm ? 'ROOMGO · CONFIRMATION' : 'ROOMGO · NOTIFICATION')}</div>
           <h2 id="rgElegantTitle"></h2>
+          ${badge ? `<div class="rg-elegant-badge" id="rgElegantBadge"></div>` : ''}
           <p id="rgElegantMessage"></p>
           <div class="rg-elegant-actions">
-            ${isConfirm ? `<button type="button" class="rg-elegant-btn rg-elegant-secondary" data-result="false">${words.cancel}</button>` : ''}
-            <button type="button" class="rg-elegant-btn rg-elegant-primary" data-result="true">${isConfirm ? words.confirm : words.ok}</button>
+            ${isConfirm ? `<button type="button" class="rg-elegant-btn rg-elegant-secondary" data-result="false">${cancelText || words.cancel}</button>` : ''}
+            <button type="button" class="rg-elegant-btn ${isDanger ? 'rg-elegant-danger' : 'rg-elegant-primary'}" data-result="true">${confirmText || (isConfirm ? words.confirm : words.ok)}</button>
           </div>
         </section>`;
+
       const styleId = 'roomgoElegantDialogStyles';
       if (!document.getElementById(styleId)) {
         const style = document.createElement('style');
         style.id = styleId;
         style.textContent = `
-          .rg-elegant-overlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(12,20,48,.46);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:rgFadeIn .18s ease both}
-          .rg-elegant-dialog{position:relative;box-sizing:border-box;width:min(420px,100%);padding:34px 32px 28px;border:1px solid rgba(255,255,255,.9);border-radius:25px;background:linear-gradient(155deg,#fff 0%,#f8faff 100%);box-shadow:0 24px 80px rgba(12,25,63,.24);text-align:center;color:#171d45;animation:rgDialogIn .24s cubic-bezier(.2,.8,.2,1) both}
-          .rg-elegant-x{position:absolute;top:14px;right:16px;width:32px;height:32px;border:0;border-radius:50%;background:#f0f3f9;color:#69738c;font-size:23px;line-height:1;cursor:pointer}
-          .rg-elegant-icon{width:58px;height:58px;margin:0 auto 16px;border-radius:19px;display:grid;place-items:center;font-size:29px;font-weight:700}
-          .rg-elegant-icon.is-success{background:#eaf6f0;color:#318766}
-          .rg-elegant-icon.is-question{background:#edf1ff;color:#354c9b}
-          .rg-elegant-kicker{margin-bottom:8px;color:#8290ad;font-size:10px;font-weight:800;letter-spacing:2px}
-          .rg-elegant-dialog h2{margin:0;color:#151b45;font-size:21px;line-height:1.35;font-weight:800}
-          .rg-elegant-dialog p{margin:12px 0 25px;color:#68738d;font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+          .rg-elegant-overlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(10,16,38,.52);backdrop-filter:blur(10px) saturate(135%);-webkit-backdrop-filter:blur(10px) saturate(135%);animation:rgFadeIn .2s ease both}
+          .rg-elegant-dialog{position:relative;box-sizing:border-box;width:min(420px,100%);padding:34px 30px 28px;border:1px solid rgba(255,255,255,.95);border-radius:28px;background:radial-gradient(circle at top right,rgba(94,131,174,.14),transparent 55%),linear-gradient(165deg,#ffffff 0%,#f5f8fc 100%);box-shadow:0 28px 80px rgba(20,23,68,.22),0 2px 10px rgba(94,131,174,.08);text-align:center;color:#141744;animation:rgDialogIn .26s cubic-bezier(.22,1,.36,1) both}
+          .rg-elegant-x{position:absolute;top:15px;right:15px;width:32px;height:32px;border:1px solid #dfe7f2;border-radius:50%;background:#f7fafe;color:#5E83AE;font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:all .16s ease}
+          .rg-elegant-x:hover{background:#eaf1f8;color:#141744;transform:rotate(90deg)}
+          .rg-elegant-icon{width:60px;height:60px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.85)}
+          .rg-elegant-icon.is-success{background:linear-gradient(145deg,#eaf4f0,#d7ebe3);color:#2c6e58}
+          .rg-elegant-icon.is-question{background:linear-gradient(145deg,#edf3fa,#dce8f5);color:#5E83AE}
+          .rg-elegant-icon.is-danger{background:linear-gradient(145deg,#eef4fa,#dce8f5);color:#5E83AE;border:1px solid rgba(94,131,174,.22);box-shadow:0 8px 20px rgba(94,131,174,.16)}
+          .rg-elegant-kicker{margin-bottom:7px;color:#5E83AE;font-size:10.5px;font-weight:800;letter-spacing:2.1px;text-transform:uppercase}
+          .rg-elegant-dialog h2{margin:0;color:#141744;font-size:21px;line-height:1.35;font-weight:800;letter-spacing:-.2px}
+          .rg-elegant-badge{display:inline-flex;align-items:center;gap:6px;margin-top:11px;padding:5px 13px;border-radius:999px;background:#eef3f9;border:1px solid #d7e3f0;color:#2b4363;font-size:12.5px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+          .rg-elegant-dialog p{margin:12px 0 24px;color:#52627a;font-size:13.8px;line-height:1.68;overflow-wrap:anywhere}
           .rg-elegant-actions{display:flex;justify-content:center;gap:11px}
-          .rg-elegant-btn{min-width:112px;min-height:43px;padding:0 21px;border-radius:13px;font-size:13px;font-weight:750;cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s}
+          .rg-elegant-btn{min-width:118px;min-height:44px;padding:0 22px;border-radius:999px;font-size:13.5px;font-weight:750;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
           .rg-elegant-btn:hover{transform:translateY(-1px)}
-          .rg-elegant-primary{border:1px solid #24366f;background:linear-gradient(135deg,#263d7e,#405b9e);color:#fff;box-shadow:0 7px 18px rgba(39,59,119,.2)}
-          .rg-elegant-secondary{border:1px solid #e0e5ef;background:#fff;color:#59647d}
+          .rg-elegant-btn:active{transform:scale(.98)}
+          .rg-elegant-primary{border:none;background:linear-gradient(135deg,#5E83AE,#466891);color:#fff;box-shadow:0 8px 20px rgba(94,131,174,.28)}
+          .rg-elegant-primary:hover{background:linear-gradient(135deg,#4f729c,#141744);box-shadow:0 11px 24px rgba(94,131,174,.34)}
+          .rg-elegant-danger{border:none;background:linear-gradient(135deg,#5E83AE,#44658c);color:#fff;box-shadow:0 8px 20px rgba(94,131,174,.30)}
+          .rg-elegant-danger:hover{background:linear-gradient(135deg,#4c6f98,#141744);box-shadow:0 11px 24px rgba(94,131,174,.36)}
+          .rg-elegant-secondary{border:1px solid #d5e0ec;background:#ffffff;color:#466282}
+          .rg-elegant-secondary:hover{background:#f2f6fb;border-color:#5E83AE;color:#141744}
           @keyframes rgFadeIn{from{opacity:0}to{opacity:1}}
-          @keyframes rgDialogIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-          @media(max-width:480px){.rg-elegant-dialog{padding:30px 22px 23px;border-radius:22px}.rg-elegant-dialog h2{font-size:19px}.rg-elegant-actions{gap:8px}.rg-elegant-btn{flex:1;min-width:0}}
-          @media(prefers-reduced-motion:reduce){.rg-elegant-overlay,.rg-elegant-dialog{animation:none}}
+          @keyframes rgDialogIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+          @media(max-width:480px){.rg-elegant-dialog{padding:30px 22px 24px;border-radius:24px}.rg-elegant-dialog h2{font-size:19px}.rg-elegant-actions{gap:8px}.rg-elegant-btn{flex:1;min-width:0}}
         `;
         document.head.appendChild(style);
       }
+
       overlay.querySelector('#rgElegantTitle').textContent = title || (isConfirm ? words.question : words.success);
+      if (badge) overlay.querySelector('#rgElegantBadge').textContent = badge;
       overlay.querySelector('#rgElegantMessage').textContent = message;
       document.body.appendChild(overlay);
 
@@ -82,10 +101,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (event.target === overlay) finish(false);
       });
       document.addEventListener('keydown', onKeyDown);
-      overlay.querySelector('.rg-elegant-primary').focus();
+      overlay.querySelector('[data-result="true"]')?.focus();
     });
   }
-
+  window.__ROOMGO_DIALOG__ = showRoomGoDialog;
   const STORAGE_KEYS = {
     FAVOURITES: 'roomgo_favourites_v1',
     RECENTLY_VIEWED: 'roomgo_recently_viewed_v1',
@@ -784,6 +803,23 @@ document.addEventListener('DOMContentLoaded', () => {
       revHeading: 'Recently Viewed & Reviewed Stays', revSubnote: 'Viewed or booked hotels appear first here, synced with your likes and reviews.',
       aboutEyebrow: 'OUR STORY & MISSION', aboutTitle: '- About RoomGo -',
       aboutNote: 'Designed for effortless hotel discovery, transparent pricing, and memorable stays.',
+      aboutHeroBadge: 'ROOMGO HOTEL & STAY DISCOVERY',
+      aboutOverviewTitle: 'COMPANY OVERVIEW',
+      aboutOverviewP1: "RoomGo.com was established in 2024 with the idea of making hotel booking easier and more enjoyable for everyone. We are here to help travellers find a comfortable place to stay while exploring beautiful places in Malaysia.",
+      aboutOverviewP2: "Whether you are planning a family holiday, a trip with friends, or a short getaway, RoomGo.com offers different hotel choices to suit your budget and needs.",
+      aboutOverviewP3: "With our easy-to-use website, you can search for hotels, compare prices, check hotel details, and save your favourite places all in one place.",
+      aboutOverviewP4: "We believe every great trip starts with a comfortable stay. Let RoomGo.com help you find the right place and make your next trip a wonderful experience!",
+      aboutWhyTitle: 'Why Choose Us',
+      aboutWhy1Title: 'Wide Hotel Choices',
+      aboutWhy1Desc: "We offer different types of hotels across Malaysia to suit everyone's needs and budget.",
+      aboutWhy2Title: 'Easy Price Comparison',
+      aboutWhy2Desc: 'Compare hotel prices easily and choose the best option for your budget.',
+      aboutWhy3Title: 'Easy Hotel Booking',
+      aboutWhy3Desc: 'Book your favourite hotel easily through our simple and user-friendly website.',
+      aboutMissionTitle: 'Our Mission',
+      aboutMissionDesc: 'Our mission is to make hotel booking simple, easy, and convenient for everyone. We want to help users find suitable hotels at reasonable prices and enjoy a smooth booking experience.',
+      aboutVisionTitle: 'Our Vision',
+      aboutVisionDesc: 'Our vision is to become a trusted hotel booking website in Malaysia. We hope to provide more hotel choices, improve our services, and become a popular choice for people looking for hotels.',
       aboutCard1Title: 'Curated Stays & Real Reviews', aboutCard1Desc: 'Handpicked suites, sea-view apartments & hot-spring retreats with clear room details and guest ratings.',
       aboutCard2Title: 'Auto-Synced Favourites & History', aboutCard2Desc: 'Liked stays appear in Your Favourite; viewing or clicking BOOKING logs them in Recently Reviewed.',
       aboutCard3Title: 'Multi-Language Experience', aboutCard3Desc: 'Switch between Simplified Chinese, English & Malay while keeping consistent layout and motion.',
@@ -871,6 +907,23 @@ document.addEventListener('DOMContentLoaded', () => {
       revHeading: 'Penginapan Dilihat & Disemak Terkini', revSubnote: 'Hotel yang baru dilihat dipaparkan di atas sekali dengan status suka & ulasan.',
       aboutEyebrow: 'KISAH & MISI KAMI', aboutTitle: '- Tentang RoomGo -',
       aboutNote: 'Direka untuk carian hotel yang mudah, harga telus dan pengalaman menginap terbaik.',
+      aboutHeroBadge: 'PENEROKA HOTEL & PENGINAPAN ROOMGO',
+      aboutOverviewTitle: 'GAMBARAN SYARIKAT',
+      aboutOverviewP1: 'RoomGo.com ditubuhkan pada tahun 2024 dengan idea menjadikan tempahan hotel lebih mudah dan menyeronokkan untuk semua. Kami membantu pelancong mencari tempat menginap yang selesa sambil meneroka destinasi menarik di Malaysia.',
+      aboutOverviewP2: 'Sama ada anda merancang percutian keluarga, perjalanan bersama rakan atau percutian singkat, RoomGo.com menawarkan pelbagai pilihan hotel mengikut bajet dan keperluan anda.',
+      aboutOverviewP3: 'Melalui laman web yang mesra pengguna, anda boleh mencari hotel, membandingkan harga, menyemak butiran bilik dan menyimpan tempat kegemaran di satu tempat.',
+      aboutOverviewP4: 'Kami percaya setiap perjalanan hebat bermula dengan penginapan yang selesa. Biar RoomGo.com bantu anda menemui pilihan terbaik untuk percutian seterusnya!',
+      aboutWhyTitle: 'Mengapa Pilih Kami',
+      aboutWhy1Title: 'Pilihan Hotel Luas',
+      aboutWhy1Desc: 'Kami menawarkan pelbagai jenis hotel di seluruh Malaysia untuk memenuhi keperluan dan bajet setiap orang.',
+      aboutWhy2Title: 'Perbandingan Harga Mudah',
+      aboutWhy2Desc: 'Bandingkan harga hotel dengan mudah dan pilih opsyen terbaik mengikut bajet anda.',
+      aboutWhy3Title: 'Tempahan Hotel Mudah',
+      aboutWhy3Desc: 'Tempah hotel kegemaran anda dengan mudah melalui laman web kami yang ringkas dan mesra pengguna.',
+      aboutMissionTitle: 'Misi Kami',
+      aboutMissionDesc: 'Misi kami adalah menjadikan tempahan hotel ringkas, mudah dan selesa untuk semua. Kami ingin membantu pengguna mencari hotel yang sesuai pada harga berpatutan serta pengalaman tempahan yang lancar.',
+      aboutVisionTitle: 'Visi Kami',
+      aboutVisionDesc: 'Visi kami adalah menjadi laman web tempahan hotel yang dipercayai di Malaysia. Kami berharap dapat menyediakan lebih banyak pilihan hotel, meningkatkan perkhidmatan serta menjadi pilihan utama pencari hotel.',
       aboutCard1Title: 'Penginapan Terpilih & Ulasan Benar', aboutCard1Desc: 'Suite bandar, pangsapuri pemandangan laut & inap desa air panas dengan info bilik jelas.',
       aboutCard2Title: 'Segerak Kegemaran & Rekod Terkini', aboutCard2Desc: 'Hotel disukai masuk ke Kegemaran; klik lihat atau BOOKING direkodkan ke Recently Reviewed.',
       aboutCard3Title: 'Pengalaman Pelbagai Bahasa', aboutCard3Desc: 'Tukar antara Bahasa Melayu, English & Bahasa Cina dengan susun atur yang konsisten.',
@@ -958,6 +1011,23 @@ document.addEventListener('DOMContentLoaded', () => {
       revHeading: '最近看过与住客评价', revSubnote: '你刚刚看过的酒店会排在最前面，支持直接点赞、取消赞与查看预订详情。',
       aboutEyebrow: '品牌理念与愿景', aboutTitle: '- 关于 RoomGo -',
       aboutNote: '专注高颜值酒店发现与安心预订体验，让每一次出发都更从容。',
+      aboutHeroBadge: 'ROOMGO 酒店与住宿精选探索',
+      aboutOverviewTitle: '公司简介',
+      aboutOverviewP1: 'RoomGo.com 创立于 2024 年，初衷是让每位旅客的酒店预订更轻松、更愉悦。我们致力于帮助大家在探索马来西亚迷人风光的同时，找到舒适安心的落脚处。',
+      aboutOverviewP2: '无论是家庭度假、好友结伴出游，还是周末短途放松，RoomGo.com 都为你提供多元酒店选择，契合不同预算与出行需求。',
+      aboutOverviewP3: '借助简洁易用的平台，你可以轻松搜索酒店、对比价格、查看房型详情，并将心仪的住处一站式收藏。',
+      aboutOverviewP4: '我们相信每一段美好旅程都始于舒适的住宿。让 RoomGo.com 陪你选对理想居所，开启精彩旅程！',
+      aboutWhyTitle: '为什么选择我们',
+      aboutWhy1Title: '多元酒店选择',
+      aboutWhy1Desc: '汇聚马来西亚各地多样化酒店与房型，满足不同旅程需求与预算。',
+      aboutWhy2Title: '轻松比价透明',
+      aboutWhy2Desc: '直观对比不同房源价格，帮你快速锁定高性价比之选。',
+      aboutWhy3Title: '顺滑一键预订',
+      aboutWhy3Desc: '通过清晰友好的交互流程，轻松完成心仪酒店的预订。',
+      aboutMissionTitle: '我们的使命',
+      aboutMissionDesc: '我们的使命是让酒店预订变得简单、轻松且便捷。帮助每位用户在合理预算内找到合适住处，享受顺畅安心的预订体验。',
+      aboutVisionTitle: '我们的愿景',
+      aboutVisionDesc: '我们的愿景是成为马来西亚值得信赖的酒店预订平台。持续拓展更丰富的住宿选择、优化服务体验，成为旅人们预订酒店时的热门首选。',
       aboutCard1Title: '精选房源与真实口碑', aboutCard1Desc: '筛选城市套房、海景公寓与温泉度假屋，结合真实住客评分与清晰房型参数，帮你快速锁定合适住所。',
       aboutCard2Title: '收藏与浏览自动同步', aboutCard2Desc: '点赞收藏的酒店会存入我的收藏，点击查看或 BOOKING 后会自动记录至最近浏览。',
       aboutCard3Title: '多语言与地区体验', aboutCard3Desc: '支持简体中文、English 与 Melayu 切换，跨页面保持统一视觉节奏与清晰交互反馈。',
@@ -1999,14 +2069,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const navItems = Array.from(document.querySelectorAll('.nav-item'));
   const currentPageName = document.body.dataset.page || 'menu';
 
-  const pageToNavMap = {
+const pageToNavMap = {
     home: 'home',
     stays: 'stays',
     menu: 'menu',
     favourite: 'menu',
     reviewed: 'menu',
     about: 'about',
-    contact: 'contact'
+    contact: 'contact',
+    profile: null
   };
 
   if (navPill && navItems.length > 0) {
@@ -2015,7 +2086,13 @@ document.addEventListener('DOMContentLoaded', () => {
     navPill.prepend(indicator);
 
     function updateNavIndicator(activeBtn, animate = true) {
-      if (!activeBtn) return;
+      if (!activeBtn) {
+        indicator.style.opacity = '0';
+        indicator.style.width = '0px';
+        navItems.forEach((item) => item.classList.remove('hide-divider'));
+        return;
+      }
+      indicator.style.opacity = '';
       if (!animate) indicator.style.transition = 'none';
 
       const left = activeBtn.offsetLeft;
@@ -2034,18 +2111,21 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    const activeNavKey = pageToNavMap[currentPageName] || 'menu';
-    const initialActive =
-      navItems.find((b) => b.dataset.nav === activeNavKey) ||
-      navPill.querySelector('.nav-item.active') ||
-      navItems[0];
+    const activeNavKey = Object.prototype.hasOwnProperty.call(pageToNavMap, currentPageName)
+      ? pageToNavMap[currentPageName]
+      : 'menu';
+    const initialActive = activeNavKey
+      ? (navItems.find((b) => b.dataset.nav === activeNavKey) || navPill.querySelector('.nav-item.active') || null)
+      : null;
 
     navItems.forEach((i) => {
       i.classList.remove('active');
       i.removeAttribute('aria-current');
     });
-    initialActive.classList.add('active');
-    initialActive.setAttribute('aria-current', 'page');
+    if (initialActive) {
+      initialActive.classList.add('active');
+      initialActive.setAttribute('aria-current', 'page');
+    }
     updateNavIndicator(initialActive, false);
 
     navItems.forEach((btn) => {
@@ -2076,6 +2156,89 @@ document.addEventListener('DOMContentLoaded', () => {
       const currentActive = navPill.querySelector('.nav-item.active');
       updateNavIndicator(currentActive, false);
     });
+  }
+
+  window.__ROOMGO_ALL_HOTELS__ = ALL_HOTELS;
+  window.__ROOMGO_OPEN_DETAIL__ = openHotelDetail;
+  window.__ROOMGO_SET_FAVS__ = (nextIds) => {
+    favouriteIds = Array.isArray(nextIds) ? nextIds : [];
+    saveJson(STORAGE_KEYS.FAVOURITES, favouriteIds);
+  };
+
+  // 自动同步全局 footer（若当前页面已有 .rg-footer 则跳过）
+  if (!document.querySelector('footer.rg-footer') && document.body) {
+    const footerEl = document.createElement('footer');
+    footerEl.className = 'rg-footer';
+    footerEl.innerHTML = `
+      <div class="rg-footer-inner">
+        <div class="rg-footer-col">
+          <h4 data-i18n="navHome">Home</h4>
+          <ul class="rg-footer-links">
+            <li><a href="index.html">Destination</a></li>
+            <li><a href="stay.html">Popular Stays</a></li>
+            <li><a href="#whyChooseUs" data-i18n="aboutWhyTitle">Why choose us</a></li>
+          </ul>
+        </div>
+
+        <div class="rg-footer-col">
+          <h4 data-i18n="navMenu">Menu</h4>
+          <ul class="rg-footer-links">
+            <li><a href="stay.html">Hotels</a></li>
+            <li><a href="menu.html">Filters of room</a></li>
+            <li><a href="index.html">Location</a></li>
+          </ul>
+        </div>
+
+        <div class="rg-footer-col">
+          <h4 data-i18n="navAbout">About</h4>
+          <ul class="rg-footer-links">
+            <li><a href="#top">About RoomGo</a></li>
+            <li><a href="#missionVisionSection">How we work</a></li>
+            <li><a href="about.html">Term &amp; Privacy</a></li>
+            <li><a href="contact.html">Partner with us</a></li>
+          </ul>
+        </div>
+
+        <div class="rg-footer-col">
+          <h4 data-i18n="navContact">Contact us</h4>
+          <ul class="rg-footer-links">
+            <li><a href="contact.html">Help center</a></li>
+            <li><a href="contact.html">24H customer service</a></li>
+            <li><a href="contact.html">FAQ</a></li>
+            <li><a href="contact.html">Feedback</a></li>
+          </ul>
+        </div>
+
+        <div class="rg-footer-divider" aria-hidden="true"></div>
+
+        <div class="rg-footer-brand">
+          <a href="index.html" class="rg-footer-logo-badge" aria-label="RoomGo.com">
+            <img src="images/logo.png" alt="RoomGo.com" />
+          </a>
+          <div class="rg-social-row">
+            <a href="#" class="rg-social-icon" aria-label="Facebook">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+              </svg>
+            </a>
+            <a href="#" class="rg-social-icon" aria-label="Instagram">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="2" width="20" height="20" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+              </svg>
+            </a>
+            <a href="#" class="rg-social-icon" aria-label="X">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(footerEl);
+    applyTexts(currentLangCode);
   }
 
   document.querySelectorAll('.feature-card[data-target]').forEach((card) => {
@@ -2417,7 +2580,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function initProfilePage() {
+function initProfilePage() {
     const bookingsContainer = document.getElementById('rgBookingsList');
     if (!bookingsContainer) return;
 
@@ -2501,6 +2664,91 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    function drawSavedStays() {
+      const savedContainer = document.getElementById('rgSavedList');
+      if (!savedContainer) return;
+
+      const lang = getCanonicalRoomGoLang();
+      const isZh = lang === 'zh-CN';
+      const isMs = lang === 'ms';
+
+      const savedIds = readJSON(FAV_KEY, []);
+      const allHotels = Array.isArray(window.__ROOMGO_ALL_HOTELS__) ? window.__ROOMGO_ALL_HOTELS__ : [];
+      const likedHotels = savedIds
+        .map((id) => allHotels.find((h) => h.id === id))
+        .filter(Boolean);
+
+      if (!likedHotels.length) {
+        savedContainer.innerHTML = `
+          <div class="rg-empty-box">
+            <strong>${isZh ? '还没有收藏任何酒店。' : isMs ? 'Belum ada hotel disimpan.' : 'No saved hotels yet.'}</strong>
+            <p style="margin:6px 0 0;font-size:13px;">
+              ${isZh ? '前往首页或住宿列表点击爱心即可收藏。' : isMs ? 'Tekan ikon hati pada hotel di laman utama untuk menyimpan.' : 'Tap the heart icon on any hotel card to save it here.'}
+            </p>
+            <a href="index.html">${isZh ? '去探索酒店' : isMs ? 'Teroka Hotel' : 'Explore Stays'}</a>
+          </div>
+        `;
+        return;
+      }
+
+      savedContainer.innerHTML = likedHotels
+        .map(
+          (hotel) => `
+          <article class="rg-saved-card" data-hotel-id="${hotel.id}">
+            <img src="${hotel.image}" alt="${hotel.fullName || hotel.name}" />
+            <div class="rg-saved-info">
+              <div class="rg-saved-kicker">
+                <span>❤️ ${isZh ? '已收藏心愿单' : isMs ? 'Disimpan' : 'Saved Stay'}</span>
+                <span class="rg-saved-score-pill">⭐ ${hotel.score}</span>
+              </div>
+              <h3 class="rg-saved-title">${hotel.fullName || hotel.name}</h3>
+              <div class="rg-saved-meta">
+                📍 ${hotel.locationLabel || hotel.city}<br/>
+                🛏️ ${hotel.stayMeta || '3 nights, 2 adults'}
+              </div>
+            </div>
+            <div class="rg-saved-right">
+              <span class="rg-booking-status Confirmed">${isZh ? '可预订' : isMs ? 'Tersedia' : 'Available'}</span>
+              <div class="rg-saved-price">${hotel.price}</div>
+              <div class="rg-saved-actions">
+                <button type="button" class="rg-unsave-btn" data-unsave="${hotel.id}">
+                  ${isZh ? '取消收藏' : isMs ? 'Buang' : 'Remove'}
+                </button>
+                <button type="button" class="rg-book-saved-btn" data-book-saved="${hotel.id}">
+                  ${isZh ? '立即预订' : isMs ? 'Tempah' : 'Book'}
+                </button>
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+
+      savedContainer.querySelectorAll('[data-unsave]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const targetId = btn.dataset.unsave;
+          const nextIds = readJSON(FAV_KEY, []).filter((id) => id !== targetId);
+          writeJSON(FAV_KEY, nextIds);
+          if (typeof window.__ROOMGO_SET_FAVS__ === 'function') {
+            window.__ROOMGO_SET_FAVS__(nextIds);
+          }
+          updateSummary();
+          drawSavedStays();
+        });
+      });
+
+      savedContainer.querySelectorAll('[data-book-saved]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const targetId = btn.dataset.bookSaved;
+          if (typeof window.__ROOMGO_OPEN_DETAIL__ === 'function') {
+            window.__ROOMGO_OPEN_DETAIL__(targetId);
+          }
+        });
+      });
+    }
+
     let filterMode = 'all';
     function drawBookings() {
       const lang = getCanonicalRoomGoLang();
@@ -2515,8 +2763,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const confirmedLabel = dict.bookingStatusConfirmed || (isZh ? '已确认' : isMs ? 'Disahkan' : 'Confirmed');
       const cancelledLabel = dict.bookingStatusCancelled || (isZh ? '已取消' : isMs ? 'Dibatalkan' : 'Cancelled');
       const cancelBtnLabel = dict.bookingCancelBtn || (isZh ? '取消预订' : isMs ? 'Batal' : 'Cancel');
-      const emptyTitle = isZh ? '当前视图暂无预订记录。' : isMs ? 'Tiada tempahan dalam paparan ini lagi.' : 'No bookings in this view yet.';
-      const emptyDesc = isZh ? '点击任意酒店上的“预订”或“立即预订”即可添加到我的预订。' : isMs ? 'Klik "BOOKING" atau "BOOK NOW" pada mana-mana hotel untuk menambahkannya ke Tempahan Saya.' : 'Click "BOOKING" or "BOOK NOW" on any hotel to add it to My Bookings.';
+      const emptyTitle = isZh
+        ? '当前视图暂无预订记录。'
+        : isMs
+        ? 'Tiada tempahan dalam paparan ini lagi.'
+        : 'No bookings in this view yet.';
+      const emptyDesc = isZh
+        ? '点击任意酒店上的“预订”或“立即预订”即可添加到我的预订。'
+        : isMs
+        ? 'Klik "BOOKING" atau "BOOK NOW" pada mana-mana hotel untuk menambahkannya ke Tempahan Saya.'
+        : 'Click "BOOKING" or "BOOK NOW" on any hotel to add it to My Bookings.';
       const emptyLink = dict.profExploreMore || (isZh ? '探索更多住宿' : isMs ? 'Teroka Lebih Banyak Penginapan' : 'Explore Stays');
 
       const all = readJSON(BOOKINGS_KEY, []);
@@ -2592,9 +2848,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const currentBookings = readJSON(BOOKINGS_KEY, []);
             const next = currentBookings.map((item) =>
-              String(item.bookingId) === String(id)
-                ? Object.assign({}, item, { status: 'Cancelled' })
-                : item
+              String(item.bookingId) === String(id) ? Object.assign({}, item, { status: 'Cancelled' }) : item
             );
             writeJSON(BOOKINGS_KEY, next);
             drawBookings();
@@ -2604,9 +2858,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.dataset.processing = 'false';
             if (window.confirm(confirmMsg)) {
               const next = readJSON(BOOKINGS_KEY, []).map((item) =>
-                String(item.bookingId) === String(id)
-                  ? Object.assign({}, item, { status: 'Cancelled' })
-                  : item
+                String(item.bookingId) === String(id) ? Object.assign({}, item, { status: 'Cancelled' }) : item
               );
               writeJSON(BOOKINGS_KEY, next);
               drawBookings();
@@ -2680,18 +2932,20 @@ document.addEventListener('DOMContentLoaded', () => {
       writeJSON(PREF_KEY, prefs);
       const msg = document.getElementById('rgPrefSaveMsg');
       if (msg) {
-        msg.textContent = lang === 'zh-CN' ? '✓ 偏好设置已保存' : lang === 'ms' ? '✓ Keutamaan disimpan' : '✓ Preferences saved';
+        msg.textContent =
+          lang === 'zh-CN' ? '✓ 偏好设置已保存' : lang === 'ms' ? '✓ Keutamaan disimpan' : '✓ Preferences saved';
         setTimeout(() => (msg.textContent = ''), 2500);
       }
     });
 
     document.getElementById('rgClearBookingsBtn')?.addEventListener('click', async () => {
       const lang = getCanonicalRoomGoLang();
-      const confirmClear = lang === 'zh-CN'
-        ? '确定要清空“我的预订”中的所有记录吗？'
-        : lang === 'ms'
-        ? 'Kosongkan semua tempahan dalam Tempahan Saya?'
-        : 'Clear all bookings in My Bookings?';
+      const confirmClear =
+        lang === 'zh-CN'
+          ? '确定要清空“我的预订”中的所有记录吗？'
+          : lang === 'ms'
+          ? 'Kosongkan semua tempahan dalam Tempahan Saya?'
+          : 'Clear all bookings in My Bookings?';
       const accepted = await showRoomGoDialog({
         type: 'confirm',
         title: lang === 'zh-CN' ? '清空所有预订？' : lang === 'ms' ? 'Kosongkan semua tempahan?' : 'Clear all bookings?',
@@ -2710,33 +2964,79 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.rg-prof-panel').forEach((p) => p.classList.remove('active'));
         tab.classList.add('active');
         document.getElementById(`panel-${key}`)?.classList.add('active');
+        if (key === 'saved') {
+          updateSummary();
+          drawSavedStays();
+        }
       });
     });
 
-    document.getElementById('rgProfSignOutBtn')?.addEventListener('click', async () => {
-      const lang = getCanonicalRoomGoLang();
-      const confirmOut = lang === 'zh-CN'
-        ? `确定要退出账号 ${email} 吗？`
-        : lang === 'ms'
-        ? `Log keluar daripada ${email}?`
-        : `Sign out of ${email}?`;
-      const accepted = await showRoomGoDialog({
-        type: 'confirm',
-        title: lang === 'zh-CN' ? '退出 RoomGo 账号？' : lang === 'ms' ? 'Log keluar daripada RoomGo?' : 'Sign out of RoomGo?',
-        message: confirmOut
+    const signOutBtn = document.getElementById('rgProfSignOutBtn');
+    if (signOutBtn && !signOutBtn.dataset.boundSignOut) {
+      signOutBtn.dataset.boundSignOut = '1';
+      signOutBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (signOutBtn.dataset.signingOut === 'true') return;
+        signOutBtn.dataset.signingOut = 'true';
+
+        const lang = getCanonicalRoomGoLang();
+        const isZh = lang === 'zh-CN';
+        const isMs = lang === 'ms';
+
+        const dialogFn = window.__ROOMGO_DIALOG__;
+        let accepted = false;
+        if (typeof dialogFn === 'function') {
+          accepted = await dialogFn({
+            type: 'confirm',
+            tone: 'danger',
+            kicker: 'ROOMGO · ACCOUNT',
+            badge: `👤 ${email}`,
+            title: isZh ? '确认退出当前账号？' : isMs ? 'Log keluar daripada akaun?' : 'Sign out of RoomGo?',
+            message: isZh
+              ? '退出后当前设备将清除登录状态，你的预订记录与收藏夹仍会安全保存在账号中。'
+              : isMs
+              ? 'Sesi log masuk pada peranti ini akan ditamatkan. Tempahan dan kegemaran anda kekal selamat.'
+              : 'Your session on this device will end. Your bookings and saved stays remain safely stored.',
+            confirmText: isZh ? '确认退出' : isMs ? 'Log Keluar' : 'Sign Out',
+            cancelText: isZh ? '继续浏览' : isMs ? 'Kekal Log Masuk' : 'Stay Signed In'
+          });
+        } else {
+          accepted = window.confirm(isZh ? `确定要退出账号 ${email} 吗？` : `Sign out of ${email}?`);
+        }
+
+        if (!accepted) {
+          signOutBtn.dataset.signingOut = 'false';
+          return;
+        }
+
+        setUserEmail('');
+        syncTopbarAuthButtons();
+        window.location.replace('index.html');
       });
-      if (!accepted) return;
-      setUserEmail('');
-      window.location.href = 'index.html';
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === FAV_KEY || e.key === BOOKINGS_KEY || e.key === USER_KEY) {
+        if (e.key === FAV_KEY && typeof window.__ROOMGO_SET_FAVS__ === 'function') {
+          window.__ROOMGO_SET_FAVS__(readJSON(FAV_KEY, []));
+        }
+        updateSummary();
+        drawBookings();
+        drawSavedStays();
+        syncTopbarAuthButtons();
+      }
     });
 
     window.addEventListener('roomgo:langchange', () => {
       updateSummary();
       drawBookings();
+      drawSavedStays();
     });
 
     updateSummary();
     drawBookings();
+    drawSavedStays();
   }
 
   function boot() {
