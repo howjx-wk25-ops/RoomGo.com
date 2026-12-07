@@ -1045,20 +1045,33 @@ function localizeHotelRecord(hotel, lang = currentLangCode) {
     }
   }
 
-  let favouriteIds = loadJson(
-    STORAGE_KEYS.FAVOURITES,
-    HOTELS_DATA.filter((h) => h.defaultLiked).map((h) => h.id)
-  );
+  
+  function getEffectiveFavouriteIds() {
+    if (!isUserSignedIn()) return [];
+    const stored = loadJson(STORAGE_KEYS.FAVOURITES, null);
+    if (Array.isArray(stored)) return stored;
+    return HOTELS_DATA.filter((h) => h.defaultLiked).map((h) => h.id);
+  }
 
-  let recentlyViewedIds = loadJson(
-    STORAGE_KEYS.RECENTLY_VIEWED,
-    HOTELS_DATA.filter((h) => h.defaultReviewed).map((h) => h.id)
-  );
+  function getEffectiveRecentlyViewedIds() {
+    if (!isUserSignedIn()) return [];
+    const stored = loadJson(STORAGE_KEYS.RECENTLY_VIEWED, null);
+    if (Array.isArray(stored)) return stored;
+    return HOTELS_DATA.filter((h) => h.defaultReviewed).map((h) => h.id);
+  }
+
+  let favouriteIds = getEffectiveFavouriteIds();
+
+  let recentlyViewedIds = getEffectiveRecentlyViewedIds();
 
   let featuredHotelId = HOTELS_DATA[1].id;
   let activeRegionFilter = '';
 
   function markHotelAsViewed(hotelId) {
+    if (!isUserSignedIn()) {
+      recentlyViewedIds = [];
+      return;
+    }
     recentlyViewedIds = [hotelId, ...recentlyViewedIds.filter((id) => id !== hotelId)];
     saveJson(STORAGE_KEYS.RECENTLY_VIEWED, recentlyViewedIds);
   }
@@ -1906,20 +1919,17 @@ let activeDetailHotelId = '';
     });
   }
 
-  function renderFavouriteList() {
+ function renderFavouriteList() {
+    favouriteIds = getEffectiveFavouriteIds();
     const listEl = document.getElementById('favouriteHotelList');
     const badgeEl = document.getElementById('favCountBadge');
     if (!listEl) return;
 
-    const likedHotels = ALL_HOTELS.filter((h) => favouriteIds.includes(h.id));
-    const dict = TRANSLATIONS[currentLangCode] || TRANSLATIONS.en;
-    if (badgeEl) badgeEl.textContent = `${likedHotels.length} ${dict.savedCountSuffix}`;
-
-    listEl.innerHTML = '';
-    if (likedHotels.length === 0) {
+    if (!isUserSignedIn()) {
+      if (badgeEl) badgeEl.textContent = `0 ${(TRANSLATIONS[currentLangCode] || TRANSLATIONS.en).savedCountSuffix}`;
       listEl.innerHTML = `
         <div class="empty-state-box">
-          ${dict.noSavedHotels} <a href="index.html" style="color:#5E83AE;font-weight:700;">${dict.staysLink}</a> ${dict.orText} <a href="recently-reviewed.html" style="color:#5E83AE;font-weight:700;">${dict.recentlyReviewedLink}</a> ${dict.saveHeartHint}
+          ${(TRANSLATIONS[currentLangCode] || TRANSLATIONS.en).noSavedHotels} <a href="signin.html" style="color:#5E83AE;font-weight:700;">${(TRANSLATIONS[currentLangCode] || TRANSLATIONS.en).signIn}</a> ${(TRANSLATIONS[currentLangCode] || TRANSLATIONS.en).saveHeartHint}
         </div>
       `;
       return;
@@ -2039,6 +2049,7 @@ let activeDetailHotelId = '';
   }
 
   function renderAllPages() {
+    favouriteIds = getEffectiveFavouriteIds();
     renderHomeFeatured(document.getElementById('destInput')?.value || activeRegionFilter);
     renderFavouriteList();
     renderReviewedList();
@@ -2768,6 +2779,73 @@ let activeDetailHotelId = '';
         window.location.href = 'recently-reviewed.html';
       }
     });
+  });
+
+  const apply333B49ToDarkText = () => {
+    const TARGET_COLOR = '#333B49';
+
+    const styleId = 'rgGlobalDarkTextTo333B49';
+    let styleTag = document.getElementById(styleId);
+    if (!styleTag) {
+      styleTag = document.createElement('style');
+      styleTag.id = styleId;
+      document.head.appendChild(styleTag);
+    }
+
+    styleTag.textContent = `
+      body,
+      body h1, body h2, body h3, body h4, body h5, body h6,
+      body p, body span, body a, body li, body label,
+      body strong, body b, body em, body small, body div,
+      body input, body textarea, body select, body option, body button,
+      body th, body td {
+        color: ${TARGET_COLOR};
+      }
+
+      body [style*="color:#000"], body [style*="color: #000"],
+      body [style*="color:#000000"], body [style*="color: #000000"],
+      body [style*="color:#111"], body [style*="color: #111"],
+      body [style*="color:#111318"], body [style*="color: #111318"],
+      body [style*="color:#141744"], body [style*="color: #141744"],
+      body [style*="color:black"], body [style*="color: black"],
+      body [style*="color:rgb(0, 0, 0)"], body [style*="color: rgb(0, 0, 0)"],
+      body [style*="color:rgb(17, 19, 24)"], body [style*="color: rgb(17, 19, 24)"],
+      body [style*="color:rgb(20, 23, 68)"], body [style*="color: rgb(20, 23, 68)"] {
+        color: ${TARGET_COLOR} !important;
+      }
+    `;
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT);
+    const seenElements = new Set();
+    let node = walker.currentNode;
+
+    while (node) {
+      if (!seenElements.has(node) && node.tagName !== 'SCRIPT' && node.tagName !== 'STYLE' && node.tagName !== 'SVG') {
+        seenElements.add(node);
+        const hasDirectText = Array.from(node.childNodes).some(
+          (child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim().length > 0
+        );
+
+        if (hasDirectText) {
+          const computedColor = getComputedStyle(node).color;
+          const match = computedColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+          if (match) {
+            const r = Number(match[1]);
+            const g = Number(match[2]);
+            const b = Number(match[3]);
+            if (r <= 65 && g <= 65 && b <= 75) {
+              node.style.setProperty('color', TARGET_COLOR, 'important');
+            }
+          }
+        }
+      }
+      node = walker.nextNode();
+    }
+  };
+
+  apply333B49ToDarkText();
+  window.addEventListener('roomgo:langchange', () => {
+    setTimeout(apply333B49ToDarkText, 0);
   });
 });
 
@@ -3616,3 +3694,29 @@ let activeDetailHotelId = '';
     );
   })();
 })();
+
+const forceTextColorStyle = document.createElement('style');
+  forceTextColorStyle.id = 'rgForce333B49TextColor';
+  forceTextColorStyle.textContent = `
+    body,
+    body :is(
+      h1, h2, h3, h4, h5, h6,
+      p, span, a, li, label, strong, b, em, small, div,
+      input, textarea, select, option, button
+    ) {
+      color: #333B49;
+    }
+
+    /* 专门覆盖原本写了纯黑 / 极深蓝黑的文字 */
+    body :is(
+      [style*="color:#000"], [style*="color: #000"],
+      [style*="color:#111"], [style*="color: #111"],
+      [style*="color:#141744"], [style*="color: #141744"],
+      [style*="color:rgb(0, 0, 0)"], [style*="color: rgb(0, 0, 0)"],
+      [style*="color:rgb(17, 19, 24)"], [style*="color: rgb(17, 19, 24)"],
+      [style*="color:rgb(20, 23, 68)"], [style*="color: rgb(20, 23, 68)"]
+    ) {
+      color: #333B49 !important;
+    }
+  `;
+  document.head.appendChild(forceTextColorStyle);
