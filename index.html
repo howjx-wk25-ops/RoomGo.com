@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -232,12 +233,10 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(
-        115deg,
-        transparent 20%,
-        rgba(255, 255, 255, 0.55) 50%,
-        transparent 80%
-      );
+      background: linear-gradient(115deg,
+          transparent 20%,
+          rgba(255, 255, 255, 0.55) 50%,
+          transparent 80%);
       transform: translateX(-140%);
       pointer-events: none;
       z-index: 12;
@@ -662,34 +661,77 @@
     }
 
     @keyframes rgExpediaPulse7s {
-      0% { transform: translateY(8px) scale(0.98); }
-      55% { transform: translateY(-4px) scale(1.05); }
-      100% { transform: translateY(0) scale(1.03); }
+      0% {
+        transform: translateY(8px) scale(0.98);
+      }
+
+      55% {
+        transform: translateY(-4px) scale(1.05);
+      }
+
+      100% {
+        transform: translateY(0) scale(1.03);
+      }
     }
 
     @keyframes rgFloatLeft7s {
-      0%, 100% { transform: translate(0, 0) rotate(-14deg) scale(1); }
-      50% { transform: translate(-2px, -5px) rotate(-9deg) scale(1.06); }
+
+      0%,
+      100% {
+        transform: translate(0, 0) rotate(-14deg) scale(1);
+      }
+
+      50% {
+        transform: translate(-2px, -5px) rotate(-9deg) scale(1.06);
+      }
     }
 
     @keyframes rgFloatRight7s {
-      0%, 100% { transform: translate(0, 0) rotate(14deg) scale(1); }
-      50% { transform: translate(2px, -5px) rotate(19deg) scale(1.06); }
+
+      0%,
+      100% {
+        transform: translate(0, 0) rotate(14deg) scale(1);
+      }
+
+      50% {
+        transform: translate(2px, -5px) rotate(19deg) scale(1.06);
+      }
     }
 
     @keyframes rgSparkTwinkle7s {
-      0%, 100% { opacity: 0.9; transform: scale(1) rotate(0deg); }
-      50% { opacity: 0.45; transform: scale(1.22) rotate(16deg); }
+
+      0%,
+      100% {
+        opacity: 0.9;
+        transform: scale(1) rotate(0deg);
+      }
+
+      50% {
+        opacity: 0.45;
+        transform: scale(1.22) rotate(16deg);
+      }
     }
 
     @keyframes rgPhoneSweep7s {
-      0% { transform: translateX(-140%); }
-      100% { transform: translateX(140%); }
+      0% {
+        transform: translateX(-140%);
+      }
+
+      100% {
+        transform: translateX(140%);
+      }
     }
 
     @keyframes rgPhoneBob7s {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-4px) scale(1); }
+
+      0%,
+      100% {
+        transform: translateY(0) scale(1);
+      }
+
+      50% {
+        transform: translateY(-4px) scale(1);
+      }
     }
 
     .rg-replay-btn {
@@ -861,12 +903,10 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(
-        115deg,
-        transparent 22%,
-        rgba(255, 255, 255, 0.42) 50%,
-        transparent 78%
-      );
+      background: linear-gradient(115deg,
+          transparent 22%,
+          rgba(255, 255, 255, 0.42) 50%,
+          transparent 78%);
       transform: translateX(-135%);
       transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
@@ -1018,16 +1058,13 @@
     }
   </style>
 </head>
+
 <body data-page="home">
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
   <header class="navbar">
     <a href="index.html" class="logo" aria-label="RoomGo.com">
-      <img
-        src="images/logo.png"
-        alt="RoomGo.com"
-        class="logo-img"
-      />
+      <img src="images/logo.png" alt="RoomGo.com" class="logo-img" />
     </a>
 
     <nav class="nav-pill" aria-label="主导航">
@@ -1039,13 +1076,7 @@
     </nav>
 
     <div class="nav-actions">
-      <button
-        type="button"
-        class="icon-btn"
-        id="openDisplayModalBtn"
-        title="显示设置 / Display settings"
-        aria-label="显示设置"
-      >
+      <button type="button" class="icon-btn" id="openDisplayModalBtn" title="显示设置 / Display settings" aria-label="显示设置">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
           <circle cx="12" cy="12" r="9.5" />
           <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
@@ -1066,12 +1097,9 @@
 
   <main class="page-content" id="top">
     <section class="hero-banner home-hero">
-      <img
-        class="bg-img parallax-img"
-        data-speed="0.22"
+      <img class="bg-img parallax-img" data-speed="0.22"
         src="https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=1600&q=80"
-        alt="城市地标与天际线"
-      />
+        alt="城市地标与天际线" />
       <div class="hero-scrim" aria-hidden="true"></div>
       <div class="hero-ambient-glow" aria-hidden="true"></div>
 
@@ -1092,12 +1120,8 @@
             </span>
             <div class="search-input-group">
               <label for="destInput" data-i18n="searchDest">Destination</label>
-              <input
-                id="destInput"
-                type="text"
-                placeholder="Where u want to go"
-                data-i18n-placeholder="searchDestPlaceholder"
-              />
+              <input id="destInput" type="text" placeholder="Where u want to go"
+                data-i18n-placeholder="searchDestPlaceholder" />
             </div>
           </div>
 
@@ -1114,12 +1138,8 @@
             </span>
             <div class="search-input-group">
               <label for="dateInput" data-i18n="searchDate">Add date</label>
-              <input
-                id="dateInput"
-                type="text"
-                placeholder="Check-in — Check-out"
-                data-i18n-placeholder="searchDatePlaceholder"
-              />
+              <input id="dateInput" type="text" placeholder="Check-in — Check-out"
+                data-i18n-placeholder="searchDatePlaceholder" />
             </div>
           </div>
 
@@ -1134,12 +1154,8 @@
             </span>
             <div class="search-input-group">
               <label for="guestInput" data-i18n="searchGuest">Add person</label>
-              <input
-                id="guestInput"
-                type="text"
-                placeholder="2 adults · 1 room"
-                data-i18n-placeholder="searchGuestPlaceholder"
-              />
+              <input id="guestInput" type="text" placeholder="2 adults · 1 room"
+                data-i18n-placeholder="searchGuestPlaceholder" />
             </div>
           </div>
 
@@ -1148,10 +1164,10 @@
 
         <div class="quick-filter-strip" id="quickCityFilters">
           <button type="button" class="filter-chip is-active" data-city="" data-i18n="filterAll">全部精选</button>
-          <button type="button" class="filter-chip" data-city="Melaka">Melaka</button>
-          <button type="button" class="filter-chip" data-city="Ipoh">Ipoh</button>
-          <button type="button" class="filter-chip" data-city="Kuala Lumpur">Kuala Lumpur</button>
-          <button type="button" class="filter-chip" data-city="Penang">Penang</button>
+          <button type="button" class="filter-chip" data-city="Melaka" data-i18n="cityMelaka">Melaka</button>
+          <button type="button" class="filter-chip" data-city="Ipoh" data-i18n="cityIpoh">Ipoh</button>
+          <button type="button" class="filter-chip" data-city="Kuala Lumpur" data-i18n="cityKL">Kuala Lumpur</button>
+          <button type="button" class="filter-chip" data-city="Penang" data-i18n="cityPenang">Penang</button>
         </div>
       </div>
     </section>
@@ -1179,34 +1195,26 @@
       <div class="deals-header-row">
         <div>
           <h2 class="deals-section-title" data-i18n="dealsTitle">Sale: Up to 50% off select stays</h2>
-          <p class="deals-section-sub" data-i18n="dealsSub">Showing deals across 50+ stays in Malaysia · Click → for more</p>
+          <p class="deals-section-sub" data-i18n="dealsSub">Showing deals across 50+ stays in Malaysia · Click → for
+            more</p>
         </div>
         <span class="deals-counter-pill" id="dealsCounterPill">50 Hotels · MY</span>
       </div>
 
       <div class="deals-viewport-wrap">
-        <button
-          type="button"
-          class="deals-prev-btn"
-          id="dealsPrevBtn"
-          aria-label="Previous hotels"
-          title="Previous hotels"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" class="deals-prev-btn" id="dealsPrevBtn" aria-label="Previous hotels"
+          title="Previous hotels">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 18 9 12 15 6" />
           </svg>
         </button>
 
         <div class="deals-track" id="malaysiaDealsTrack"></div>
 
-        <button
-          type="button"
-          class="deals-next-btn"
-          id="dealsNextBtn"
-          aria-label="More hotels"
-          title="More hotels"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" class="deals-next-btn" id="dealsNextBtn" aria-label="More hotels" title="More hotels">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round">
             <polyline points="9 18 15 12 9 6" />
           </svg>
         </button>
@@ -1223,7 +1231,8 @@
           <div class="rg-shortcut-copy">
             <h2 class="rg-shortcut-title" data-i18n="shortcutTitle">Your shortcut to finding a great deal</h2>
             <p class="rg-shortcut-sub" data-i18n="shortcutSub">Watch top rates stack and lock the lowest price</p>
-            <button type="button" class="rg-shortcut-cta" id="rgShortcutStartBtn" data-i18n="shortcutCta">Start searching</button>
+            <button type="button" class="rg-shortcut-cta" id="rgShortcutStartBtn" data-i18n="shortcutCta">Start
+              searching</button>
           </div>
 
           <div class="rg-shortcut-stage">
@@ -1243,8 +1252,7 @@
                 <div class="rg-phone-preview">
                   <img
                     src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=600&q=75"
-                    alt="RoomGo featured suite preview"
-                  />
+                    alt="RoomGo featured suite preview" />
                 </div>
                 <div class="rg-phone-meta">
                   <span data-i18n="shortcutHotelName">Divitis</span>
@@ -1252,25 +1260,25 @@
                 </div>
               </div>
 
-              <div class="rg-drawer-card card-expedia" data-card="expedia">
+              <div class="rg-drawer-card card-expedia" data-card="roomgo">
                 <span class="rg-best-tag" data-i18n="shortcutLowerTag">29% lower than other sites</span>
-                <span class="rg-drawer-badge">Expedia</span>
+                <span class="rg-drawer-badge">RoomGo.com</span>
                 <div class="rg-drawer-price-box">
                   <span class="rg-drawer-price" data-target="544">RM 544</span>
                   <span class="rg-drawer-unit" data-i18n="shortcutPerNight">per night</span>
                 </div>
               </div>
 
-              <div class="rg-drawer-card card-hotels" data-card="hotels">
-                <span class="rg-drawer-badge">Hotels.com</span>
+              <div class="rg-drawer-card card-hotels" data-card="expedia">
+                <span class="rg-drawer-badge">Expedia</span>
                 <div class="rg-drawer-price-box">
-                  <span class="rg-drawer-price" data-target="725">RM 725</span>
+                  <span class="rg-drawer-price" data-target="689">RM 689</span>
                   <span class="rg-drawer-unit" data-i18n="shortcutPerNight">per night</span>
                 </div>
               </div>
 
-              <div class="rg-drawer-card card-hotel" data-card="hotel">
-                <span class="rg-drawer-badge" data-i18n="shortcutHotelSite">Hotel site</span>
+              <div class="rg-drawer-card card-hotel" data-card="hotels">
+                <span class="rg-drawer-badge">Hotels.com</span>
                 <div class="rg-drawer-price-box">
                   <span class="rg-drawer-price" data-target="771">RM 771</span>
                   <span class="rg-drawer-unit" data-i18n="shortcutPerNight">per night</span>
@@ -1280,14 +1288,10 @@
           </div>
         </div>
 
-        <button
-          type="button"
-          class="rg-replay-btn"
-          id="rgReplayShortcutBtn"
-          aria-label="Replay shortcut animation"
-          title="Replay animation"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" class="rg-replay-btn" id="rgReplayShortcutBtn" aria-label="Replay shortcut animation"
+          title="Replay animation">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
             <polyline points="3 3 3 8 8 8" />
           </svg>
@@ -1304,32 +1308,29 @@
       const SHORTCUT_I18N = {
         en: {
           shortcutTitle: 'Your shortcut to finding a great deal',
-          shortcutSub: 'Watch top rates stack and lock the lowest price',
+          shortcutSub: 'RoomGo.com locks the lowest rate first',
           shortcutCta: 'Start searching',
           shortcutHotelName: 'Divitis',
-          shortcutHotelSite: 'Hotel site',
           shortcutPerNight: 'per night',
-          shortcutLowerTag: '29% lower than other sites',
+          shortcutLowerTag: 'Best rate on RoomGo.com · 29% lower',
           shortcutReplay: 'Replay animation'
         },
         ms: {
           shortcutTitle: 'Jalan pintas anda mencari tawaran hebat',
-          shortcutSub: 'Lihat harga tersusun dan kunci kadar terendah',
+          shortcutSub: 'RoomGo.com mengunci kadar terendah dahulu',
           shortcutCta: 'Mula mencari',
           shortcutHotelName: 'Divitis',
-          shortcutHotelSite: 'Laman hotel',
           shortcutPerNight: 'semalam',
-          shortcutLowerTag: '29% lebih rendah daripada laman lain',
+          shortcutLowerTag: 'Harga terbaik di RoomGo.com · 29% lebih rendah',
           shortcutReplay: 'Main semula animasi'
         },
         'zh-CN': {
           shortcutTitle: '快速锁定超值酒店优惠的捷径',
-          shortcutSub: '动态堆叠对比多渠道房价，自动顶升最低价',
+          shortcutSub: 'RoomGo.com 优先呈现全网更低价，自动顶升第一名',
           shortcutCta: '开始搜索',
           shortcutHotelName: '迪维蒂斯',
-          shortcutHotelSite: '酒店官网',
           shortcutPerNight: '每晚',
-          shortcutLowerTag: '比其他渠道低 29%',
+          shortcutLowerTag: 'RoomGo.com 最低价 · 低 29%',
           shortcutReplay: '重播动画'
         }
       };
@@ -1358,8 +1359,8 @@
         const activeLang = SHORTCUT_I18N[lang]
           ? lang
           : (window.RoomGoI18n && window.RoomGoI18n.getLang && window.RoomGoI18n.getLang()) ||
-            localStorage.getItem('roomgo_lang') ||
-            'zh-CN';
+          localStorage.getItem('roomgo_lang') ||
+          'zh-CN';
         const dict = SHORTCUT_I18N[activeLang] || SHORTCUT_I18N['zh-CN'];
 
         const banner = document.getElementById('rgShortcutBanner');
@@ -1560,4 +1561,5 @@
     })();
   </script>
 </body>
+
 </html>

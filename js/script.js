@@ -1073,8 +1073,38 @@ function localizeHotelRecord(hotel, lang = currentLangCode) {
       if (svg) svg.setAttribute('fill', isLiked ? 'currentColor' : 'none');
     });
   }
+  const AUTH_USER_KEY = 'roomgo_user_email';
+  const AUTH_RETURN_KEY = 'roomgo_signin_return';
+  const PENDING_FAV_KEY = 'roomgo_pending_fav_v1';
+  const PENDING_BOOKING_KEY = 'roomgo_pending_booking_v1';
 
+  function isUserSignedIn() {
+    try {
+      return Boolean((localStorage.getItem(AUTH_USER_KEY) || '').trim());
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function redirectToSignInWithPending({ favHotelId = '', pendingBooking = null } = {}) {
+    try {
+      sessionStorage.setItem(AUTH_RETURN_KEY, window.location.href);
+      if (favHotelId) {
+        sessionStorage.setItem(PENDING_FAV_KEY, favHotelId);
+      }
+      if (pendingBooking) {
+        sessionStorage.setItem(PENDING_BOOKING_KEY, JSON.stringify(pendingBooking));
+      }
+    } catch (_) {}
+    window.location.href = 'signin.html';
+  }
+  
   function toggleLikeHotel(hotelId) {
+    if (!isUserSignedIn()) {
+      redirectToSignInWithPending({ favHotelId: hotelId });
+      return;
+    }
+
     if (favouriteIds.includes(hotelId)) {
       favouriteIds = favouriteIds.filter((id) => id !== hotelId);
     } else {
@@ -1133,7 +1163,7 @@ function localizeHotelRecord(hotel, lang = currentLangCode) {
     { code: 'zh-CN', label: '简体中文 · 中国', flag: FLAGS.CN }
   ];
 
-  const TRANSLATIONS = {
+const TRANSLATIONS = {
     en: {
       calendarSelectDates: 'Select check-in & check-out dates', calendarPrevious: 'Previous month', calendarNext: 'Next month',
       calendarCheckOut: 'Check-out', calendarCheckInOut: 'Check-in — Check-out',
@@ -1155,7 +1185,9 @@ function localizeHotelRecord(hotel, lang = currentLangCode) {
       signIn: 'Sign-In', myProfile: 'My Profile',
       homeEyebrow: 'ROOMGO HOTEL & STAY DISCOVERY', homeTitle: '- Your Next Trip Start Here -',
       homeHeroNote: 'Handpicked city suites, sea-view apartments & hot-spring retreats — tap to save or book and sync to Recently Reviewed.',
-      filterAll: 'All Featured', searchDest: 'Destination', searchDestPlaceholder: 'Where u want to go',
+      filterAll: 'All Featured',
+      cityMelaka: 'Melaka', cityIpoh: 'Ipoh', cityKL: 'Kuala Lumpur', cityPenang: 'Penang',
+      searchDest: 'Destination', searchDestPlaceholder: 'Where u want to go',
       searchDate: 'Add date', searchDatePlaceholder: 'Check-in — Check-out',
       searchGuest: 'Add person', searchGuestPlaceholder: '2 adults · 1 room',
       findRoom: 'Find a Room', destEyebrow: 'CURATED GETAWAYS', destHeading: 'Featured Destinations & Stays',
@@ -1237,6 +1269,19 @@ function localizeHotelRecord(hotel, lang = currentLangCode) {
       staysTagInstant: 'Instant Booking',
       staysTagVerified: 'Verified Spaces',
       staysTagFlexible: 'Flexible Check-In',
+      footerDest: 'Destination',
+      footerDiscountStays: 'Discount Stays',
+      footerHotels: 'Hotels',
+      footerFiltersOfRoom: 'Filters of room',
+      footerLocation: 'Location',
+      footerAboutRoomGo: 'About RoomGo',
+      footerWhyChooseUs: 'Why Choose Us',
+      footerOurMission: 'Our Mission',
+      footerOurVision: 'Our Vision',
+      footerHelpCenter: 'Help center',
+      footerSupport24h: '24H customer service',
+      footerFaq: 'FAQ',
+      footerFeedback: 'Feedback'
     },
     ms: {
       calendarSelectDates: 'Pilih tarikh daftar masuk & daftar keluar', calendarPrevious: 'Bulan sebelumnya', calendarNext: 'Bulan seterusnya',
@@ -1259,7 +1304,9 @@ function localizeHotelRecord(hotel, lang = currentLangCode) {
       signIn: 'Log Masuk', myProfile: 'Profil Saya',
       homeEyebrow: 'PENEROKA HOTEL & PENGINAPAN ROOMGO', homeTitle: '- Perjalanan Seterusnya Bermula Di Sini -',
       homeHeroNote: 'Suite bandar terpilih, pangsapuri pemandangan laut & inap desa air panas — tekan untuk simpan atau tempah ke Recently Reviewed.',
-      filterAll: 'Semua Pilihan', searchDest: 'Destinasi', searchDestPlaceholder: 'Ke mana anda ingin pergi',
+      filterAll: 'Semua Pilihan',
+      cityMelaka: 'Melaka', cityIpoh: 'Ipoh', cityKL: 'Kuala Lumpur', cityPenang: 'Pulau Pinang',
+      searchDest: 'Destinasi', searchDestPlaceholder: 'Ke mana anda ingin pergi',
       searchDate: 'Tambah tarikh', searchDatePlaceholder: 'Daftar masuk — Daftar keluar',
       searchGuest: 'Tambah tetamu', searchGuestPlaceholder: '2 dewasa · 1 bilik',
       findRoom: 'Cari Bilik', destEyebrow: 'PILIHAN PERCUTIAN', destHeading: 'Destinasi & Penginapan Pilihan',
@@ -1341,6 +1388,19 @@ function localizeHotelRecord(hotel, lang = currentLangCode) {
       staysTagInstant: 'Tempahan Segera',
       staysTagVerified: 'Unit Disahkan',
       staysTagFlexible: 'Daftar Masuk Fleksibel',
+      footerDest: 'Destinasi',
+      footerDiscountStays: 'Penginapan Diskaun',
+      footerHotels: 'Hotel',
+      footerFiltersOfRoom: 'Penapis bilik',
+      footerLocation: 'Lokasi',
+      footerAboutRoomGo: 'Tentang RoomGo',
+      footerWhyChooseUs: 'Mengapa Pilih Kami',
+      footerOurMission: 'Misi Kami',
+      footerOurVision: 'Visi Kami',
+      footerHelpCenter: 'Pusat bantuan',
+      footerSupport24h: 'Khidmat pelanggan 24 jam',
+      footerFaq: 'Soalan lazim',
+      footerFeedback: 'Maklum balas'
     },
     'zh-CN': {
       calendarSelectDates: '选择入住与退房日期', calendarPrevious: '上个月', calendarNext: '下个月',
@@ -1363,7 +1423,9 @@ function localizeHotelRecord(hotel, lang = currentLangCode) {
       signIn: '登录', myProfile: '我的个人中心',
       homeEyebrow: 'ROOMGO 酒店与住宿精选主页', homeTitle: '- 开启你的下一段旅程 -',
       homeHeroNote: '精选城市套房、海景度假公寓与温泉旅宿 —— 滑动探索、一键收藏，点击预订自动记录至 Recently Reviewed。',
-      filterAll: '全部精选', searchDest: '目的地', searchDestPlaceholder: '你想去哪里',
+      filterAll: '全部精选',
+      cityMelaka: '马六甲', cityIpoh: '怡保', cityKL: '吉隆坡', cityPenang: '槟城',
+      searchDest: '目的地', searchDestPlaceholder: '你想去哪里',
       searchDate: '选择日期', searchDatePlaceholder: '入住 — 退房',
       searchGuest: '入住人数', searchGuestPlaceholder: '2 位成人 · 1 间房',
       findRoom: '查找房源', destEyebrow: '热门目的地与酒店', destHeading: '精选酒店与旅宿推荐',
@@ -1445,6 +1507,19 @@ function localizeHotelRecord(hotel, lang = currentLangCode) {
       staysTagInstant: '即时确认',
       staysTagVerified: '实拍验真',
       staysTagFlexible: '灵活入住',
+      footerDest: '目的地',
+      footerDiscountStays: '特惠住宿',
+      footerHotels: '酒店列表',
+      footerFiltersOfRoom: '房型筛选',
+      footerLocation: '所在位置',
+      footerAboutRoomGo: '关于 RoomGo',
+      footerWhyChooseUs: '为什么选择我们',
+      footerOurMission: '我们的使命',
+      footerOurVision: '我们的愿景',
+      footerHelpCenter: '帮助中心',
+      footerSupport24h: '24 小时客服',
+      footerFaq: '常见问题',
+      footerFeedback: '意见反馈'
     }
   };
 
@@ -1534,7 +1609,10 @@ function localizeHotelRecord(hotel, lang = currentLangCode) {
     if (syncedLabel) syncedLabel.textContent = dict.detailSynced || '✓ Recently Reviewed synced';
   }
 
+let activeDetailHotelId = '';
+
   function openHotelDetail(hotelId) {
+    activeDetailHotelId = hotelId;
     const rawHotel = ALL_HOTELS.find((h) => h.id === hotelId);
     if (!rawHotel) return;
     const hotel = localizeHotelRecord(rawHotel, currentLangCode);
@@ -1562,6 +1640,47 @@ function localizeHotelRecord(hotel, lang = currentLangCode) {
   });
 
   document.getElementById('detailConfirmBtn').addEventListener('click', async () => {
+    const rawHotel = ALL_HOTELS.find((h) => h.id === activeDetailHotelId);
+    const hotel = rawHotel ? localizeHotelRecord(rawHotel, currentLangCode) : null;
+
+    if (!isUserSignedIn()) {
+      const orderPayload = hotel
+        ? {
+            bookingId: 'RG-' + Math.floor(100000 + Math.random() * 900000),
+            hotelId: hotel.id,
+            hotelName: hotel.fullName || hotel.name,
+            location: hotel.locationLabel || hotel.city,
+            image: hotel.image,
+            dateRange: document.querySelector('#homeSearchForm input:nth-of-type(2)')?.value || '12 Dec 2026 - 13 Dec 2026',
+            guests: hotel.stayMeta || '2 travelers, 1 room',
+            price: hotel.price,
+            status: 'Confirmed',
+            bookedAt: new Date().toLocaleDateString()
+          }
+        : null;
+
+      detailBackdrop.classList.remove('open');
+      redirectToSignInWithPending({ pendingBooking: orderPayload });
+      return;
+    }
+
+    if (hotel) {
+      const list = loadJson('roomgo_bookings_v1', []);
+      list.unshift({
+        bookingId: 'RG-' + Math.floor(100000 + Math.random() * 900000),
+        hotelId: hotel.id,
+        hotelName: hotel.fullName || hotel.name,
+        location: hotel.locationLabel || hotel.city,
+        image: hotel.image,
+        dateRange: '12 Dec 2026 - 13 Dec 2026',
+        guests: hotel.stayMeta || '2 travelers, 1 room',
+        price: hotel.price,
+        status: 'Confirmed',
+        bookedAt: new Date().toLocaleDateString()
+      });
+      saveJson('roomgo_bookings_v1', list);
+    }
+
     const dict = TRANSLATIONS[currentLangCode] || TRANSLATIONS.en;
     await showRoomGoDialog({
       type: 'notice',
@@ -2576,38 +2695,37 @@ function localizeHotelRecord(hotel, lang = currentLangCode) {
         <div class="rg-footer-col">
           <h4 data-i18n="navHome">Home</h4>
           <ul class="rg-footer-links">
-            <li><a href="index.html">Destination</a></li>
-            <li><a href="stay.html">Popular Stays</a></li>
-            <li><a href="#whyChooseUs" data-i18n="aboutWhyTitle">Why choose us</a></li>
+            <li><a href="index.html#homeFeaturedHotels" data-i18n="footerDest">Destination</a></li>
+            <li><a href="index.html#malaysiaDealsSection" data-i18n="footerDiscountStays">Discount Stays</a></li>
           </ul>
         </div>
 
         <div class="rg-footer-col">
           <h4 data-i18n="navMenu">Menu</h4>
           <ul class="rg-footer-links">
-            <li><a href="stay.html">Hotels</a></li>
-            <li><a href="menu.html">Filters of room</a></li>
-            <li><a href="index.html">Location</a></li>
+            <li><a href="stay.html" data-i18n="footerHotels">Hotels</a></li>
+            <li><a href="menu.html" data-i18n="footerFiltersOfRoom">Filters of room</a></li>
+            <li><a href="index.html#quickCityFilters" data-i18n="footerLocation">Location</a></li>
           </ul>
         </div>
 
         <div class="rg-footer-col">
           <h4 data-i18n="navAbout">About</h4>
           <ul class="rg-footer-links">
-            <li><a href="#top">About RoomGo</a></li>
-            <li><a href="#missionVisionSection">How we work</a></li>
-            <li><a href="about.html">Term &amp; Privacy</a></li>
-            <li><a href="contact.html">Partner with us</a></li>
+            <li><a href="about.html#top" data-i18n="footerAboutRoomGo">About RoomGo</a></li>
+            <li><a href="about.html#whyChooseUs" data-i18n="footerWhyChooseUs">Why Choose Us</a></li>
+            <li><a href="about.html#missionVisionSection" data-i18n="footerOurMission">Our Mission</a></li>
+            <li><a href="about.html#missionVisionSection" data-i18n="footerOurVision">Our Vision</a></li>
           </ul>
         </div>
 
         <div class="rg-footer-col">
           <h4 data-i18n="navContact">Contact us</h4>
           <ul class="rg-footer-links">
-            <li><a href="contact.html">Help center</a></li>
-            <li><a href="contact.html">24H customer service</a></li>
-            <li><a href="contact.html">FAQ</a></li>
-            <li><a href="contact.html">Feedback</a></li>
+            <li><a href="contact.html" data-i18n="footerHelpCenter">Help center</a></li>
+            <li><a href="contact.html" data-i18n="footerSupport24h">24H customer service</a></li>
+            <li><a href="contact.html" data-i18n="footerFaq">FAQ</a></li>
+            <li><a href="contact.html" data-i18n="footerFeedback">Feedback</a></li>
           </ul>
         </div>
 
@@ -2618,26 +2736,24 @@ function localizeHotelRecord(hotel, lang = currentLangCode) {
             <img src="images/wlogo.png" alt="RoomGo.com" />
           </a>
           <div class="rg-social-row">
-            <a href="#" class="rg-social-icon" aria-label="Facebook">
+            <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" class="rg-social-icon" aria-label="Facebook">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
               </svg>
             </a>
-            <a href="#" class="rg-social-icon" aria-label="Instagram">
+            <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="rg-social-icon" aria-label="Instagram">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="2" y="2" width="20" height="20" rx="5" />
                 <circle cx="12" cy="12" r="4" />
                 <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
               </svg>
             </a>
-            <a href="#" class="rg-social-icon" aria-label="X">
+            <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="rg-social-icon" aria-label="X">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
               </svg>
             </a>
           </div>
-        </div>
-      </div>
     `;
     document.body.appendChild(footerEl);
     applyTexts(currentLangCode);
@@ -3223,7 +3339,7 @@ function localizeHotelRecord(hotel, lang = currentLangCode) {
         })
         .join('');
 
-      bookingsContainer.querySelectorAll('[data-cancel]').forEach((btn) => {
+     bookingsContainer.querySelectorAll('[data-cancel]').forEach((btn) => {
         btn.onclick = async (event) => {
           event.preventDefault();
           event.stopPropagation();
@@ -3232,40 +3348,54 @@ function localizeHotelRecord(hotel, lang = currentLangCode) {
 
           const id = btn.dataset.cancel;
           const confirmMsg = isZh
-            ? `确定要取消预订 ${id} 吗？`
+            ? `取消后该订单将变为“已取消”状态，确定要取消预订 ${id} 吗？`
             : isMs
-            ? `Batalkan tempahan ${id}?`
-            : `Cancel booking ${id}?`;
+            ? `Tempahan ini akan ditandakan sebagai dibatalkan. Batalkan tempahan ${id}?`
+            : `This booking will be marked as cancelled. Cancel booking ${id}?`;
 
-          try {
-            const accepted = await showRoomGoDialog({
-              type: 'confirm',
-              title: isZh ? '取消这笔预订？' : isMs ? 'Batalkan tempahan ini?' : 'Cancel this booking?',
-              message: confirmMsg
-            });
-            if (!accepted) {
-              btn.dataset.processing = 'false';
-              return;
-            }
-
+          const updateBookingStatus = () => {
             const currentBookings = readJSON(BOOKINGS_KEY, []);
             const next = currentBookings.map((item) =>
-              String(item.bookingId) === String(id) ? Object.assign({}, item, { status: 'Cancelled' }) : item
+              String(item.bookingId) === String(id)
+                ? Object.assign({}, item, { status: 'Cancelled' })
+                : item
             );
             writeJSON(BOOKINGS_KEY, next);
             drawBookings();
             updateSummary();
+          };
+
+          try {
+            const dialog =
+              window.__ROOMGO_DIALOG__ ||
+              (typeof showRoomGoDialog === 'function' ? showRoomGoDialog : null);
+
+            let accepted = false;
+            if (dialog) {
+              accepted = await dialog({
+                type: 'confirm',
+                tone: 'danger',
+                kicker: 'ROOMGO · BOOKINGS',
+                badge: `🧾 ${id}`,
+                title: isZh ? '确认取消这笔预订？' : isMs ? 'Batalkan tempahan ini?' : 'Cancel this booking?',
+                message: confirmMsg,
+                confirmText: isZh ? '确认取消' : isMs ? 'Ya, Batalkan' : 'Cancel Booking',
+                cancelText: isZh ? '保留订单' : isMs ? 'Kekalkan' : 'Keep Booking'
+              });
+            } else {
+              accepted = window.confirm(confirmMsg);
+            }
+
+            if (accepted) {
+              updateBookingStatus();
+            }
           } catch (error) {
             console.error('[RoomGo] Failed to cancel booking:', error);
-            btn.dataset.processing = 'false';
             if (window.confirm(confirmMsg)) {
-              const next = readJSON(BOOKINGS_KEY, []).map((item) =>
-                String(item.bookingId) === String(id) ? Object.assign({}, item, { status: 'Cancelled' }) : item
-              );
-              writeJSON(BOOKINGS_KEY, next);
-              drawBookings();
-              updateSummary();
+              updateBookingStatus();
             }
+          } finally {
+            btn.dataset.processing = 'false';
           }
         };
       });

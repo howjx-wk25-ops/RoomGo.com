@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Profile &amp; Bookings — RoomGo.com</title>
   <link rel="stylesheet" href="css/style.css" />
-<style>
+  <style>
     body[data-page="profile"] {
       background: #f4f7fb;
     }
@@ -47,6 +47,45 @@
 
     body[data-page="profile"] .rg-prof-panel-head h2 {
       font-size: 19px;
+    }
+
+    /* 统一侧边栏菜单项的布局、对齐与间距 */
+    body[data-page="profile"] .rg-prof-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    body[data-page="profile"] .rg-prof-menu > .rg-prof-tab {
+      width: 100%;
+      margin: 0;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    body[data-page="profile"] .rg-prof-menu > .rg-prof-tab > span:first-child {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.4;
+    }
+
+    /* 统一危险操作颜色并消除多余底块 */
+    body[data-page="profile"] .rg-prof-menu > .rg-prof-tab.danger,
+    body[data-page="profile"] .rg-prof-menu > .rg-prof-tab.rg-prof-delete-tab,
+    body[data-page="profile"] .rg-prof-menu > .rg-prof-tab.rg-prof-delete-tab:visited {
+      background: transparent;
+      border-color: transparent;
+      color: #dc2626;
+    }
+
+    body[data-page="profile"] .rg-prof-menu > .rg-prof-tab.danger:hover,
+    body[data-page="profile"] .rg-prof-menu > .rg-prof-tab.rg-prof-delete-tab:hover {
+      background: rgba(220, 38, 38, 0.06);
+      color: #b91c1c;
     }
 
     /* 取消中间 Menu 的高亮 */
@@ -168,6 +207,9 @@
         <button type="button" class="rg-prof-tab danger" id="rgProfSignOutBtn">
           <span>🚪 <span data-i18n="profSignOut">Sign Out</span></span>
         </button>
+        <button type="button" class="rg-prof-tab danger rg-prof-delete-tab" id="rgProfDeleteAccountBtn">
+          <span>🗑️ <span id="rgProfDeleteAccountText" data-i18n="profDeleteAccount">注销账号</span></span>
+        </button>
       </nav>
     </aside>
 
@@ -287,5 +329,264 @@
   </main>
 
   <script src="js/script.js"></script>
+  <script>
+    (function () {
+      function detectLangCode() {
+        const storedLang =
+          localStorage.getItem('roomgo_lang') ||
+          localStorage.getItem('rg_lang') ||
+          localStorage.getItem('lang') ||
+          document.documentElement.lang ||
+          'zh-CN';
+        const lower = String(storedLang).toLowerCase();
+        if (lower.startsWith('ms')) return 'ms';
+        if (lower.startsWith('en')) return 'en';
+        return 'zh';
+      }
+
+      function syncDeleteAccountLabel() {
+        const textEl = document.getElementById('rgProfDeleteAccountText');
+        if (!textEl) return;
+        const lang = detectLangCode();
+        if (lang === 'ms') {
+          textEl.textContent = 'Padam Akaun';
+        } else if (lang === 'en') {
+          textEl.textContent = 'Delete Account';
+        } else {
+          textEl.textContent = '注销账号';
+        }
+      }
+
+      function initDeleteAccountHandler() {
+        const deleteBtn = document.getElementById('rgProfDeleteAccountBtn');
+        if (!deleteBtn || deleteBtn.dataset.bound === 'true') return;
+        deleteBtn.dataset.bound = 'true';
+
+        syncDeleteAccountLabel();
+
+        document.addEventListener('click', () => {
+          setTimeout(syncDeleteAccountLabel, 0);
+        });
+
+        deleteBtn.addEventListener('click', async (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          if (deleteBtn.dataset.processing === 'true') return;
+          deleteBtn.dataset.processing = 'true';
+
+          const lang = detectLangCode();
+          const isZh = lang === 'zh';
+          const isMs = lang === 'ms';
+
+          const dialogFn =
+            window.__ROOMGO_DIALOG__ ||
+            (typeof window.showRoomGoDialog === 'function' ? window.showRoomGoDialog : null);
+
+          try {
+            const step1 = dialogFn
+              ? await dialogFn({
+                  type: 'confirm',
+                  tone: 'danger',
+                  kicker: 'ROOMGO · ACCOUNT SECURITY',
+                  badge: '⚠️ PERMANENT ACTION',
+                  title: isZh ? '确定要永久注销账号吗？' : isMs ? 'Padam akaun secara kekal?' : 'Permanently delete account?',
+                  message: isZh
+                    ? '注销后将立即删除该账号的所有预订记录、收藏酒店、个人资料与登录状态，且无法恢复。'
+                    : isMs
+                    ? 'Semua tempahan, simpanan hotel, butiran peribadi dan sesi log masuk akaun ini akan dipadamkan serta-merta dan tidak dapat dipulihkan.'
+                    : 'All bookings, saved stays, profile details, and session data for this account will be permanently deleted and cannot be recovered.',
+                  confirmText: isZh ? '继续注销' : isMs ? 'Teruskan' : 'Continue',
+                  cancelText: isZh ? '取消' : isMs ? 'Batal' : 'Cancel'
+                })
+              : window.confirm(
+                  isZh
+                    ? '确定要永久注销账号并删除所有数据吗？此操作无法恢复！'
+                    : isMs
+                    ? 'Padam akaun dan semua data secara kekal?'
+                    : 'Permanently delete this account and all its data? This cannot be undone.'
+                );
+
+            if (!step1) return;
+
+            const step2 = dialogFn
+              ? await dialogFn({
+                  type: 'confirm',
+                  tone: 'danger',
+                  kicker: 'ROOMGO · FINAL CONFIRMATION',
+                  badge: '🗑️ WIPE ALL DATA',
+                  title: isZh ? '最后确认：清空该账号全部资讯？' : isMs ? 'Pengesahan terakhir: Padam semua data?' : 'Final step: Wipe all account data?',
+                  message: isZh
+                    ? '点击“立即注销并删除”后，当前账号数据将被彻底清空并前往登录页。'
+                    : isMs
+                    ? 'Selepas menekan "Padam Sekarang", semua data akaun akan dipadamkan dan anda akan dibawa ke halaman log masuk.'
+                    : 'Clicking "Delete Now" will immediately wipe all account data and redirect you to Sign-In.',
+                  confirmText: isZh ? '立即注销并删除' : isMs ? 'Padam Sekarang' : 'Delete Now',
+                  cancelText: isZh ? '再想想' : isMs ? 'Kembali' : 'Go Back'
+                })
+              : window.confirm(
+                  isZh
+                    ? '最后确认：立即删除该账号全部资讯并前往登录页？'
+                    : isMs
+                    ? 'Pengesahan terakhir: padam semua data akaun dan ke halaman log masuk?'
+                    : 'Final confirmation: wipe all account data and go to Sign-In?'
+                );
+
+            if (!step2) return;
+
+            const sessionKeys = [
+              'roomgo_current_user',
+              'rg_current_user',
+              'roomgo_session',
+              'rg_session',
+              'roomgo_auth_user',
+              'rg_auth_user'
+            ];
+            let activeEmail = '';
+
+            for (const key of sessionKeys) {
+              const raw = localStorage.getItem(key);
+              if (!raw) continue;
+              try {
+                const parsed = JSON.parse(raw);
+                const email =
+                  parsed &&
+                  (parsed.email ||
+                    parsed.userEmail ||
+                    parsed.accountEmail ||
+                    parsed.user?.email);
+                if (email) {
+                  activeEmail = String(email).trim();
+                  break;
+                }
+              } catch (_) {
+                if (String(raw).includes('@')) {
+                  activeEmail = String(raw).trim();
+                  break;
+                }
+              }
+            }
+
+            if (!activeEmail) {
+              const emailEl = document.getElementById('rgProfDisplayEmail');
+              const txt = emailEl ? emailEl.textContent.trim() : '';
+              if (txt && txt !== 'member@roomgo.com') {
+                activeEmail = txt;
+              }
+            }
+
+            const lowerEmail = activeEmail.toLowerCase();
+
+            const purgeAccountFromKey = (key) => {
+              const raw = localStorage.getItem(key);
+              if (!raw) return;
+
+              try {
+                const parsed = JSON.parse(raw);
+
+                if (Array.isArray(parsed)) {
+                  if (!lowerEmail) {
+                    localStorage.removeItem(key);
+                    return;
+                  }
+                  const kept = parsed.filter((item) => {
+                    if (typeof item === 'string') {
+                      return item.toLowerCase() !== lowerEmail;
+                    }
+                    const owner = String(
+                      item?.email ||
+                        item?.userEmail ||
+                        item?.accountEmail ||
+                        item?.owner ||
+                        ''
+                    ).toLowerCase();
+                    return owner !== lowerEmail;
+                  });
+                  if (kept.length > 0) {
+                    localStorage.setItem(key, JSON.stringify(kept));
+                  } else {
+                    localStorage.removeItem(key);
+                  }
+                  return;
+                }
+
+                if (parsed && typeof parsed === 'object') {
+                  if (lowerEmail && Object.prototype.hasOwnProperty.call(parsed, lowerEmail)) {
+                    delete parsed[lowerEmail];
+                  }
+                  if (activeEmail && Object.prototype.hasOwnProperty.call(parsed, activeEmail)) {
+                    delete parsed[activeEmail];
+                  }
+                  const keysLeft = Object.keys(parsed);
+                  if (keysLeft.length === 0) {
+                    localStorage.removeItem(key);
+                  } else {
+                    localStorage.setItem(key, JSON.stringify(parsed));
+                  }
+                  return;
+                }
+
+                localStorage.removeItem(key);
+              } catch (_) {
+                localStorage.removeItem(key);
+              }
+            };
+
+            [
+              'roomgo_users',
+              'rg_users',
+              'roomgo_accounts',
+              'roomgo_bookings',
+              'rg_bookings',
+              'roomgo_orders',
+              'rg_orders',
+              'roomgo_saved',
+              'rg_saved',
+              'roomgo_favorites',
+              'rg_favorites',
+              'roomgo_favourites',
+              'rg_favourites',
+              'roomgo_points',
+              'rg_points',
+              'roomgo_profile',
+              'rg_profile',
+              'roomgo_user_profile',
+              'rg_user_profile'
+            ].forEach(purgeAccountFromKey);
+
+            sessionKeys.forEach((key) => localStorage.removeItem(key));
+
+            Object.keys(localStorage).forEach((key) => {
+              const lk = key.toLowerCase();
+              const matchEmail = lowerEmail && lk.includes(lowerEmail);
+              const matchUserPrefix =
+                lk.startsWith('roomgo_user_') ||
+                lk.startsWith('rg_user_') ||
+                lk.startsWith('roomgo_profile_') ||
+                lk.startsWith('rg_profile_') ||
+                lk.startsWith('roomgo_bookings_') ||
+                lk.startsWith('rg_bookings_') ||
+                lk.startsWith('roomgo_saved_') ||
+                lk.startsWith('rg_saved_');
+              if (matchEmail || matchUserPrefix) {
+                localStorage.removeItem(key);
+              }
+            });
+
+            window.location.replace('signin.html');
+          } catch (error) {
+            console.error('[RoomGo] Failed to delete account:', error);
+          } finally {
+            deleteBtn.dataset.processing = 'false';
+          }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initDeleteAccountHandler);
+      } else {
+        initDeleteAccountHandler();
+      }
+    })();
+  </script>
 </body>
 </html>

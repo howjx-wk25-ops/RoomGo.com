@@ -5,6 +5,145 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sign in or create an account — RoomGo.com</title>
   <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .rg-signin-legal a {
+      color: #5E83AE;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .rg-signin-legal a:hover {
+      color: #141744;
+    }
+
+    /* 条款与隐私弹窗样式 */
+    .rg-legal-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .rg-legal-modal-backdrop.is-open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .rg-legal-modal {
+      width: 100%;
+      max-width: 620px;
+      max-height: 82vh;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(20, 23, 68, 0.22);
+      border: 1px solid rgba(94, 131, 174, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(12px) scale(0.98);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .rg-legal-modal-backdrop.is-open .rg-legal-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .rg-legal-modal-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid #eef2f6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .rg-legal-modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #141744;
+    }
+
+    .rg-legal-modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .rg-legal-modal-close:hover {
+      background: #5E83AE;
+      color: #ffffff;
+    }
+
+    .rg-legal-modal-body {
+      padding: 20px 24px;
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.75;
+      color: #333b49;
+      text-align: left;
+    }
+
+    .rg-legal-modal-body h4 {
+      margin: 16px 0 6px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #141744;
+    }
+
+    .rg-legal-modal-body h4:first-child {
+      margin-top: 0;
+    }
+
+    .rg-legal-modal-body p {
+      margin: 0 0 10px;
+    }
+
+    .rg-legal-modal-footer {
+      padding: 14px 24px 18px;
+      border-top: 1px solid #eef2f6;
+      display: flex;
+      justify-content: flex-end;
+      background: #fafbfc;
+    }
+
+    .rg-legal-agree-btn {
+      height: 40px;
+      padding: 0 24px;
+      border: none;
+      border-radius: 999px;
+      background: #5E83AE;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .rg-legal-agree-btn:hover {
+      background: #486990;
+    }
+  </style>
 </head>
 <body class="rg-signin-body">
   <main class="rg-signin-wrap">
@@ -67,7 +206,7 @@
 
       <div class="rg-signin-divider" data-i18n="signinOr">or</div>
 
-<div class="rg-signin-socials">
+      <div class="rg-signin-socials">
         <button type="button" class="rg-signin-social-btn" data-provider="Google">
           <span class="rg-social-badge rg-g" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24">
@@ -101,14 +240,176 @@
 
     <p class="rg-signin-legal" id="rgSigninLegal">
       <span data-i18n="signinLegalPrefix">By signing in or registering, you are deemed to have agreed to the</span>
-      <a href="about.html" data-i18n="signinTerms">RoomGo.com Terms and Conditions</a>
+      <a href="#terms" id="openTermsLink" data-i18n="signinTerms">RoomGo.com Terms and Conditions</a>
       <span data-i18n="signinLegalAnd">and</span>
-      <a href="contact.html" data-i18n="signinPrivacy">Privacy Statement</a>.
+      <a href="#privacy" id="openPrivacyLink" data-i18n="signinPrivacy">Privacy Statement</a>.
     </p>
 
     <a href="index.html" class="rg-signin-back" data-i18n="signinBackHome">← Back to RoomGo.com</a>
   </main>
 
+  <!-- 条款与隐私弹窗 -->
+  <div class="rg-legal-modal-backdrop" id="rgLegalModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="rgLegalModalTitle">
+    <div class="rg-legal-modal">
+      <div class="rg-legal-modal-header">
+        <h2 class="rg-legal-modal-title" id="rgLegalModalTitle">RoomGo.com Terms and Conditions</h2>
+        <button type="button" class="rg-legal-modal-close" id="rgLegalModalClose" aria-label="Close">×</button>
+      </div>
+      <div class="rg-legal-modal-body" id="rgLegalModalBody"></div>
+      <div class="rg-legal-modal-footer">
+        <button type="button" class="rg-legal-agree-btn" id="rgLegalAgreeBtn">I Understand</button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const backdrop = document.getElementById('rgLegalModalBackdrop');
+      const titleEl = document.getElementById('rgLegalModalTitle');
+      const bodyEl = document.getElementById('rgLegalModalBody');
+      const closeBtn = document.getElementById('rgLegalModalClose');
+      const agreeBtn = document.getElementById('rgLegalAgreeBtn');
+      const openTermsLink = document.getElementById('openTermsLink');
+      const openPrivacyLink = document.getElementById('openPrivacyLink');
+
+      const LEGAL_CONTENT = {
+        terms: {
+          zh: {
+            title: 'RoomGo.com 条款与细则',
+            btn: '我已阅读并同意',
+            html: `
+              <h4>1. 服务范围与账号使用</h4>
+              <p>欢迎使用 RoomGo.com。当您注册、登录或通过本平台浏览及预订马来西亚境内精选酒店与住宿时，即表示您同意遵守本服务条款。您需确保所提供的邮箱及个人联络信息真实准确，并妥善保管账号验证码。</p>
+              <h4>2. 酒店比价与预订规则</h4>
+              <p>RoomGo.com 为您汇总实时房态与透明房价（以 RM 马来西亚林吉特计价）。部分特惠房型支持免费取消或到店支付，具体取消截止时间、入住与退房标准（通常为 15:00 入住、12:00 退房）以各酒店房型详情页公示为准。</p>
+              <h4>3. 价格保障与订单变更</h4>
+              <p>所有含税及服务费明细均在确认预订前清晰列明，无隐藏附加费。如需修改入住日期或房客信息，请于免费取消时限前在“个人中心”操作或联系 24 小时客服团队。</p>
+              <h4>4. 用户行为规范</h4>
+              <p>您不得利用技术手段恶意抓取房价数据、提交虚假预订或干扰平台正常运营。若发生违规行为，RoomGo.com 保留暂停或终止相关账号服务的权利。</p>
+            `
+          },
+          ms: {
+            title: 'Terma & Syarat RoomGo.com',
+            btn: 'Saya Faham & Setuju',
+            html: `
+              <h4>1. Skop Perkhidmatan & Akaun</h4>
+              <p>Selamat datang ke RoomGo.com. Dengan mendaftar atau log masuk, anda bersetuju untuk mematuhi terma penggunaan bagi carian dan tempahan hotel di seluruh Malaysia. Sila pastikan alamat e-mel anda sah untuk menerima kod pengesahan.</p>
+              <h4>2. Perbandingan Harga & Tempahan</h4>
+              <p>Semua kadar bilik dipaparkan dalam Ringgit Malaysia (RM) secara telus. Polisi pembatalan percuma, waktu daftar masuk (lazimnya 3:00 petang) dan daftar keluar (12:00 tengah hari) tertakluk pada syarat setiap hotel yang dipilih.</p>
+              <h4>3. Perubahan Pesanan</h4>
+              <p>Sebarang pindaan tarikh atau maklumat tetamu hendaklah dibuat sebelum tarikh akhir pembatalan percuma melalui halaman Profil anda atau dengan menghubungi khidmat pelanggan 24 jam kami.</p>
+            `
+          },
+          en: {
+            title: 'RoomGo.com Terms and Conditions',
+            btn: 'I Understand & Agree',
+            html: `
+              <h4>1. Scope of Service & Account Security</h4>
+              <p>Welcome to RoomGo.com. By signing in or creating an account, you agree to these Terms and Conditions governing hotel discovery, price comparison, and accommodation bookings across Malaysia. You are responsible for keeping your email and one-time verification codes secure.</p>
+              <h4>2. Pricing & Booking Policies</h4>
+              <p>RoomGo.com displays transparent nightly rates in Malaysian Ringgit (RM). Cancellation deadlines, breakfast inclusions, and standard check-in/check-out times (typically 15:00 check-in and 12:00 check-out) vary by property and are clearly stated prior to confirmation.</p>
+              <h4>3. Modifications & Cancellations</h4>
+              <p>Eligible bookings may be modified or cancelled free of charge before the property's stated deadline via your Profile page or through our 24/7 concierge support.</p>
+              <h4>4. Acceptable Use</h4>
+              <p>Users agree not to submit fraudulent reservations, scrape rate data, or disrupt platform operations. RoomGo.com reserves the right to suspend accounts that violate these terms.</p>
+            `
+          }
+        },
+        privacy: {
+          zh: {
+            title: 'RoomGo.com 隐私声明',
+            btn: '我已阅读并了解',
+            html: `
+              <h4>1. 我们收集的信息</h4>
+              <p>在您登录账号、收藏心仪酒店或提交预订时，我们仅收集提供服务所必需的信息，包括您的电子邮箱地址、登录验证记录、收藏列表、最近浏览历史以及必要的入住联系人资料。</p>
+              <h4>2. 信息如何使用</h4>
+              <p>您的信息仅用于发送登录验证码、同步跨设备收藏夹、处理酒店预订确认以及提供 24 小时客户支持。我们不会将您的个人资料出售或出租给任何无关第三方。</p>
+              <h4>3. 数据存储与安全保护</h4>
+              <p>您的收藏记录与偏好设置采用加密传输与本地安全存储机制保护。您可随时在“个人中心”查看、更新资料，或清除浏览与收藏记录。</p>
+              <h4>4. 联系隐私专员</h4>
+              <p>如您对个人数据保护有任何疑问或希望申请注销账号，欢迎随时通过“联系我们”页面与 RoomGo.com 数据保护团队取得联系。</p>
+            `
+          },
+          ms: {
+            title: 'Kenyataan Privasi RoomGo.com',
+            btn: 'Saya Faham',
+            html: `
+              <h4>1. Maklumat yang Kami Kumpul</h4>
+              <p>Apabila anda log masuk, menyimpan hotel kegemaran, atau membuat tempahan, RoomGo.com hanya mengumpul maklumat penting seperti alamat e-mel, rekod pengesahan OTP, senarai kegemaran, dan butiran tempahan anda.</p>
+              <h4>2. Penggunaan Maklumat</h4>
+              <p>Data anda digunakan semata-mata untuk pengesahan akaun, penyelarasan senarai simpanan, pengurusan tempahan hotel, dan bantuan khidmat pelanggan 24 jam. Kami tidak menjual data peribadi anda kepada pihak ketiga.</p>
+              <h4>3. Keselamatan & Kawalan Data</h4>
+              <p>Anda boleh menyemak, mengemas kini maklumat profil, atau memadam sejarah carian anda pada bila-bila masa di halaman Profil.</p>
+            `
+          },
+          en: {
+            title: 'RoomGo.com Privacy Statement',
+            btn: 'I Understand',
+            html: `
+              <h4>1. Information We Collect</h4>
+              <p>When you sign in, save favourite hotels, or make a reservation, RoomGo.com collects only the information necessary to deliver our services—such as your email address, verification logs, saved favourites, recently viewed stays, and booking details.</p>
+              <h4>2. How We Use Your Information</h4>
+              <p>Your data is used strictly to authenticate your account, sync your saved stays, process hotel bookings, and provide 24/7 customer support. We never sell or rent your personal information to third parties.</p>
+              <h4>3. Data Security & Your Choices</h4>
+              <p>We apply industry-standard safeguards to protect your account data. You may review or update your profile details and clear your browsing or saved history at any time from your Profile page.</p>
+              <h4>4. Contact Us</h4>
+              <p>If you have any questions regarding privacy or data access, please reach out to our team via the Contact Us page.</p>
+            `
+          }
+        }
+      };
+
+      const getCurrentLangKey = () => {
+        const raw = (window.RoomGoI18n && typeof window.RoomGoI18n.getLang === 'function')
+          ? window.RoomGoI18n.getLang()
+          : (localStorage.getItem('roomgo_lang') || document.documentElement.lang || 'en');
+        if (raw.startsWith('zh')) return 'zh';
+        if (raw === 'ms') return 'ms';
+        return 'en';
+      };
+
+      const openLegalModal = (type) => {
+        const lang = getCurrentLangKey();
+        const data = LEGAL_CONTENT[type][lang] || LEGAL_CONTENT[type].en;
+        titleEl.textContent = data.title;
+        bodyEl.innerHTML = data.html;
+        bodyEl.scrollTop = 0;
+        agreeBtn.textContent = data.btn;
+        backdrop.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      };
+
+      const closeLegalModal = () => {
+        backdrop.classList.remove('is-open');
+        document.body.style.overflow = '';
+      };
+
+      if (openTermsLink) {
+        openTermsLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          openLegalModal('terms');
+        });
+      }
+
+      if (openPrivacyLink) {
+        openPrivacyLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          openLegalModal('privacy');
+        });
+      }
+
+      closeBtn.addEventListener('click', closeLegalModal);
+      agreeBtn.addEventListener('click', closeLegalModal);
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeLegalModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && backdrop.classList.contains('is-open')) {
+          closeLegalModal();
+        }
+      });
+    });
+  </script>
 </body>
 </html>
