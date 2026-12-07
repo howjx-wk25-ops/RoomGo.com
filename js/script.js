@@ -571,7 +571,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   ];
 
-  const MALAYSIA_50_HOTELS = [
+const MALAYSIA_50_HOTELS = [
     ['kl-1', 'Royale Chulan Kuala Lumpur', 'Kuala Lumpur', '1,001', '8.4', 'RM 188 off', 'RM 266 total', 'RM 654', 'RM 76 nightly', 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80'],
     ['kl-2', 'Impiana KLCC Hotel', 'Kuala Lumpur', '1,001', '8.2', 'RM 210 off', 'RM 388 total', 'RM 769', 'RM 118 nightly', 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=900&q=80'],
     ['kl-3', 'Mandarin Oriental, Kuala Lumpur', 'Kuala Lumpur', '1,097', '9.6', 'Member deal', 'RM 1,420 total', 'RM 1,980', 'RM 473 nightly', 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80'],
@@ -624,34 +624,407 @@ document.addEventListener('DOMContentLoaded', () => {
     ['kch-2', 'Riverside Majestic Hotel', 'Sarawak · Kuching', '3,120', '8.2', 'Waterfront stay deal', 'RM 450 total', 'RM 680', 'RM 150 nightly', 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80']
   ];
 
-  const EXTRA_REGIONAL_HOTELS = MALAYSIA_50_HOTELS.map((item) => {
-    const [id, name, city, reviews, score, badge, totalPrice, oldPrice, nightlyPrice, image] = item;
+  
+  const HOTEL_TRANSLATIONS = {
+    'silverscape-melaka': {
+      en: {
+        name: 'Silverscape Sea View',
+        fullName: 'Silverscape Residence Sea View Melaka by Stayrene',
+        city: 'Melaka',
+        locationLabel: 'Malaysia, Melaka · Sea View',
+        shortDesc: 'Two-bedroom sea view apartment with balcony, living room, kitchen & 2 queen beds. Ideal for coastal weekend stays.',
+        specs: 'Two-bedroom apartment with balcony · 1 fully rented apartment · 2 bedrooms · 1 living room · 2 bathrooms · 1 kitchen · 71 m² · 2 queen beds',
+        urgency: 'There is only one option left for this price',
+        taxNote: 'Additional fees may apply',
+        latestReview: '“Great sea view from the balcony and ideal for family weekend trips with easy dining nearby.” — Aisyah R.'
+      },
+      ms: {
+        name: 'Silverscape Pemandangan Laut',
+        fullName: 'Silverscape Residence Pemandangan Laut Melaka oleh Stayrene',
+        city: 'Melaka',
+        locationLabel: 'Malaysia, Melaka · Pemandangan Laut',
+        shortDesc: 'Pangsapuri dua bilik tidur menghadap laut dengan balkoni, ruang tamu, dapur & 2 katil queen. Sesuai untuk percutian hujung minggu.',
+        specs: 'Pangsapuri dua bilik tidur dengan balkoni · 1 unit penuh · 2 bilik tidur · 1 ruang tamu · 2 bilik mandi · 1 dapur · 71 m² · 2 katil queen',
+        urgency: 'Hanya satu pilihan lagi pada harga ini',
+        taxNote: 'Caj tambahan mungkin dikenakan',
+        latestReview: '“Pemandangan laut dari balkoni sangat cantik dan sesuai untuk percutian keluarga hujung minggu.” — Aisyah R.'
+      },
+      'zh-CN': {
+        name: '银禧海景公寓',
+        fullName: '马六甲银禧海景居所（Stayrene 精选）',
+        city: '马六甲',
+        locationLabel: '马来西亚 · 马六甲 · 海景视野',
+        shortDesc: '两居室海景公寓，配备阳台、客厅、厨房与两张大床，适合海滨周末度假。',
+        specs: '带阳台两居室公寓 · 整套出租 · 2 间卧室 · 1 间客厅 · 2 间浴室 · 1 间厨房 · 71 m² · 2 张大床',
+        urgency: '此价格仅剩最后一个房型',
+        taxNote: '可能需要支付额外费用',
+        latestReview: '“海景阳台视野很棒，适合家庭短途入住，楼下餐饮方便。” — Aisyah R.'
+      }
+    },
+    'jomstay-sunway-ipoh': {
+      en: {
+        name: 'Sunway Onsen Suites',
+        fullName: 'JOMSTAY Sunway Onsen Suites Ipoh - Lost World of Tambun Ipoh Waterpark',
+        city: 'Ipoh',
+        locationLabel: 'Malaysia, Ipoh · Tambun',
+        shortDesc: 'Studio suite with balcony steps from hot springs & waterpark. Relaxing mountain-valley getaway with family perks.',
+        specs: 'Studio apartment · with balcony · 1 whole studio apartment · 1 bathroom · 1 kitchen · 51 m² · 2 beds (1 double bed, 1 Japanese-style mattress)',
+        urgency: 'There is only one option left for this price',
+        taxNote: 'Additional fees may apply',
+        latestReview: '“Steps away from the hot springs and waterpark, clean pool and great for families.” — Daniel Tan'
+      },
+      ms: {
+        name: 'Suite Onsen Sunway',
+        fullName: 'JOMSTAY Suite Onsen Sunway Ipoh - Taman Tema Air Lost World of Tambun',
+        city: 'Ipoh',
+        locationLabel: 'Malaysia, Ipoh · Tambun',
+        shortDesc: 'Suite studio dengan balkoni berhampiran kolam air panas & taman tema air. Percutian lembah gunung yang menenangkan.',
+        specs: 'Pangsapuri studio · dengan balkoni · 1 unit studio penuh · 1 bilik mandi · 1 dapur · 51 m² · 2 katil (1 katil double, 1 tilam gaya Jepun)',
+        urgency: 'Hanya satu pilihan lagi pada harga ini',
+        taxNote: 'Caj tambahan mungkin dikenakan',
+        latestReview: '“Sangat dekat dengan kolam air panas dan taman tema air, bersih dan selesa untuk keluarga.” — Daniel Tan'
+      },
+      'zh-CN': {
+        name: '双威温泉套房',
+        fullName: '怡保双威温泉套房（紧邻打扪迷失乐园水上乐园）',
+        city: '怡保',
+        locationLabel: '马来西亚 · 怡保 · 打扪',
+        shortDesc: '带阳台单卧套房，步行可达温泉与水上乐园，山谷环抱，适合家庭放松度假。',
+        specs: '单卧套房公寓 · 带阳台 · 整套单卧公寓 · 1 间浴室 · 1 间厨房 · 51 m² · 2 张床（1 张双人床 + 1 张日式床垫）',
+        urgency: '此价格仅剩最后一个房型',
+        taxNote: '可能需要支付额外费用',
+        latestReview: '“紧邻水上乐园与温泉，泳池干净，带娃出行体验极佳。” — Daniel Tan'
+      }
+    },
+    'klcc-skyline-suite': {
+      en: {
+        name: 'Pavilion KL Skyline',
+        fullName: 'Pavilion Suites KL Skyline Residence by RoomGo',
+        city: 'Kuala Lumpur',
+        locationLabel: 'Malaysia, Kuala Lumpur · Bukit Bintang',
+        shortDesc: 'Executive skyline suite with panoramic city views, lounge access & fast rail links right outside the lobby.',
+        specs: 'Executive city suite · 1 king bed · Skyline lounge · 64 m² · High-speed Wi-Fi & rain shower',
+        urgency: '2 rooms left at member rate',
+        taxNote: 'Includes city tax & late checkout option',
+        latestReview: '“Walking distance to shopping malls and landmarks with crisp skyline views and quiet rooms.” — Mei Ling'
+      },
+      ms: {
+        name: 'Pavilion KL Skyline',
+        fullName: 'Pavilion Suites KL Skyline Residence oleh RoomGo',
+        city: 'Kuala Lumpur',
+        locationLabel: 'Malaysia, Kuala Lumpur · Bukit Bintang',
+        shortDesc: 'Suite eksekutif pemandangan latar langit bandar dengan akses ruang rehat & sambungan rel berhampiran lobi.',
+        specs: 'Suite bandar eksekutif · 1 katil king · Ruang rehat aras tinggi · 64 m² · Wi-Fi berkelajuan tinggi & pancuran hujan',
+        urgency: '2 bilik berbaki pada kadar ahli',
+        taxNote: 'Termasuk cukai bandar & pilihan daftar keluar lewat',
+        latestReview: '“Mudah berjalan kaki ke pusat beli-belah dan tarikan utama dengan pemandangan bandar yang menawan.” — Mei Ling'
+      },
+      'zh-CN': {
+        name: '柏威年天际套房',
+        fullName: '吉隆坡柏威年天际行政居所（RoomGo 精选）',
+        city: '吉隆坡',
+        locationLabel: '马来西亚 · 吉隆坡 · 武吉免登',
+        shortDesc: '行政天际套房，坐拥全景城市天际线，享行政酒廊礼遇，楼下轨交接驳便捷。',
+        specs: '行政城市套房 · 1 张特大床 · 天际酒廊 · 64 m² · 高速 Wi-Fi 与热带雨林花洒',
+        urgency: '会员价仅剩 2 间房',
+        taxNote: '含城市税费并支持延迟退房申请',
+        latestReview: '“步行可达双子塔与商圈，夜景观赏度很高，隔音出色。” — Mei Ling'
+      }
+    },
+    'penang-hill-heritage': {
+      en: {
+        name: 'George Town Villa',
+        fullName: 'George Town Heritage Courtyard Villa & Spa',
+        city: 'Penang',
+        locationLabel: 'Malaysia, Penang · George Town',
+        shortDesc: 'Charming heritage courtyard villa with private garden patio & morning coffee near historic streets.',
+        specs: 'Heritage courtyard suite · 1 queen bed · Private garden patio · 58 m² · Complimentary breakfast',
+        urgency: 'Free cancellation until 24h before check-in',
+        taxNote: 'Additional fees may apply',
+        latestReview: '“Restored heritage courtyard full of character, peaceful morning coffee and central location.” — Farhan Z.'
+      },
+      ms: {
+        name: 'Vila George Town',
+        fullName: 'Vila & Spa Halaman Warisan George Town',
+        city: 'Pulau Pinang',
+        locationLabel: 'Malaysia, Pulau Pinang · George Town',
+        shortDesc: 'Vila halaman warisan yang menawan dengan taman peribadi & kopi pagi berhampiran jalan bersejarah.',
+        specs: 'Suite halaman warisan · 1 katil queen · Taman peribadi · 58 m² · Sarapan percuma',
+        urgency: 'Pembatalan percuma sehingga 24 jam sebelum daftar masuk',
+        taxNote: 'Caj tambahan mungkin dikenakan',
+        latestReview: '“Bangunan warisan yang dipelihara dengan baik, tenang pada waktu pagi dan lokasi strategik.” — Farhan Z.'
+      },
+      'zh-CN': {
+        name: '乔治市庭院别墅',
+        fullName: '槟城乔治市南洋庭院别墅与水疗馆',
+        city: '槟城',
+        locationLabel: '马来西亚 · 槟城 · 乔治市',
+        shortDesc: '别致南洋庭院别墅，配私人花园露台与晨间咖啡，邻近历史老街与美食区。',
+        specs: '庭院文化套房 · 1 张大床 · 私人花园露台 · 58 m² · 含双人早餐',
+        urgency: '入住前 24 小时可免费取消',
+        taxNote: '可能需要支付额外费用',
+        latestReview: '“南洋老宅改建很有格调，早晨鸟鸣与庭院咖啡让人放松。” — Farhan Z.'
+      }
+    },
+    'langkawi-azure-bay': {
+      en: {
+        name: 'Azure Bay Retreat',
+        fullName: 'Azure Bay Coastal Suites & Infinity Pool',
+        city: 'Langkawi',
+        locationLabel: 'Malaysia, Kedah · Pantai Cenang',
+        shortDesc: 'Sunlit coastal suites overlooking turquoise waters with sunset pool deck and tranquil island breeze.',
+        specs: 'Oceanfront suite · 1 king bed · Private balcony · 60 m² · Sunset pool & breakfast',
+        urgency: 'Limited island promo available',
+        taxNote: 'Additional fees may apply',
+        latestReview: '“Sunset by the pool is unforgettable, spotless rooms and warm hospitality.” — Nurul H.'
+      },
+      ms: {
+        name: 'Peranginan Teluk Azure',
+        fullName: 'Suite Pesisir Teluk Azure & Kolam Infiniti',
+        city: 'Langkawi',
+        locationLabel: 'Malaysia, Kedah · Pantai Cenang',
+        shortDesc: 'Suite pesisir yang cerah menghadap air biru jernih dengan dek kolam matahari terbenam & bayu pulau.',
+        specs: 'Suite tepi laut · 1 katil king · Balkoni peribadi · 60 m² · Kolam matahari terbenam & sarapan',
+        urgency: 'Promosi pulau terhad tersedia',
+        taxNote: 'Caj tambahan mungkin dikenakan',
+        latestReview: '“Pemandangan matahari terbenam di tepi kolam sangat menenangkan, bilik bersih dan layanan mesra.” — Nurul H.'
+      },
+      'zh-CN': {
+        name: '蔚蓝湾海岛度假套房',
+        fullName: '兰卡威蔚蓝湾海景套房与无边泳池居所',
+        city: '兰卡威',
+        locationLabel: '马来西亚 · 吉打 · 珍南海滩',
+        shortDesc: '明亮海滨套房坐拥碧蓝海景，设落日泳池露台与舒缓海风，尽享悠闲海岛时光。',
+        specs: '一线海景套房 · 1 张特大床 · 私人观景阳台 · 60 m² · 落日泳池与早餐',
+        urgency: '限时海岛特惠房源可订',
+        taxNote: '可能需要支付额外费用',
+        latestReview: '“傍晚泳池边看日落非常治愈，房间干净且服务贴心。” — Nurul H.'
+      }
+    }
+  };
+
+  const CITY_LOCALE_MAP = {
+    'Kuala Lumpur': { en: 'Kuala Lumpur', ms: 'Kuala Lumpur', 'zh-CN': '吉隆坡' },
+    'Penang · George Town': { en: 'Penang · George Town', ms: 'Pulau Pinang · George Town', 'zh-CN': '槟城 · 乔治市' },
+    'Penang · Batu Ferringhi': { en: 'Penang · Batu Ferringhi', ms: 'Pulau Pinang · Batu Ferringhi', 'zh-CN': '槟城 · 峇都丁宜' },
+    'Penang · Tanjung Tokong': { en: 'Penang · Tanjung Tokong', ms: 'Pulau Pinang · Tanjung Tokong', 'zh-CN': '槟城 · 丹绒道光' },
+    'Penang · Bayan Lepas': { en: 'Penang · Bayan Lepas', ms: 'Pulau Pinang · Bayan Lepas', 'zh-CN': '槟城 · 峇六拜' },
+    'Langkawi · Pantai Kok': { en: 'Langkawi · Pantai Kok', ms: 'Langkawi · Pantai Kok', 'zh-CN': '兰卡威 · 郭海滩' },
+    'Langkawi · Burau Bay': { en: 'Langkawi · Burau Bay', ms: 'Langkawi · Teluk Burau', 'zh-CN': '兰卡威 · 布劳湾' },
+    'Langkawi · Pantai Cenang': { en: 'Langkawi · Pantai Cenang', ms: 'Langkawi · Pantai Cenang', 'zh-CN': '兰卡威 · 珍南海滩' },
+    'Langkawi · Pantai Tengah': { en: 'Langkawi · Pantai Tengah', ms: 'Langkawi · Pantai Tengah', 'zh-CN': '兰卡威 · 登加海滩' },
+    'Melaka · City Centre': { en: 'Melaka · City Centre', ms: 'Melaka · Pusat Bandar', 'zh-CN': '马六甲 · 市中心' },
+    'Melaka · Melaka River': { en: 'Melaka · Melaka River', ms: 'Melaka · Sungai Melaka', 'zh-CN': '马六甲 · 马六甲河畔' },
+    'Melaka · Bandar Hilir': { en: 'Melaka · Bandar Hilir', ms: 'Melaka · Bandar Hilir', 'zh-CN': '马六甲 · 怡力区' },
+    'Melaka · Kota Laksamana': { en: 'Melaka · Kota Laksamana', ms: 'Melaka · Kota Laksamana', 'zh-CN': '马六甲 · 哥打拉沙马那' },
+    'Ipoh · Tambun': { en: 'Ipoh · Tambun', ms: 'Ipoh · Tambun', 'zh-CN': '怡保 · 打扪' },
+    'Ipoh · City Centre': { en: 'Ipoh · City Centre', ms: 'Ipoh · Pusat Bandar', 'zh-CN': '怡保 · 市中心' },
+    'Ipoh · Garden City': { en: 'Ipoh · Garden City', ms: 'Ipoh · Bandar Taman', 'zh-CN': '怡保 · 花园城' },
+    'Ipoh · Old Town': { en: 'Ipoh · Old Town', ms: 'Ipoh · Pekan Lama', 'zh-CN': '怡保 · 旧街场' },
+    'Johor Bahru · Central District': { en: 'Johor Bahru · Central District', ms: 'Johor Bahru · Pusat Bandar', 'zh-CN': '新山 · 核心商圈' },
+    'Johor Bahru · City Centre': { en: 'Johor Bahru · City Centre', ms: 'Johor Bahru · Pusat Bandar', 'zh-CN': '新山 · 市中心' },
+    'Johor Bahru · Taman Abad': { en: 'Johor Bahru · Taman Abad', ms: 'Johor Bahru · Taman Abad', 'zh-CN': '新山 · 世纪花园' },
+    'Johor Bahru · Southkey': { en: 'Johor Bahru · Southkey', ms: 'Johor Bahru · Southkey', 'zh-CN': '新山 · 南钥城' },
+    'Genting Highlands': { en: 'Genting Highlands', ms: 'Tanah Tinggi Genting', 'zh-CN': '云顶高原' },
+    'Cameron Highlands · Ringlet': { en: 'Cameron Highlands · Ringlet', ms: 'Cameron Highlands · Ringlet', 'zh-CN': '金马伦高原 · 玲珑' },
+    'Cameron Highlands · Tanah Rata': { en: 'Cameron Highlands · Tanah Rata', ms: 'Cameron Highlands · Tanah Rata', 'zh-CN': '金马伦高原 · 丹那拉打' },
+    'Sabah · Kota Kinabalu': { en: 'Sabah · Kota Kinabalu', ms: 'Sabah · Kota Kinabalu', 'zh-CN': '沙巴 · 亚庇' },
+    'Sarawak · Kuching': { en: 'Sarawak · Kuching', ms: 'Sarawak · Kuching', 'zh-CN': '砂拉越 · 古晋' }
+  };
+
+  const HOTEL_NAME_ZH_MAP = {
+    'Royale Chulan Kuala Lumpur': '吉隆坡皇家朱兰酒店',
+    'Impiana KLCC Hotel': '吉隆坡城中城英皮亚纳酒店',
+    'Mandarin Oriental, Kuala Lumpur': '吉隆坡文华东方酒店',
+    'Shangri-La Kuala Lumpur': '吉隆坡香格里拉大酒店',
+    'Grand Hyatt Kuala Lumpur': '吉隆坡君悦酒店',
+    'Traders Kuala Lumpur': '吉隆坡盛贸饭店',
+    'DoubleTree by Hilton Hotel Kuala Lumpur': '吉隆坡希尔顿逸林酒店',
+    'Hyatt Centric City Centre Kuala Lumpur': '吉隆坡市中心凯悦尚萃酒店',
+    'Hotel Indigo Kuala Lumpur on the Park': '吉隆坡公园英迪格酒店',
+    'Grand Millennium Kuala Lumpur': '吉隆坡千禧大酒店',
+    'Eastern & Oriental Hotel': '槟城东家酒店（E&O）',
+    'Shangri-La Rasa Sayang, Penang': '槟城沙洋香格里拉度假酒店',
+    'PARKROYAL Penang Resort': '槟城宾乐雅度假酒店',
+    'JEN Penang Georgetown by Shangri-La': '槟城乔治市 JEN 酒店',
+    'G Hotel Gurney': '槟城合您 G 酒店',
+    'Jazz Hotel Penang': '槟城爵士酒店',
+    'Citadines Connect Cecil Georgetown': '乔治市赛斯尔馨乐庭连廊酒店',
+    'Lexis Suites Penang': '槟城丽昇套房酒店',
+    'Bayview Beach Resort': '槟城海景海滩度假村',
+    'Cheong Fatt Tze - The Blue Mansion': '槟城张弼士故居（蓝屋）',
+    'The Danna Langkawi': '兰卡威达纳酒店',
+    'The Ritz-Carlton, Langkawi': '兰卡威丽思卡尔顿酒店',
+    'Berjaya Langkawi Resort': '兰卡威成功度假村',
+    'Pelangi Beach Resort & Spa': '兰卡威彩虹海滩水疗度假村',
+    'PARKROYAL Langkawi Resort': '兰卡威宾乐雅度假酒店',
+    'The Bayou Hotel Langkawi': '兰卡威巴尤酒店',
+    'Swiss-Garden Hotel Melaka': '马六甲瑞士花园酒店',
+    'The Shore Hotel & Residences': '马六甲岸酒店及公寓',
+    'Hatten Hotel Melaka': '马六甲惠胜酒店',
+    'Casa del Rio Melaka': '马六甲河畔里约之家酒店',
+    'The Banjaran Hotsprings Retreat': '怡保班加兰温泉度假村',
+    'WEIL Hotel Ipoh': '怡保威逸酒店',
+    'Travelodge Ipoh': '怡保华美达精选酒店',
+    "Miner's House Ipoh": '怡保矿工之家精品酒店',
+    'Sheraton Johor Bahru': '新山喜来登酒店',
+    'DoubleTree by Hilton Hotel Johor Bahru': '新山希尔顿逸林酒店',
+    'Holiday Villa Johor Bahru City Centre': '新山市中心假日别墅酒店',
+    'KSL Hotel & Resort': '新山 KSL 酒店及度假村',
+    'St. Giles Southkey': '新山南钥圣吉尔斯酒店',
+    'Resorts World Genting - First World Hotel': '云顶世界第一大酒店',
+    'Resorts World Genting - Genting SkyWorlds Hotel': '云顶世界天城世界酒店',
+    'Ion Delemon Premier Suites Genting Highlands': '云顶高原永安尊贵套房',
+    'The Yanné, Onsen Hotel': '云顶高原雅妮温泉酒店',
+    'The Lakehouse Cameron Highlands': '金马伦高原湖畔英式庄园酒店',
+    'Cameron Highlands Resort': '金马伦高原度假酒店',
+    'Shangri-La Rasa Ria, Kota Kinabalu': '亚庇香格里拉莎利雅度假酒店',
+    'Sheraton Kota Kinabalu': '亚庇喜来登酒店',
+    'Hyatt Regency Kinabalu': '亚庇凯悦酒店',
+    'Hilton Kuching': '古晋希尔顿酒店',
+    'Riverside Majestic Hotel': '古晋河滨君乐酒店'
+  };
+
+  function translateBadgeText(badge, lang) {
+    const raw = String(badge || '').trim();
+    if (!raw || lang === 'en') return raw;
+
+    const zhMap = {
+      'Member deal': '会员专享价', 'Up to 35% off': '低至 65 折', 'City view deal': '城景特惠',
+      'Twin towers view': '双子塔景观特惠', 'Breakfast deal': '含早特惠', 'Save up to 30%': '最高立省 30%',
+      'Boutique stay': '精品旅宿', 'Bukit Bintang deal': '武吉免登特惠', 'Heritage luxury': '历史奢华',
+      'Beachfront deal': '一线海滩特惠', 'Family resort deal': '亲子度假特惠', 'Central stay deal': '市中心特惠',
+      'Gurney Drive deal': '合您海滨特惠', 'Sea view deal': '海景特惠', 'Smart stay deal': '轻享潮宿',
+      'Private pool deal': '私人泳池特惠', 'Coastal value': '海岸高性价比', 'Heritage icon': '文物地标',
+      'Luxury island deal': '奢华海岛特惠', 'Rainforest & sea': '雨林与海景', 'Rainforest chalet': '雨林木屋',
+      'Beachfront promo': '海滨限时促', 'Sunset pool deal': '落日泳池特惠', 'Resort stay deal': '度假村特惠',
+      'River view deal': '河景特惠', 'Sky pool stay': '高空泳池居停', 'Heritage walk deal': '古城漫步特惠',
+      'Riverside luxury': '河畔奢华', 'Geothermal wellness': '地热康养', 'Foodie hub deal': '美食商圈特惠',
+      'Central value': '核心高性价比', 'Boutique heritage': '精品老宅', 'Causeway gateway': '关卡门户特惠',
+      'City center deal': '市中心特惠', 'Rooftop pool deal': '顶层泳池特惠', 'Mall & resort stay': '商场度假双享',
+      'Southkey stay deal': '南钥商圈特惠', 'Highland value': '高原高性价比', 'Theme park stay': '主题乐园居停',
+      'Mountain suite deal': '山景套房特惠', 'Onsen retreat deal': '温泉静谧特惠', 'English estate stay': '英式庄园居停',
+      'Cool highland deal': '清凉高原特惠', 'Beach & nature deal': '海滩与自然特惠', 'Harbour view deal': '海港景观特惠',
+      'Kota Kinabalu deal': '亚庇精选特惠', 'Sarawak river deal': '砂拉越河畔特惠', 'Waterfront stay deal': '亲水滨江特惠'
+    };
+
+    const msMap = {
+      'Member deal': 'Tawaran ahli', 'Up to 35% off': 'Diskaun sehingga 35%', 'City view deal': 'Pemandangan bandar',
+      'Twin towers view': 'Pemandangan menara berkembar', 'Breakfast deal': 'Termasuk sarapan', 'Save up to 30%': 'Jimat sehingga 30%',
+      'Boutique stay': 'Penginapan butik', 'Bukit Bintang deal': 'Tawaran Bukit Bintang', 'Heritage luxury': 'Kemewahan warisan',
+      'Beachfront deal': 'Tepi pantai', 'Family resort deal': 'Resort keluarga', 'Central stay deal': 'Pusat bandar',
+      'Gurney Drive deal': 'Persiaran Gurney', 'Sea view deal': 'Pemandangan laut', 'Smart stay deal': 'Penginapan pintar',
+      'Private pool deal': 'Kolam renang peribadi', 'Coastal value': 'Nilai pesisir', 'Heritage icon': 'Ikon warisan',
+      'Luxury island deal': 'Pulau mewah', 'Rainforest & sea': 'Hutan hujan & laut', 'Rainforest chalet': 'Chalet hutan hujan',
+      'Beachfront promo': 'Promosi tepi pantai', 'Sunset pool deal': 'Kolam matahari terbenam', 'Resort stay deal': 'Tawaran resort',
+      'River view deal': 'Pemandangan sungai', 'Sky pool stay': 'Kolam atas awan', 'Heritage walk deal': 'Laluan warisan',
+      'Riverside luxury': 'Kemewahan tepi sungai', 'Geothermal wellness': 'Kesejahteraan geoterma', 'Foodie hub deal': 'Pusat makanan',
+      'Central value': 'Nilai pusat bandar', 'Boutique heritage': 'Butik warisan', 'Causeway gateway': 'Gerbang tambak',
+      'City center deal': 'Pusat bandar', 'Rooftop pool deal': 'Kolam atas bumbung', 'Mall & resort stay': 'Pusat beli-belah & resort',
+      'Southkey stay deal': 'Tawaran Southkey', 'Highland value': 'Nilai tanah tinggi', 'Theme park stay': 'Penginapan taman tema',
+      'Mountain suite deal': 'Suite tanah tinggi', 'Onsen retreat deal': 'Percutian onsen', 'English estate stay': 'Estet Inggeris',
+      'Cool highland deal': 'Tanah tinggi nyaman', 'Beach & nature deal': 'Pantai & alam semula jadi', 'Harbour view deal': 'Pemandangan pelabuhan',
+      'Kota Kinabalu deal': 'Tawaran Kota Kinabalu', 'Sarawak river deal': 'Tawaran Sungai Sarawak', 'Waterfront stay deal': 'Tepi air'
+    };
+
+    if (lang === 'zh-CN') return zhMap[raw] || raw.replace(/\s*off$/i, ' 立减');
+    if (lang === 'ms') return msMap[raw] || raw.replace(/\s*off$/i, ' diskaun');
+    return raw;
+  }
+
+function localizeHotelRecord(hotel, lang = currentLangCode) {
+    const activeLang = ['en', 'ms', 'zh-CN'].includes(lang) ? lang : 'en';
+    const custom = HOTEL_TRANSLATIONS[hotel.id]?.[activeLang];
+    if (custom) return Object.assign({}, hotel, custom);
+
+    const baseCityKey = hotel._rawCityKey || hotel.city || '';
+    const cityLocale = CITY_LOCALE_MAP[baseCityKey];
+    const localizedCityLabel = cityLocale ? cityLocale[activeLang] : baseCityKey;
+    const baseCityShort = localizedCityLabel.split('·')[0].trim();
+    const baseName = hotel._rawName || hotel.name;
+    const displayName = activeLang === 'zh-CN' ? (HOTEL_NAME_ZH_MAP[baseName] || baseName) : baseName;
+    const badgeLocalized = translateBadgeText(hotel._rawBadge || hotel.urgency || 'Member deal', activeLang);
+    const nightlyVal = hotel._nightlyVal || '';
+    const oldVal = hotel._oldVal || '';
+    const reviewsNum = hotel._reviewsNum || '1,000';
+
+    if (activeLang === 'zh-CN') {
+      return Object.assign({}, hotel, {
+        name: displayName,
+        fullName: `${displayName}（${localizedCityLabel}）`,
+        city: baseCityShort,
+        locationLabel: `马来西亚 · ${localizedCityLabel}`,
+        shortDesc: `${badgeLocalized} · ${nightlyVal}/晚。精选${localizedCityLabel}优质住宿，交通便利、客房舒适。`,
+        specs: `${localizedCityLabel} · ${badgeLocalized} · ${nightlyVal}/晚 · 住客评分 ${hotel.score}/10（${reviewsNum} 条评价）`,
+        urgency: badgeLocalized,
+        taxNote: oldVal ? `原价 ${oldVal} · 含税及服务费总价` : '含税及服务费总价',
+        latestReview: `“${displayName} 在${baseCityShort}位置不错，性价比与入住体验都很稳定。” — RoomGo 住客`
+      });
+    }
+    if (activeLang === 'ms') {
+      return Object.assign({}, hotel, {
+        name: displayName,
+        fullName: `${displayName} (${localizedCityLabel})`,
+        city: baseCityShort,
+        locationLabel: `Malaysia, ${localizedCityLabel}`,
+        shortDesc: `${badgeLocalized} · ${nightlyVal} semalam. Penginapan terpilih di ${localizedCityLabel} dengan akses mudah dan bilik selesa.`,
+        specs: `${localizedCityLabel} · ${badgeLocalized} · ${nightlyVal} semalam · Penilaian tetamu ${hotel.score}/10 (${reviewsNum} ulasan)`,
+        urgency: badgeLocalized,
+        taxNote: oldVal ? `Asal ${oldVal} · Jumlah termasuk cukai & yuran` : 'Jumlah termasuk cukai & yuran',
+        latestReview: `“${displayName} di ${baseCityShort} mempunyai lokasi yang mudah dengan nilai penginapan yang baik.” — Tetamu RoomGo`
+      });
+    }
+    return Object.assign({}, hotel, {
+      name: baseName,
+      fullName: `${baseName} (${localizedCityLabel})`,
+      city: baseCityShort,
+      locationLabel: `Malaysia, ${localizedCityLabel}`,
+      shortDesc: `${badgeLocalized} · ${nightlyVal} nightly. Curated stay in ${localizedCityLabel} with convenient access and comfortable rooms.`,
+      specs: `${localizedCityLabel} · ${badgeLocalized} · ${nightlyVal} nightly · Guest rating ${hotel.score}/10 (${reviewsNum} reviews)`,
+      urgency: badgeLocalized,
+      taxNote: oldVal ? `Original ${oldVal} · Total with taxes & fees` : 'Total with taxes & fees',
+      latestReview: `“${baseName} in ${baseCityShort} offers a convenient location with reliable comfort and value.” — RoomGo Guest`
+    });
+  }
+
+  const EXTRA_REGIONAL_HOTELS = MALAYSIA_50_HOTELS.map(([id, name, city, reviews, score, badge, totalPrice, oldPrice, nightlyPrice, image], idx) => {
+    const scoreNum = parseFloat(score);
+    const scoreLabel = scoreNum >= 9.0 ? 'Superb' : scoreNum >= 8.5 ? 'Fabulous' : scoreNum >= 8.0 ? 'Very Good' : 'Good';
     const baseCity = city.split('·')[0].trim();
+    const nightlyVal = nightlyPrice.replace(/\s*nightly$/i, '');
     return {
       id,
+      _rawName: name,
+      _rawCityKey: city,
+      _rawBadge: badge,
+      _nightlyVal: nightlyVal,
+      _oldVal: oldPrice,
+      _reviewsNum: reviews,
       name,
       fullName: `${name} (${city})`,
       city: baseCity,
       locationLabel: `Malaysia, ${city}`,
       image,
       score,
-      scoreLabel: parseFloat(score) >= 9 ? 'Superb' : parseFloat(score) >= 8.5 ? 'Fabulous' : 'Very Good',
-      reviewsCount: `${reviews} guest reviews`,
+      scoreLabel,
+      reviewsCount: `${reviews} reviews`,
       shortDesc: `${badge} · ${nightlyPrice}. Curated stay in ${city} with convenient access and comfortable rooms.`,
       specs: `${city} · ${badge} · ${nightlyPrice} · Guest rating ${score}/10 (${reviews} reviews)`,
       urgency: badge,
       stayMeta: '3 nights, 2 adults',
-      distance: '180 KM',
-      temp: '30°C',
-      price: totalPrice.replace(' total', ''),
+      distance: `${18 + idx * 7} KM`,
+      temp: `${26 + (idx % 6)}°C`,
+      price: totalPrice.replace(/\s*total$/i, ''),
       taxNote: `Original ${oldPrice} · Total with taxes & fees`,
-      defaultLiked: false,
-      defaultReviewed: false,
-      latestReview: `“${name} 在 ${city} 位置不错，性价比与入住体验都很稳定。” — RoomGo Guest`
+      defaultLiked: idx < 2,
+      defaultReviewed: idx < 2,
+      latestReview: `“${name} in ${baseCity} offers a convenient location with reliable comfort and value.” — RoomGo Guest`
     };
   });
 
   const ALL_HOTELS = [...HOTELS_DATA, ...EXTRA_REGIONAL_HOTELS];
+  window.__ROOMGO_ALL_HOTELS__ = ALL_HOTELS;
+  window.__ROOMGO_GET_HOTELS__ = (lang = currentLangCode) => ALL_HOTELS.map((h) => localizeHotelRecord(h, lang));
 
   function loadJson(key, fallback) {
     try {
@@ -1160,8 +1533,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function openHotelDetail(hotelId) {
-    const hotel = ALL_HOTELS.find((h) => h.id === hotelId);
-    if (!hotel) return;
+    const rawHotel = ALL_HOTELS.find((h) => h.id === hotelId);
+    if (!rawHotel) return;
+    const hotel = localizeHotelRecord(rawHotel, currentLangCode);
 
     markHotelAsViewed(hotel.id);
     syncDetailModalLang();
@@ -1227,7 +1601,8 @@ document.addEventListener('DOMContentLoaded', () => {
     return btn;
   }
 
-  function createHotelRowCard(hotel, showReviewQuote = false) {
+  function createHotelRowCard(rawHotel, showReviewQuote = false) {
+    const hotel = localizeHotelRecord(rawHotel, currentLangCode);
     const dict = TRANSLATIONS[currentLangCode] || TRANSLATIONS.en;
     const scoreLabel = ({
       Okay: dict.scoreOkay,
@@ -1315,11 +1690,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let matched = uniqueAll.filter((h) => {
       if (!kw || kw === 'all' || kw === 'all featured' || kw === '全部精选') return true;
+      const loc = localizeHotelRecord(h, currentLangCode);
       return (
         h.name.toLowerCase().includes(kw) ||
+        loc.name.toLowerCase().includes(kw) ||
         (h.fullName && h.fullName.toLowerCase().includes(kw)) ||
+        (loc.fullName && loc.fullName.toLowerCase().includes(kw)) ||
         h.city.toLowerCase().includes(kw) ||
-        h.locationLabel.toLowerCase().includes(kw)
+        loc.city.toLowerCase().includes(kw) ||
+        h.locationLabel.toLowerCase().includes(kw) ||
+        loc.locationLabel.toLowerCase().includes(kw)
       );
     });
 
@@ -1339,7 +1719,8 @@ document.addEventListener('DOMContentLoaded', () => {
       featuredHotelId = top5List[Math.floor(top5List.length / 2)]?.id || '';
     }
 
-    top5List.forEach((hotel) => {
+    top5List.forEach((rawHotel) => {
+      const hotel = localizeHotelRecord(rawHotel, currentLangCode);
       const card = document.createElement('article');
       card.className = 'p2-hotel-card' + (hotel.id === featuredHotelId ? ' is-featured' : '');
 
@@ -1472,12 +1853,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const dict = TRANSLATIONS[currentLangCode] || TRANSLATIONS.en;
     MALAYSIA_50_HOTELS.forEach((item) => {
-      const [id, name, city, reviews, score, badge, totalPrice, oldPrice, nightlyPrice, image] = item;
-      const translatedBadge = badge === 'Member deal'
-        ? dict.dealMember
-        : badge === 'Up to 35% off'
-        ? `${dict.dealUpToPrefix}35${dict.dealUpToSuffix}`
-        : badge.replace(' off', dict.dealOffSuffix);
+      const [id, rawName, rawCity, reviews, score, rawBadge, totalPrice, oldPrice, nightlyPrice, image] = item;
+      const nightlyVal = nightlyPrice.replace(/\s*nightly$/i, '');
+      const loc = localizeHotelRecord(
+        {
+          id,
+          name: rawName,
+          city: rawCity.split('·')[0].trim(),
+          score,
+          _rawName: rawName,
+          _rawCityKey: rawCity,
+          _rawBadge: rawBadge,
+          _nightlyVal: nightlyVal,
+          _oldVal: oldPrice,
+          _reviewsNum: reviews
+        },
+        currentLangCode
+      );
+
+      const name = loc.name;
+      const city = loc.city;
+      const translatedBadge = loc.urgency;
       const isLiked = favouriteIds.includes(id);
 
       const card = document.createElement('article');
@@ -2069,7 +2465,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const navItems = Array.from(document.querySelectorAll('.nav-item'));
   const currentPageName = document.body.dataset.page || 'menu';
 
-const pageToNavMap = {
+  const pageToNavMap = {
     home: 'home',
     stays: 'stays',
     menu: 'menu',
@@ -2165,8 +2561,12 @@ const pageToNavMap = {
     saveJson(STORAGE_KEYS.FAVOURITES, favouriteIds);
   };
 
-  // 自动同步全局 footer（若当前页面已有 .rg-footer 则跳过）
-  if (!document.querySelector('footer.rg-footer') && document.body) {
+  // 自动同步全局 footer（若当前页面已有 .rg-footer 或为 signin 页面则跳过）
+  if (
+    !document.body.classList.contains('rg-signin-body') &&
+    !document.querySelector('footer.rg-footer') &&
+    document.body
+  ) {
     const footerEl = document.createElement('footer');
     footerEl.className = 'rg-footer';
     footerEl.innerHTML = `
@@ -2213,7 +2613,7 @@ const pageToNavMap = {
 
         <div class="rg-footer-brand">
           <a href="index.html" class="rg-footer-logo-badge" aria-label="RoomGo.com">
-            <img src="images/logo.png" alt="RoomGo.com" />
+            <img src="images/wlogo.png" alt="RoomGo.com" />
           </a>
           <div class="rg-social-row">
             <a href="#" class="rg-social-icon" aria-label="Facebook">
@@ -2580,7 +2980,7 @@ const pageToNavMap = {
     });
   }
 
-function initProfilePage() {
+  function initProfilePage() {
     const bookingsContainer = document.getElementById('rgBookingsList');
     if (!bookingsContainer) return;
 

@@ -62,288 +62,75 @@
       cursor: default;
     }
 
-    /* 筛选栏与列表容器 */
+    /* 筛选栏与精选特惠同款卡片网格 */
     .stays-container {
-      max-width: 1080px;
-      margin: 34px auto 84px;
-      padding: 0 24px;
+      max-width: 1280px;
+      margin: 44px auto 88px;
+      padding: 0 28px;
     }
 
     .filter-toolbar {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
+      gap: 14px;
+      margin-bottom: 26px;
     }
 
-    .all-filters-btn {
-      display: inline-flex;
+    .filter-pills-group {
+      display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 1px solid #1f2937;
-      background: #ffffff;
-      color: #111827;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .filter-count-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #3b82f6;
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     .city-pill-btn {
       padding: 8px 18px;
       border-radius: 999px;
-      border: 1px solid #1f2937;
+      border: 1px solid rgba(94, 131, 174, 0.35);
       background: #ffffff;
-      color: #111827;
+      color: #141744;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.22s ease;
     }
 
+    .city-pill-btn:hover,
     .city-pill-btn.active {
-      background: #eef4ff;
-      border-color: #2563eb;
-      color: #1e3a8a;
+      background: #5E83AE;
+      border-color: #5E83AE;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(94, 131, 174, 0.24);
     }
 
-    /* 横向房源卡片 */
-    .stays-list {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    .stay-row-card {
+    .stays-deals-grid {
       display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 24px;
-      background: #ffffff;
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      align-items: stretch;
-      opacity: 0;
-      transform: translateY(22px);
-      transition:
-        opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.28s ease;
-    }
-
-    .stay-row-card.is-visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .stay-row-card.is-visible:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.12);
-    }
-
-    .stay-media-box {
-      position: relative;
-      height: 220px;
-      border-radius: 16px;
-      overflow: hidden;
-      background: #e2e8f0;
-    }
-
-    .stay-media-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .stay-row-card:hover .stay-media-box img {
-      transform: scale(1.04);
-    }
-
-    .stay-heart-btn {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(255, 255, 255, 0.92);
-      color: #111827;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
-      font-size: 16px;
-      transition: transform 0.2s ease, color 0.2s ease;
-    }
-
-    .stay-heart-btn:hover {
-      transform: scale(1.08);
-    }
-
-    .stay-heart-btn.is-liked {
-      color: #e11d48;
-    }
-
-    .stay-info-main {
-      display: flex;
-      justify-content: space-between;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 20px;
-      padding: 4px 6px;
     }
 
-    .stay-details {
-      flex: 1;
-      min-width: 0;
+    .stays-deals-grid .deal-card {
+      width: 100%;
+      flex-shrink: 1;
     }
 
-    .stay-title {
-      font-size: 20px;
-      font-weight: 800;
-      color: #111827;
-      margin: 0 0 6px;
+    @media (max-width: 1180px) {
+      .stays-deals-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
     }
 
-    .stay-loc-row {
-      font-size: 12.5px;
-      margin-bottom: 8px;
+    @media (max-width: 860px) {
+      .stays-deals-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
-    .stay-loc-link {
-      color: #2563eb;
-      text-decoration: underline;
-      margin-right: 10px;
-      cursor: pointer;
-    }
-
-    .stay-room-type {
-      font-size: 13px;
-      color: #374151;
-      margin-bottom: 6px;
-    }
-
-    .stay-bullets {
-      margin: 0 0 8px;
-      padding-left: 16px;
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: #1f2937;
-    }
-
-    .stay-urgency {
-      font-size: 12px;
-      color: #dc2626;
-      font-weight: 500;
-    }
-
-    .stay-side-panel {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      justify-content: space-between;
-      min-width: 155px;
-      text-align: right;
-    }
-
-    .rating-block {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .rating-label {
-      font-size: 16px;
-      font-weight: 800;
-      color: #111827;
-      line-height: 1.15;
-    }
-
-    .rating-count {
-      font-size: 11px;
-      color: #6b7280;
-    }
-
-    .rating-badge {
-      width: 38px;
-      height: 36px;
-      border-radius: 6px;
-      background: #6c88ad;
-      color: #ffffff;
-      font-size: 15px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .price-block .stay-duration {
-      font-size: 11.5px;
-      color: #6b7280;
-    }
-
-    .price-block .stay-price {
-      font-size: 19px;
-      font-weight: 900;
-      color: #111827;
-      line-height: 1.25;
-    }
-
-    .price-block .stay-tax-note {
-      font-size: 11px;
-      color: #6b7280;
-      margin-bottom: 10px;
-    }
-
-    .booking-btn {
-      background: #6c88ad;
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
-      padding: 10px 28px;
-      font-size: 12.5px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      cursor: pointer;
-      transition: background-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .booking-btn:hover {
-      background: #537199;
-      transform: translateY(-1px);
-    }
-
-    @media (max-width: 820px) {
-      .stay-row-card {
+    @media (max-width: 560px) {
+      .stays-deals-grid {
         grid-template-columns: 1fr;
-      }
-
-      .stay-info-main {
-        flex-direction: column;
-      }
-
-      .stay-side-panel {
-        align-items: flex-start;
-        text-align: left;
-        gap: 12px;
       }
     }
   </style>
@@ -427,179 +214,252 @@
 
     <section class="stays-container">
       <div class="filter-toolbar" id="stayFilterBar">
-        <button type="button" class="all-filters-btn" id="allFiltersBtn">
-          <span class="filter-count-badge" id="filterBadgeCount">0</span>
-          <span>All Filters</span>
-        </button>
-        <button type="button" class="city-pill-btn active" data-city="">All Cities</button>
-        <button type="button" class="city-pill-btn" data-city="Kuala Lumpur">Kuala Lumpur</button>
-        <button type="button" class="city-pill-btn" data-city="Ipoh">Ipoh</button>
-        <button type="button" class="city-pill-btn" data-city="Melaka">Melaka</button>
-        <button type="button" class="city-pill-btn" data-city="Penang">Penang</button>
+        <div class="filter-pills-group">
+          <button type="button" class="city-pill-btn active" data-city="" id="staysAllCitiesBtn">全部城市</button>
+          <button type="button" class="city-pill-btn" data-city="Kuala Lumpur">Kuala Lumpur</button>
+          <button type="button" class="city-pill-btn" data-city="Penang">Penang</button>
+          <button type="button" class="city-pill-btn" data-city="Langkawi">Langkawi</button>
+          <button type="button" class="city-pill-btn" data-city="Melaka">Melaka</button>
+          <button type="button" class="city-pill-btn" data-city="Ipoh">Ipoh</button>
+          <button type="button" class="city-pill-btn" data-city="Johor Bahru">Johor Bahru</button>
+        </div>
+
+        <span class="deals-counter-pill" id="staysCounterPill">50 Hotels · MY</span>
       </div>
 
-      <div class="stays-list" id="staysListContainer"></div>
+      <div class="stays-deals-grid" id="staysListContainer"></div>
     </section>
   </main>
 
   <script src="./js/script.js"></script>
   <script>
     (function () {
-      const STAY_ITEMS = [
-        {
-          id: 'the-axon-bukit-bintang',
-          title: 'The Axon Bukit Bintang',
-          city: 'Kuala Lumpur',
-          locationLink: 'Kuala Lumpur',
-          roomType: 'Two-bedroom apartment with balcony',
-          bullets: [
-            '1 fully rented apartment • 2 bedrooms • 1 living room • 2 bathrooms • 1 kitchen • 71 m²',
-            '2 queen beds'
-          ],
-          urgency: 'There is only one option left for this price',
-          ratingLabel: 'Okay',
-          reviewCount: '56 guest reviews',
-          score: '7.3',
-          durationText: '3 nights, 2 adults',
-          priceText: 'MYR 527',
-          taxNote: 'Additional fees may apply',
-          image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80'
+      const STAY_UI_TEXT = {
+        en: {
+          allCities: 'All Cities',
+          countSuffix: 'Hotels · MY',
+          emptyText: 'No stays matched this city filter yet.',
+          cityLabels: {
+            '': 'All Cities',
+            'Kuala Lumpur': 'Kuala Lumpur',
+            'Penang': 'Penang',
+            'Langkawi': 'Langkawi',
+            'Melaka': 'Melaka',
+            'Ipoh': 'Ipoh',
+            'Johor Bahru': 'Johor Bahru'
+          }
         },
-        {
-          id: 'jomstay-sunway-onsen-suites-ipoh',
-          title: 'JOMSTAY Sunway Onsen Suites Ipoh - Lost World of Tambun Ipoh Waterpark',
-          city: 'Ipoh',
-          locationLink: 'Tambun',
-          roomType: 'Studio apartment - with balcony',
-          bullets: [
-            '1 whole-studio apartment • 1 bathroom • 1 kitchen • 55 m²',
-            '2 beds (1 double bed, 1 Japanese-style mattress)'
-          ],
-          urgency: 'There is only one option left for this price',
-          ratingLabel: 'Exellent',
-          reviewCount: '309 guest reviews',
-          score: '9.1',
-          durationText: '3 nights, 2 adults',
-          priceText: 'MYR 1219',
-          taxNote: 'Additional fees may apply',
-          image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80'
+        ms: {
+          allCities: 'Semua Bandar',
+          countSuffix: 'Hotel · MY',
+          emptyText: 'Tiada penginapan sepadan dengan bandar ini.',
+          cityLabels: {
+            '': 'Semua Bandar',
+            'Kuala Lumpur': 'Kuala Lumpur',
+            'Penang': 'Pulau Pinang',
+            'Langkawi': 'Langkawi',
+            'Melaka': 'Melaka',
+            'Ipoh': 'Ipoh',
+            'Johor Bahru': 'Johor Bahru'
+          }
         },
-        {
-          id: 'melaka-river-heritage-loft',
-          title: 'Jonker Riverside Heritage Loft',
-          city: 'Melaka',
-          locationLink: 'Melaka',
-          roomType: 'Heritage loft suite - city view',
-          bullets: [
-            '1 whole suite • 1 bedroom • 1 bathroom • 48 m²',
-            '1 king bed'
-          ],
-          urgency: 'Only 2 rooms left at this rate',
-          ratingLabel: 'Excellent',
-          reviewCount: '184 guest reviews',
-          score: '8.9',
-          durationText: '2 nights, 2 adults',
-          priceText: 'MYR 438',
-          taxNote: 'Additional fees may apply',
-          image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80'
+        'zh-CN': {
+          allCities: '全部城市',
+          countSuffix: '家酒店 · 马来西亚',
+          emptyText: '当前城市下暂无匹配的酒店房源。',
+          cityLabels: {
+            '': '全部城市',
+            'Kuala Lumpur': '吉隆坡',
+            'Penang': '槟城',
+            'Langkawi': '兰卡威',
+            'Melaka': '马六甲',
+            'Ipoh': '怡保',
+            'Johor Bahru': '新山'
+          }
         }
-      ];
+      };
+
+      const CITY_ALIASES = {
+        'Kuala Lumpur': ['kuala lumpur', '吉隆坡'],
+        'Penang': ['penang', 'pulau pinang', '槟城'],
+        'Langkawi': ['langkawi', '兰卡威'],
+        'Melaka': ['melaka', 'malacca', '马六甲'],
+        'Ipoh': ['ipoh', '怡保'],
+        'Johor Bahru': ['johor bahru', 'jb', '新山']
+      };
 
       let activeCity = '';
 
-      function observeStayCards() {
-        const cards = document.querySelectorAll('#staysListContainer .stay-row-card');
-        if (!cards.length) return;
-
-        if (!('IntersectionObserver' in window)) {
-          cards.forEach((c) => c.classList.add('is-visible'));
-          return;
+      function getCurrentLang() {
+        if (window.RoomGoI18n && typeof window.RoomGoI18n.getLang === 'function') {
+          return window.RoomGoI18n.getLang();
         }
+        return localStorage.getItem('roomgo_lang') || 'zh-CN';
+      }
 
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry, idx) => {
-              if (entry.isIntersecting) {
-                setTimeout(() => {
-                  entry.target.classList.add('is-visible');
-                }, idx * 70);
-                observer.unobserve(entry.target);
-              }
-            });
-          },
-          { threshold: 0.12 }
-        );
+      function getDict() {
+        const lang = getCurrentLang();
+        const dictMap = (window.RoomGoI18n && window.RoomGoI18n.translations) || {};
+        return dictMap[lang] || dictMap.en || {};
+      }
 
-        cards.forEach((card) => observer.observe(card));
+      function getLocalizedHotels(lang) {
+        if (typeof window.__ROOMGO_GET_HOTELS__ === 'function') {
+          return window.__ROOMGO_GET_HOTELS__(lang);
+        }
+        return Array.isArray(window.__ROOMGO_ALL_HOTELS__) ? window.__ROOMGO_ALL_HOTELS__ : [];
+      }
+
+      function formatPriceHtml(totalPrice, oldPrice, nightlyPrice, dict) {
+        const totalVal = String(totalPrice || '').replace(/\s*(total|总价|jumlah)$/i, '').trim();
+        const nightlyVal = String(nightlyPrice || '')
+          .replace(/\s*(nightly|\/?\s*晚|semalam)$/i, '')
+          .trim();
+        const totalLabel = dict.dealTotal || 'total';
+        const nightlyLabel = dict.dealNightly || 'nightly';
+
+        return `
+          <span class="deal-total-price">${totalVal} ${totalLabel}</span>
+          ${oldPrice ? `<span class="deal-old-price">${oldPrice}</span>` : ''}
+          ${nightlyVal ? `<span class="deal-nightly-price">· ${nightlyVal} / ${nightlyLabel}</span>` : ''}
+        `;
+      }
+
+      function getLikedIds() {
+        try {
+          const raw = localStorage.getItem('roomgo_favourites_v1');
+          return raw ? JSON.parse(raw) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function toggleFavourite(hotelId) {
+        const current = getLikedIds();
+        const next = current.includes(hotelId)
+          ? current.filter((id) => id !== hotelId)
+          : [hotelId, ...current];
+        try {
+          localStorage.setItem('roomgo_favourites_v1', JSON.stringify(next));
+        } catch (_) {}
+        if (typeof window.__ROOMGO_SET_FAVS__ === 'function') {
+          window.__ROOMGO_SET_FAVS__(next);
+        }
+        renderStays();
+      }
+
+      function matchesCityFilter(hotel, cityKey) {
+        if (!cityKey) return true;
+        const aliases = CITY_ALIASES[cityKey] || [cityKey.toLowerCase()];
+        const haystack = [
+          hotel._rawCityKey,
+          hotel.city,
+          hotel.locationLabel,
+          hotel.name,
+          hotel.fullName
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+
+        return aliases.some((alias) => haystack.includes(alias.toLowerCase()));
+      }
+
+      function syncFilterTexts() {
+        const lang = getCurrentLang();
+        const ui = STAY_UI_TEXT[lang] || STAY_UI_TEXT.en;
+        const labels = ui.cityLabels || {};
+
+        document.querySelectorAll('#stayFilterBar .city-pill-btn').forEach((btn) => {
+          const key = btn.dataset.city || '';
+          if (labels[key]) {
+            btn.textContent = labels[key];
+          }
+          btn.classList.toggle('active', key.toLowerCase() === activeCity.toLowerCase());
+        });
       }
 
       function renderStays() {
         const container = document.getElementById('staysListContainer');
-        const badge = document.getElementById('filterBadgeCount');
+        const counterPill = document.getElementById('staysCounterPill');
         if (!container) return;
 
-        const filtered = activeCity
-          ? STAY_ITEMS.filter((item) => item.city.toLowerCase() === activeCity.toLowerCase())
-          : STAY_ITEMS;
+        syncFilterTexts();
 
-        if (badge) {
-          badge.textContent = activeCity ? '1' : '0';
+        const lang = getCurrentLang();
+        const ui = STAY_UI_TEXT[lang] || STAY_UI_TEXT.en;
+        const dict = getDict();
+        const localizedHotels = getLocalizedHotels(lang);
+        const likedIds = getLikedIds();
+
+        const filtered = localizedHotels.filter((hotel) => matchesCityFilter(hotel, activeCity));
+
+        if (counterPill) {
+          counterPill.textContent = `${filtered.length} ${ui.countSuffix}`;
+        }
+
+        if (!filtered.length) {
+          container.innerHTML = `<div class="empty-state-box" style="grid-column:1/-1;">${ui.emptyText}</div>`;
+          return;
         }
 
         container.innerHTML = filtered
-          .map(
-            (item) => `
-          <article class="stay-row-card" data-stay-id="${item.id}">
-            <div class="stay-media-box">
-              <img src="${item.image}" alt="${item.title}" />
-              <button type="button" class="stay-heart-btn" aria-label="Favorite ${item.title}">♡</button>
-            </div>
+          .map((hotel) => {
+            const isLiked = likedIds.includes(hotel.id);
+            const reviewsNum = hotel._reviewsNum || (String(hotel.reviewsCount || '').match(/^[\d,]+/) || ['1,000'])[0];
+            const badgeText = hotel.urgency || dict.dealMember || 'Member deal';
+            const oldPrice =
+              hotel._oldVal ||
+              (String(hotel.taxNote || '').match(/(?:RM|MYR|S\$|SGD|¥|CNY)\s*[\d,]+/i) || [''])[0];
+            const nightlyPrice =
+              hotel._nightlyVal ||
+              (String(hotel.shortDesc || '').match(/(?:RM|MYR|S\$|SGD|¥|CNY)\s*[\d,]+/i) || [''])[0];
 
-            <div class="stay-info-main">
-              <div class="stay-details">
-                <h2 class="stay-title">${item.title}</h2>
-                <div class="stay-loc-row">
-                  <span class="stay-loc-link">${item.locationLink}</span>
-                  <span class="stay-loc-link">is shown on the map</span>
+            return `
+              <article class="deal-card" data-stay-id="${hotel.id}">
+                <div class="deal-card-img-wrap">
+                  <img src="${hotel.image}" alt="${hotel.fullName || hotel.name}" />
+                  <button type="button" class="like-btn ${isLiked ? 'liked' : ''}" data-hotel-id="${hotel.id}" aria-label="Like ${hotel.name}">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                  </button>
                 </div>
-                <div class="stay-room-type">${item.roomType}</div>
-                <ul class="stay-bullets">
-                  ${item.bullets.map((b) => `<li>${b}</li>`).join('')}
-                </ul>
-                <div class="stay-urgency">${item.urgency}</div>
-              </div>
-
-              <div class="stay-side-panel">
-                <div class="rating-block">
-                  <div>
-                    <div class="rating-label">${item.ratingLabel}</div>
-                    <div class="rating-count">${item.reviewCount}</div>
+                <div class="deal-card-body">
+                  <div class="deal-title-score">
+                    <h3 class="deal-hotel-name">${hotel.name}</h3>
+                    <span class="deal-rating-meta">
+                      <span>(${reviewsNum})</span>
+                      <span class="deal-score-pill">${hotel.score}</span>
+                    </span>
                   </div>
-                  <span class="rating-badge">${item.score}</span>
+                  <div class="deal-city-text">${hotel.locationLabel || hotel.city}</div>
+                  <span class="deal-badge-tag">${badgeText}</span>
+                  <div class="deal-price-line">
+                    ${formatPriceHtml(hotel.price, oldPrice, nightlyPrice, dict)}
+                  </div>
+                  <div class="deal-tax-sub">${dict.taxIncluded || 'Total with taxes and fees'}</div>
                 </div>
-
-                <div class="price-block">
-                  <div class="stay-duration">${item.durationText}</div>
-                  <div class="stay-price">${item.priceText}</div>
-                  <div class="stay-tax-note">${item.taxNote}</div>
-                  <button type="button" class="booking-btn">BOOKING</button>
-                </div>
-              </div>
-            </div>
-          </article>
-        `
-          )
+              </article>
+            `;
+          })
           .join('');
 
-        container.querySelectorAll('.stay-heart-btn').forEach((btn) => {
+        container.querySelectorAll('.like-btn').forEach((btn) => {
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            const liked = btn.classList.toggle('is-liked');
-            btn.textContent = liked ? '♥' : '♡';
+            toggleFavourite(btn.dataset.hotelId);
           });
         });
 
-        observeStayCards();
+        container.querySelectorAll('.deal-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            const stayId = card.dataset.stayId;
+            if (typeof window.__ROOMGO_OPEN_DETAIL__ === 'function') {
+              window.__ROOMGO_OPEN_DETAIL__(stayId);
+            }
+          });
+        });
       }
 
       document.addEventListener('DOMContentLoaded', () => {
@@ -610,25 +470,19 @@
         }
 
         document.querySelectorAll('#stayFilterBar .city-pill-btn').forEach((btn) => {
-          btn.classList.toggle('active', (btn.dataset.city || '').toLowerCase() === activeCity.toLowerCase());
           btn.addEventListener('click', () => {
             activeCity = btn.dataset.city || '';
-            document.querySelectorAll('#stayFilterBar .city-pill-btn').forEach((b) => b.classList.remove('active'));
-            btn.classList.add('active');
+            syncFilterTexts();
             renderStays();
           });
         });
 
-        const allFiltersBtn = document.getElementById('allFiltersBtn');
-        if (allFiltersBtn) {
-          allFiltersBtn.addEventListener('click', () => {
-            activeCity = '';
-            document.querySelectorAll('#stayFilterBar .city-pill-btn').forEach((b) => {
-              b.classList.toggle('active', b.dataset.city === '');
-            });
+        window.addEventListener('roomgo:langchange', renderStays);
+        window.addEventListener('storage', (e) => {
+          if (e.key === 'roomgo_favourites_v1' || e.key === 'roomgo_lang') {
             renderStays();
-          });
-        }
+          }
+        });
 
         renderStays();
       });
