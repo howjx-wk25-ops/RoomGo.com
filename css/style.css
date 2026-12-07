@@ -1070,23 +1070,103 @@ select {
   margin-top: 8px;
 }
 
+/* =========================================================
+   移动端完整响应式适配（不破坏桌面端、不引发溢出/滑块错位）
+   ========================================================= */
 @media (max-width: 900px) {
   .navbar {
-    padding: 12px 16px;
+    padding: 10px 14px;
     flex-wrap: wrap;
+    row-gap: 8px;
+    column-gap: 10px;
   }
 
-  .nav-pill {
+  .navbar .logo {
+    height: 40px;
+  }
+
+  .navbar .logo-img {
+    height: 36px;
+    max-width: 145px;
+  }
+
+  .nav-actions {
+    gap: 8px;
+  }
+
+  .navbar .signin-btn {
+    height: 34px;
+    padding: 0 14px;
+    font-size: 12.5px;
+    letter-spacing: 0.4px;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  /* 胶囊导航栏铺满第二行，5个按钮等比分配，不折行、不横向滚动（滑块位置100%精准） */
+  .navbar .nav-pill {
     order: 3;
+    flex: 0 0 100%;
+    width: 100%;
     max-width: 100%;
-    margin-top: 8px;
+    height: 40px;
+    margin-top: 2px;
+    padding: 3px;
+  }
+
+  .navbar .nav-indicator {
+    top: 3px;
+    bottom: 3px;
+  }
+
+  .navbar .nav-pill .nav-item {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 4px;
+    font-size: 12.5px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  /* 首屏保持 overflow: hidden 防止视差背景图溢出，同时留出顶部双排导航栏的安全高度 */
+  .hero-banner,
+  .subpage-hero {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 116px 14px 40px !important;
+    overflow: hidden !important;
+  }
+
+  .hero-banner .bg-img {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    transform: none !important;
+  }
+
+  .hero-ambient-glow {
+    width: 280px;
+    height: 280px;
+  }
+
+  .hero-inner {
+    width: 100%;
+    padding: 8px 6px;
+    gap: 10px;
+  }
+
+  .scroll-hint {
+    display: none;
   }
 
   .search-capsule {
-    border-radius: 24px;
+    margin-top: 8px;
+    border-radius: 22px;
     flex-direction: column;
     align-items: stretch;
     padding: 14px;
+    gap: 8px;
   }
 
   .search-divider {
@@ -1096,17 +1176,13 @@ select {
 
   .find-room-btn {
     width: 100%;
+    height: 44px;
   }
 
-  .hero-banner {
-    min-height: 420px;
-    height: auto;
-    padding: 40px 0 50px;
-  }
-
-  .hero-title {
-    font-size: 30px;
-    letter-spacing: 4px;
+  .hero-title,
+  .section-title {
+    font-size: 28px;
+    letter-spacing: 3px;
   }
 
   .feature-card {
@@ -1137,26 +1213,39 @@ select {
     width: 100%;
     height: 200px;
   }
+
+  /* 隐藏横向轮播左右悬浮箭头，避免超出屏幕产生横向滚动条 */
+  .deals-prev-btn,
+  .deals-next-btn {
+    display: none;
+  }
+
+  .deals-carousel-section {
+    padding: 0 16px;
+    margin: 36px auto 48px;
+  }
 }
 
 @media (max-width: 480px) {
   .navbar .logo-img {
-    height: 36px;
+    height: 32px;
+    max-width: 120px;
   }
 
-  .signin-btn {
-    padding: 0 14px;
-    letter-spacing: 1px;
-    font-size: 12.5px;
+  .navbar .nav-pill .nav-item {
+    font-size: 11.5px;
+    padding: 0 2px;
   }
 
-  .nav-item {
-    font-size: 12.5px;
+  .hero-title,
+  .section-title {
+    font-size: 22px;
+    letter-spacing: 2px;
   }
 
-  .hero-title {
-    font-size: 24px;
-    letter-spacing: 3px;
+  .typewriter-text {
+    font-size: 13.5px;
+    line-height: 1.55;
   }
 }
 
@@ -2789,3 +2878,55 @@ a:active,
     margin-top: 12px;
   }
 }
+
+/* =========================================================
+   手机端 Footer 紧凑化（不影响桌面端）
+   ========================================================= */
+@media (max-width: 980px) {
+  .rg-footer {
+    padding: 24px 18px 22px;
+  }
+
+  .rg-footer-inner {
+    gap: 16px 14px;
+  }
+
+  .rg-footer-col h4 {
+    margin: 0 0 8px;
+    font-size: 13px;
+  }
+
+  .rg-footer-links {
+    gap: 6px;
+  }
+
+  .rg-footer-links a {
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
+
+  .rg-footer-brand {
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .rg-footer-logo-badge img {
+    height: 44px;
+    max-width: 140px;
+  }
+
+  .rg-social-row {
+    gap: 14px;
+  }
+
+  .rg-social-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .rg-social-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+

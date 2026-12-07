@@ -187,18 +187,20 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!anchorEl) return;
       const anchorRect = anchorEl.getBoundingClientRect();
       const formRect = homeSearchFormEl.getBoundingClientRect();
-      const popWidth = popover.offsetWidth || (alignRight ? 390 : 680);
       const margin = 12;
+      const maxWidth = window.innerWidth - margin * 2;
+      popover.style.maxWidth = `${maxWidth}px`;
+      const popWidth = Math.min(popover.offsetWidth || (alignRight ? 390 : 680), maxWidth);
 
       let left = alignRight
         ? anchorRect.right - popWidth
         : anchorRect.left + anchorRect.width / 2 - popWidth / 2;
 
       left = Math.max(margin, Math.min(left, window.innerWidth - popWidth - margin));
-      const top = formRect.bottom + 10;
+      const top = Math.min(formRect.bottom + 10, window.innerHeight - 360);
 
       popover.style.left = `${Math.round(left)}px`;
-      popover.style.top = `${Math.round(top)}px`;
+      popover.style.top = `${Math.max(12, Math.round(top))}px`;
     }
 
     document.querySelectorAll('.rg-date-popover').forEach((el) => el.remove());

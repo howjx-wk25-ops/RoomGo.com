@@ -65,10 +65,714 @@
       box-shadow: 0 8px 20px rgba(94, 131, 174, 0.28);
     }
 
-    /* 酒店卡片推荐区：完整显示所有卡片、不裁切边缘，带层叠与选中/悬停动画 */
+    /* 保持 deals 区底部间距对称 */
+    .deals-carousel-section {
+      margin-bottom: 0 !important;
+      padding-bottom: 8px !important;
+    }
+
+    /* =========================================================
+       RoomGo 品牌配色 + ~7s 抽屉推升比价 & 精致小装饰横幅
+       上下间距对称（28px auto !important），居中平衡
+       Palette: #5E83AE / #2A2A2A / #333B49 / #FDF7F2
+       ========================================================= */
+    .rg-trivago-banner-wrap {
+      max-width: 1280px !important;
+      margin: 28px auto !important;
+      padding: 0 28px !important;
+    }
+
+    .rg-shortcut-banner {
+      --rg-brand: #5E83AE;
+      --rg-ink: #2A2A2A;
+      --rg-slate: #333B49;
+      --rg-cream: #FDF7F2;
+      --rg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --rg-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      display: grid;
+      grid-template-columns: auto auto minmax(0, 1fr) auto;
+      align-items: stretch;
+      min-height: 268px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: var(--rg-cream);
+      box-shadow: 0 16px 38px rgba(51, 59, 73, 0.12);
+      border: 1px solid rgba(94, 131, 174, 0.24);
+    }
+
+    .rg-stripe {
+      width: 46px;
+      flex-shrink: 0;
+      transform: scaleY(0);
+      transform-origin: center;
+      opacity: 0;
+      transition: transform 0.72s var(--rg-ease), opacity 0.42s ease;
+    }
+
+    .rg-stripe-primary {
+      background: var(--rg-brand);
+      transition-delay: 0.04s;
+    }
+
+    .rg-stripe-slate {
+      background: var(--rg-slate);
+      transition-delay: 0.14s;
+    }
+
+    .rg-stripe-right {
+      width: 74px;
+      background: var(--rg-brand);
+      transition-delay: 0.24s;
+    }
+
+    .rg-shortcut-main {
+      display: grid;
+      grid-template-columns: minmax(250px, 0.95fr) minmax(420px, 1.35fr);
+      align-items: center;
+      gap: 24px;
+      padding: 20px 36px;
+      background: var(--rg-cream);
+      clip-path: inset(0 100% 0 0 round 16px);
+      opacity: 0;
+      transition:
+        clip-path 0.85s var(--rg-ease) 0.18s,
+        opacity 0.5s ease 0.18s;
+    }
+
+    .rg-shortcut-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      opacity: 0;
+      transform: translateX(-22px);
+      transition: transform 0.7s var(--rg-ease) 0.42s, opacity 0.55s ease 0.42s;
+    }
+
+    .rg-shortcut-title {
+      margin: 0;
+      font-size: clamp(22px, 2.5vw, 31px);
+      line-height: 1.22;
+      font-weight: 800;
+      color: var(--rg-ink);
+      letter-spacing: -0.02em;
+    }
+
+    .rg-shortcut-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--rg-slate);
+      opacity: 0.85;
+    }
+
+    .rg-shortcut-cta {
+      margin-top: 4px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--rg-ink);
+      background: var(--rg-ink);
+      color: var(--rg-cream);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(10px);
+      transition:
+        transform 0.5s var(--rg-spring) 0.65s,
+        opacity 0.45s ease 0.65s,
+        background-color 0.22s ease,
+        border-color 0.22s ease;
+    }
+
+    .rg-shortcut-cta:hover {
+      background: var(--rg-brand);
+      border-color: var(--rg-brand);
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .rg-shortcut-stage {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-height: 232px;
+      padding-top: 10px;
+    }
+
+    .rg-stage-inner {
+      position: relative;
+      width: 348px;
+      height: 228px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .rg-phone-mock {
+      position: relative;
+      width: 212px;
+      height: 222px;
+      background: #ffffff;
+      border: 2.5px solid var(--rg-ink);
+      border-bottom: none;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding: 8px 11px 0;
+      box-shadow: 0 16px 32px rgba(42, 42, 42, 0.14);
+      transform: translateY(58px) scale(0.95);
+      opacity: 0;
+      transition: transform 0.78s var(--rg-spring) 0.9s, opacity 0.5s ease 0.9s;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .rg-phone-mock::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.55) 50%,
+        transparent 80%
+      );
+      transform: translateX(-140%);
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .rg-phone-notch {
+      width: 44px;
+      height: 4px;
+      border-radius: 999px;
+      background: #d8e0ea;
+      margin: 0 auto 5px;
+    }
+
+    .rg-phone-brand {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: var(--rg-brand);
+      margin-bottom: 6px;
+      opacity: 0;
+      transition: opacity 0.4s ease 1.15s;
+    }
+
+    .rg-phone-preview {
+      position: relative;
+      height: 72px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #e6eef7;
+    }
+
+    .rg-phone-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.14);
+      transition: transform 1s var(--rg-ease) 1.05s;
+    }
+
+    .rg-phone-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--rg-ink);
+      opacity: 0;
+      transition: opacity 0.4s ease 1.3s;
+    }
+
+    .rg-phone-stars {
+      color: var(--rg-brand);
+      letter-spacing: 0.5px;
+    }
+
+    .rg-drawer-card {
+      position: absolute;
+      height: 42px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1.5px solid rgba(94, 131, 174, 0.3);
+      box-shadow: 0 10px 22px rgba(42, 42, 42, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      opacity: 0;
+      transition:
+        top 0.68s var(--rg-spring),
+        left 0.68s var(--rg-spring),
+        width 0.68s var(--rg-spring),
+        transform 0.68s var(--rg-spring),
+        opacity 0.42s ease,
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease,
+        z-index 0.2s ease;
+    }
+
+    .rg-drawer-badge {
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #eaf1f8;
+      color: var(--rg-slate);
+      white-space: nowrap;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .rg-drawer-price-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+
+    .rg-drawer-price {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--rg-ink);
+      white-space: nowrap;
+      transition: color 0.3s ease;
+    }
+
+    .rg-drawer-unit {
+      font-size: 8.5px;
+      color: #6b7280;
+      white-space: nowrap;
+    }
+
+    .rg-drawer-card.card-expedia {
+      left: 34px;
+      width: 266px;
+      top: 138px;
+      z-index: 6;
+      transform: translateY(38px) scale(0.95);
+    }
+
+    .rg-drawer-card.card-hotels {
+      left: 62px;
+      width: 238px;
+      top: 152px;
+      z-index: 5;
+      transform: translateY(34px) scale(0.95);
+    }
+
+    .rg-drawer-card.card-hotel {
+      left: 84px;
+      width: 214px;
+      top: 174px;
+      z-index: 4;
+      transform: translateY(30px) scale(0.95);
+    }
+
+    .rg-best-tag {
+      position: absolute;
+      top: -12px;
+      left: 8px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--rg-slate);
+      color: var(--rg-cream);
+      font-size: 9px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 5px 12px rgba(51, 59, 73, 0.24);
+      opacity: 0;
+      transform: translateY(6px) scale(0.9);
+      transition: transform 0.5s var(--rg-spring), opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    /* 周围精致小装饰 */
+    .rg-deco {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 9;
+    }
+
+    .rg-deco-pct {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 8px 18px rgba(42, 42, 42, 0.14);
+      transition: transform 0.62s var(--rg-spring), opacity 0.42s ease;
+    }
+
+    .rg-deco-pct.p-left {
+      left: 6px;
+      top: 106px;
+      background: #eaf1f8;
+      border: 1.5px solid var(--rg-brand);
+      color: var(--rg-brand);
+      transform: translate(-14px, 12px) rotate(-18deg) scale(0.6);
+      transition-delay: 2.6s;
+    }
+
+    .rg-deco-pct.p-right-top {
+      right: 6px;
+      top: 46px;
+      background: var(--rg-cream);
+      border: 1.5px solid var(--rg-slate);
+      color: var(--rg-slate);
+      transform: translate(14px, 12px) rotate(18deg) scale(0.6);
+      transition-delay: 2.95s;
+    }
+
+    .rg-deco-pct.p-right-bot {
+      right: 12px;
+      bottom: 12px;
+      width: 28px;
+      height: 28px;
+      font-size: 11.5px;
+      background: #ffffff;
+      border: 1.5px solid var(--rg-brand);
+      color: var(--rg-ink);
+      transform: translate(14px, 14px) rotate(-12deg) scale(0.6);
+      transition-delay: 3.3s;
+    }
+
+    .rg-deco-spark {
+      color: var(--rg-brand);
+      font-size: 14px;
+      line-height: 1;
+      transition: transform 0.55s var(--rg-spring), opacity 0.4s ease;
+    }
+
+    .rg-deco-spark.s1 {
+      left: 34px;
+      top: 72px;
+      font-size: 12px;
+      color: var(--rg-slate);
+      transform: scale(0.3) rotate(-25deg);
+      transition-delay: 2.45s;
+    }
+
+    .rg-deco-spark.s2 {
+      right: 46px;
+      top: 28px;
+      font-size: 16px;
+      transform: scale(0.3) rotate(20deg);
+      transition-delay: 3.1s;
+    }
+
+    .rg-deco-spark.s3 {
+      right: 52px;
+      bottom: 42px;
+      font-size: 11px;
+      color: var(--rg-slate);
+      transform: scale(0.3) rotate(15deg);
+      transition-delay: 3.45s;
+    }
+
+    .rg-deco-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      transition: transform 0.5s var(--rg-spring), opacity 0.4s ease;
+    }
+
+    .rg-deco-dot.d1 {
+      left: 18px;
+      top: 150px;
+      background: var(--rg-slate);
+      transform: scale(0.2);
+      transition-delay: 2.75s;
+    }
+
+    .rg-deco-dot.d2 {
+      right: 20px;
+      top: 96px;
+      background: var(--rg-brand);
+      transform: scale(0.2);
+      transition-delay: 3.2s;
+    }
+
+    /* 7 秒分镜关键帧阶段 */
+    .rg-shortcut-banner.is-playing .rg-stripe {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+
+    .rg-shortcut-banner.is-playing .rg-shortcut-main {
+      clip-path: inset(0 0 0 0 round 16px);
+      opacity: 1;
+    }
+
+    .rg-shortcut-banner.is-playing .rg-shortcut-copy {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .rg-shortcut-banner.is-playing .rg-shortcut-cta {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .rg-shortcut-banner.is-playing .rg-phone-mock {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      animation: rgPhoneBob7s 4.4s ease-in-out 5.3s infinite;
+    }
+
+    .rg-shortcut-banner.is-playing .rg-phone-mock::after {
+      animation: rgPhoneSweep7s 1.2s var(--rg-ease) 1.15s forwards;
+    }
+
+    .rg-shortcut-banner.is-playing .rg-phone-brand,
+    .rg-shortcut-banner.is-playing .rg-phone-meta {
+      opacity: 1;
+    }
+
+    .rg-shortcut-banner.is-playing .rg-phone-preview img {
+      transform: scale(1);
+    }
+
+    .rg-shortcut-banner.is-playing .rg-drawer-card.card-hotel {
+      opacity: 1;
+      top: 174px;
+      z-index: 4;
+      transform: translateY(0) scale(0.98);
+      transition-delay: 1.8s;
+    }
+
+    .rg-shortcut-banner.is-playing .rg-drawer-card.card-hotels {
+      opacity: 1;
+      top: 146px;
+      z-index: 5;
+      transform: translateY(0) scale(1);
+      transition-delay: 2.15s;
+    }
+
+    .rg-shortcut-banner.is-playing .rg-drawer-card.card-expedia {
+      opacity: 1;
+      top: 154px;
+      z-index: 3;
+      transform: translateY(10px) scale(0.96);
+      transition-delay: 2.45s;
+    }
+
+    .rg-shortcut-banner.is-playing .rg-deco-pct.p-left {
+      opacity: 1;
+      transform: translate(0, 0) rotate(-14deg) scale(1);
+      animation: rgFloatLeft7s 3.2s ease-in-out 3.6s infinite;
+    }
+
+    .rg-shortcut-banner.is-playing .rg-deco-pct.p-right-top {
+      opacity: 1;
+      transform: translate(0, 0) rotate(14deg) scale(1);
+      animation: rgFloatRight7s 3.5s ease-in-out 3.8s infinite;
+    }
+
+    .rg-shortcut-banner.is-playing .rg-deco-pct.p-right-bot {
+      opacity: 1;
+      transform: translate(0, 0) rotate(-10deg) scale(1);
+      animation: rgFloatLeft7s 3.7s ease-in-out 4.0s infinite;
+    }
+
+    .rg-shortcut-banner.is-playing .rg-deco-spark {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+      animation: rgSparkTwinkle7s 2.4s ease-in-out 3.5s infinite;
+    }
+
+    .rg-shortcut-banner.is-playing .rg-deco-dot {
+      opacity: 0.85;
+      transform: scale(1);
+      animation: rgSparkTwinkle7s 2.8s ease-in-out 3.6s infinite;
+    }
+
+    .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-expedia {
+      top: 104px;
+      z-index: 8;
+      transform: translateY(0) scale(1.03);
+      background: #f4f8fc;
+      border-color: var(--rg-brand);
+      box-shadow: 0 12px 24px rgba(94, 131, 174, 0.28);
+      animation: rgExpediaPulse7s 0.75s var(--rg-spring) 4.15s;
+    }
+
+    .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-expedia .rg-drawer-badge {
+      background: var(--rg-brand);
+      color: #ffffff;
+    }
+
+    .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-expedia .rg-drawer-price {
+      color: var(--rg-brand);
+    }
+
+    .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-expedia .rg-best-tag {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-hotels {
+      top: 144px;
+      z-index: 5;
+      transform: translateY(2px) scale(0.98);
+      background: #ffffff;
+      border-color: rgba(94, 131, 174, 0.25);
+      box-shadow: 0 8px 18px rgba(42, 42, 42, 0.12);
+    }
+
+    .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-hotels .rg-drawer-badge {
+      background: #eaf1f8;
+      color: var(--rg-slate);
+    }
+
+    .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-hotels .rg-drawer-price {
+      color: var(--rg-ink);
+    }
+
+    .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-hotel {
+      top: 176px;
+      z-index: 3;
+      transform: translateY(4px) scale(0.96);
+      background: #ffffff;
+      border-color: rgba(94, 131, 174, 0.22);
+      box-shadow: 0 8px 18px rgba(42, 42, 42, 0.1);
+    }
+
+    .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-hotel .rg-drawer-badge {
+      background: #eaf1f8;
+      color: var(--rg-slate);
+    }
+
+    .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-hotel .rg-drawer-price {
+      color: var(--rg-ink);
+    }
+
+    @keyframes rgExpediaPulse7s {
+      0% { transform: translateY(8px) scale(0.98); }
+      55% { transform: translateY(-4px) scale(1.05); }
+      100% { transform: translateY(0) scale(1.03); }
+    }
+
+    @keyframes rgFloatLeft7s {
+      0%, 100% { transform: translate(0, 0) rotate(-14deg) scale(1); }
+      50% { transform: translate(-2px, -5px) rotate(-9deg) scale(1.06); }
+    }
+
+    @keyframes rgFloatRight7s {
+      0%, 100% { transform: translate(0, 0) rotate(14deg) scale(1); }
+      50% { transform: translate(2px, -5px) rotate(19deg) scale(1.06); }
+    }
+
+    @keyframes rgSparkTwinkle7s {
+      0%, 100% { opacity: 0.9; transform: scale(1) rotate(0deg); }
+      50% { opacity: 0.45; transform: scale(1.22) rotate(16deg); }
+    }
+
+    @keyframes rgPhoneSweep7s {
+      0% { transform: translateX(-140%); }
+      100% { transform: translateX(140%); }
+    }
+
+    @keyframes rgPhoneBob7s {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1); }
+    }
+
+    .rg-replay-btn {
+      position: absolute;
+      right: 88px;
+      bottom: 12px;
+      z-index: 15;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(51, 59, 73, 0.88);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      transition: transform 0.25s ease, background-color 0.25s ease;
+    }
+
+    .rg-replay-btn:hover {
+      background: var(--rg-brand);
+      transform: rotate(-45deg) scale(1.06);
+    }
+
+    @media (max-width: 960px) {
+      .rg-shortcut-main {
+        grid-template-columns: 1fr;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .rg-shortcut-copy {
+        align-items: center;
+        transform: translateY(14px);
+      }
+
+      .rg-shortcut-banner.is-playing .rg-shortcut-copy {
+        transform: translateY(0);
+      }
+
+      .rg-stripe {
+        width: 24px;
+      }
+
+      .rg-stripe-right {
+        width: 38px;
+      }
+
+      .rg-replay-btn {
+        right: 48px;
+        bottom: 10px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .rg-stage-inner {
+        width: 304px;
+      }
+
+      .rg-drawer-card.card-expedia {
+        left: 18px;
+        width: 256px;
+      }
+
+      .rg-drawer-card.card-hotels {
+        left: 42px;
+        width: 228px;
+      }
+
+      .rg-drawer-card.card-hotel {
+        left: 62px;
+        width: 204px;
+      }
+    }
+
+    /* =========================================================
+       酒店卡片推荐区：完整显示所有卡片、不裁切边缘，带层叠与选中/悬停动画
+       ========================================================= */
     .showcase-stage-wrap {
       max-width: 1280px;
-      margin: 52px auto 0;
+      margin: 44px auto 0;
       padding: 0 28px;
     }
 
@@ -103,7 +807,6 @@
       display: none;
     }
 
-    /* 5张卡片总宽控制在容器内，适度重叠且首尾完整可见 */
     .p2-hotel-card {
       position: relative;
       width: 236px;
@@ -154,7 +857,6 @@
       margin-right: 0;
     }
 
-    /* ZUS 风格斜向微光扫过 */
     .p2-hotel-card::after {
       content: "";
       position: absolute;
@@ -227,7 +929,7 @@
       margin-top: 2px;
     }
 
-.p2-card-desc {
+    .p2-card-desc {
       font-size: 10.5px;
       line-height: 1.42;
       color: #5b6376;
@@ -510,11 +1212,202 @@
         </button>
       </div>
     </section>
+
+    <!-- 放在 Footer 正上方的 ~7s 抽屉推升比价 & 周围小装饰横幅 -->
+    <section class="rg-trivago-banner-wrap" id="rgAboveFooterAnchor" aria-label="RoomGo Deal Shortcut">
+      <div class="rg-shortcut-banner" id="rgShortcutBanner">
+        <span class="rg-stripe rg-stripe-primary" aria-hidden="true"></span>
+        <span class="rg-stripe rg-stripe-slate" aria-hidden="true"></span>
+
+        <div class="rg-shortcut-main">
+          <div class="rg-shortcut-copy">
+            <h2 class="rg-shortcut-title" data-i18n="shortcutTitle">Your shortcut to finding a great deal</h2>
+            <p class="rg-shortcut-sub" data-i18n="shortcutSub">Watch top rates stack and lock the lowest price</p>
+            <button type="button" class="rg-shortcut-cta" id="rgShortcutStartBtn" data-i18n="shortcutCta">Start searching</button>
+          </div>
+
+          <div class="rg-shortcut-stage">
+            <div class="rg-stage-inner">
+              <span class="rg-deco rg-deco-spark s1" aria-hidden="true">✦</span>
+              <span class="rg-deco rg-deco-spark s2" aria-hidden="true">✦</span>
+              <span class="rg-deco rg-deco-spark s3" aria-hidden="true">✦</span>
+              <span class="rg-deco rg-deco-dot d1" aria-hidden="true"></span>
+              <span class="rg-deco rg-deco-dot d2" aria-hidden="true"></span>
+              <span class="rg-deco rg-deco-pct p-left" aria-hidden="true">%</span>
+              <span class="rg-deco rg-deco-pct p-right-top" aria-hidden="true">%</span>
+              <span class="rg-deco rg-deco-pct p-right-bot" aria-hidden="true">%</span>
+
+              <div class="rg-phone-mock">
+                <div class="rg-phone-notch" aria-hidden="true"></div>
+                <div class="rg-phone-brand">RoomGo.com</div>
+                <div class="rg-phone-preview">
+                  <img
+                    src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=600&q=75"
+                    alt="RoomGo featured suite preview"
+                  />
+                </div>
+                <div class="rg-phone-meta">
+                  <span data-i18n="shortcutHotelName">Divitis</span>
+                  <span class="rg-phone-stars">★★★★</span>
+                </div>
+              </div>
+
+              <div class="rg-drawer-card card-expedia" data-card="expedia">
+                <span class="rg-best-tag" data-i18n="shortcutLowerTag">29% lower than other sites</span>
+                <span class="rg-drawer-badge">Expedia</span>
+                <div class="rg-drawer-price-box">
+                  <span class="rg-drawer-price" data-target="544">RM 544</span>
+                  <span class="rg-drawer-unit" data-i18n="shortcutPerNight">per night</span>
+                </div>
+              </div>
+
+              <div class="rg-drawer-card card-hotels" data-card="hotels">
+                <span class="rg-drawer-badge">Hotels.com</span>
+                <div class="rg-drawer-price-box">
+                  <span class="rg-drawer-price" data-target="725">RM 725</span>
+                  <span class="rg-drawer-unit" data-i18n="shortcutPerNight">per night</span>
+                </div>
+              </div>
+
+              <div class="rg-drawer-card card-hotel" data-card="hotel">
+                <span class="rg-drawer-badge" data-i18n="shortcutHotelSite">Hotel site</span>
+                <div class="rg-drawer-price-box">
+                  <span class="rg-drawer-price" data-target="771">RM 771</span>
+                  <span class="rg-drawer-unit" data-i18n="shortcutPerNight">per night</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="rg-replay-btn"
+          id="rgReplayShortcutBtn"
+          aria-label="Replay shortcut animation"
+          title="Replay animation"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <polyline points="3 3 3 8 8 8" />
+          </svg>
+        </button>
+
+        <span class="rg-stripe rg-stripe-right" aria-hidden="true"></span>
+      </div>
+    </section>
   </main>
 
-<script src="./js/script.js"></script>
+  <script src="./js/script.js"></script>
   <script>
     (function () {
+      const SHORTCUT_I18N = {
+        en: {
+          shortcutTitle: 'Your shortcut to finding a great deal',
+          shortcutSub: 'Watch top rates stack and lock the lowest price',
+          shortcutCta: 'Start searching',
+          shortcutHotelName: 'Divitis',
+          shortcutHotelSite: 'Hotel site',
+          shortcutPerNight: 'per night',
+          shortcutLowerTag: '29% lower than other sites',
+          shortcutReplay: 'Replay animation'
+        },
+        ms: {
+          shortcutTitle: 'Jalan pintas anda mencari tawaran hebat',
+          shortcutSub: 'Lihat harga tersusun dan kunci kadar terendah',
+          shortcutCta: 'Mula mencari',
+          shortcutHotelName: 'Divitis',
+          shortcutHotelSite: 'Laman hotel',
+          shortcutPerNight: 'semalam',
+          shortcutLowerTag: '29% lebih rendah daripada laman lain',
+          shortcutReplay: 'Main semula animasi'
+        },
+        'zh-CN': {
+          shortcutTitle: '快速锁定超值酒店优惠的捷径',
+          shortcutSub: '动态堆叠对比多渠道房价，自动顶升最低价',
+          shortcutCta: '开始搜索',
+          shortcutHotelName: '迪维蒂斯',
+          shortcutHotelSite: '酒店官网',
+          shortcutPerNight: '每晚',
+          shortcutLowerTag: '比其他渠道低 29%',
+          shortcutReplay: '重播动画'
+        }
+      };
+
+      let peakTimer = null;
+      let countRafId = null;
+
+      function placeBannerAboveFooter() {
+        const wrap = document.getElementById('rgAboveFooterAnchor');
+        if (!wrap) return;
+        const footer = document.querySelector('footer');
+        if (footer && footer.parentNode) {
+          footer.parentNode.insertBefore(wrap, footer);
+          footer.style.marginTop = '0px';
+        } else if (wrap.parentNode !== document.body) {
+          document.body.appendChild(wrap);
+        }
+        const pageContent = document.querySelector('.page-content');
+        if (pageContent) {
+          pageContent.style.paddingBottom = '0px';
+          pageContent.style.marginBottom = '0px';
+        }
+      }
+
+      function syncShortcutLang(lang) {
+        const activeLang = SHORTCUT_I18N[lang]
+          ? lang
+          : (window.RoomGoI18n && window.RoomGoI18n.getLang && window.RoomGoI18n.getLang()) ||
+            localStorage.getItem('roomgo_lang') ||
+            'zh-CN';
+        const dict = SHORTCUT_I18N[activeLang] || SHORTCUT_I18N['zh-CN'];
+
+        const banner = document.getElementById('rgShortcutBanner');
+        if (!banner) return;
+
+        banner.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (key && dict[key] !== undefined) {
+            el.textContent = dict[key];
+          }
+        });
+
+        const replayBtn = document.getElementById('rgReplayShortcutBtn');
+        if (replayBtn) {
+          replayBtn.setAttribute('aria-label', dict.shortcutReplay);
+          replayBtn.setAttribute('title', dict.shortcutReplay);
+        }
+      }
+
+      function animatePrices(durationMs) {
+        if (countRafId) {
+          cancelAnimationFrame(countRafId);
+          countRafId = null;
+        }
+
+        const priceEls = document.querySelectorAll('#rgShortcutBanner .rg-drawer-price[data-target]');
+        const targets = Array.from(priceEls).map((el) => Number(el.dataset.target || 0));
+        const startTime = performance.now();
+
+        function step(now) {
+          const progress = Math.min((now - startTime) / durationMs, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+
+          priceEls.forEach((el, idx) => {
+            const target = targets[idx];
+            const startVal = Math.max(120, Math.round(target * 0.72));
+            const current = progress >= 1 ? target : Math.round(startVal + (target - startVal) * eased);
+            el.textContent = `RM ${current}`;
+          });
+
+          if (progress < 1) {
+            countRafId = requestAnimationFrame(step);
+          }
+        }
+
+        countRafId = requestAnimationFrame(step);
+      }
+
       function syncNavHighlight(targetNav) {
         const pill = document.querySelector('.nav-pill');
         const items = document.querySelectorAll('.nav-pill .nav-item');
@@ -543,11 +1436,89 @@
         }
       }
 
+      function clearBannerTimers() {
+        if (peakTimer) {
+          clearTimeout(peakTimer);
+          peakTimer = null;
+        }
+        if (countRafId) {
+          cancelAnimationFrame(countRafId);
+          countRafId = null;
+        }
+      }
+
+      function playShortcutBanner() {
+        const banner = document.getElementById('rgShortcutBanner');
+        if (!banner) return;
+
+        clearBannerTimers();
+        banner.classList.remove('is-playing', 'is-peak-stage');
+        void banner.offsetWidth;
+        banner.classList.add('is-playing');
+
+        setTimeout(() => {
+          if (banner.classList.contains('is-playing')) {
+            animatePrices(1700);
+          }
+        }, 2100);
+
+        peakTimer = setTimeout(() => {
+          if (banner.classList.contains('is-playing')) {
+            banner.classList.add('is-peak-stage');
+          }
+        }, 4100);
+      }
+
       document.addEventListener('DOMContentLoaded', () => {
+        placeBannerAboveFooter();
+        setTimeout(placeBannerAboveFooter, 120);
+
         syncNavHighlight('home');
         setTimeout(() => syncNavHighlight('home'), 60);
+        syncShortcutLang();
 
-        // 防止 script.js 拦截 Home / Stays 跳转
+        const banner = document.getElementById('rgShortcutBanner');
+        if (banner && 'IntersectionObserver' in window) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  playShortcutBanner();
+                } else {
+                  clearBannerTimers();
+                  banner.classList.remove('is-playing', 'is-peak-stage');
+                }
+              });
+            },
+            { threshold: 0.25 }
+          );
+          io.observe(banner);
+        } else {
+          playShortcutBanner();
+        }
+
+        window.addEventListener('roomgo:langchange', (event) => {
+          syncShortcutLang(event.detail?.lang);
+        });
+
+        const replayBtn = document.getElementById('rgReplayShortcutBtn');
+        const startBtn = document.getElementById('rgShortcutStartBtn');
+
+        if (replayBtn) {
+          replayBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            playShortcutBanner();
+          });
+        }
+
+        if (startBtn) {
+          startBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.getElementById('homeSearchForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('destInput')?.focus();
+          });
+        }
+
         const homeLink = document.querySelector('.nav-pill [data-nav="home"]');
         const stayLink = document.querySelector('.nav-pill [data-nav="stays"]');
 
@@ -581,7 +1552,10 @@
         });
       });
 
-      window.addEventListener('load', () => syncNavHighlight('home'));
+      window.addEventListener('load', () => {
+        placeBannerAboveFooter();
+        syncNavHighlight('home');
+      });
       window.addEventListener('resize', () => syncNavHighlight('home'));
     })();
   </script>

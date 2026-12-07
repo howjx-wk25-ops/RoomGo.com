@@ -235,7 +235,7 @@
     }
 
     /* =========================================================
-       3. WHY CHOOSE US (深海波纹视差 + ZUS 分体双层弹跳卡片)
+       3. WHY CHOOSE US (深海波纹视差 + 点击上方卡片展开下方说明卡)
        ========================================================= */
     .why-band-wrapper {
       background: #e9e2d5;
@@ -303,14 +303,6 @@
       transform: scale(1.12);
     }
 
-    .why-scroll-cue svg {
-      transition: transform 0.35s var(--apple-ease);
-    }
-
-    .why-scroll-cue.is-expanded svg {
-      transform: rotate(180deg);
-    }
-
     @keyframes bounceFloat {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(6px); }
@@ -341,18 +333,12 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 32px;
+      align-items: start;
     }
 
     .why-pillar-group {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      cursor: pointer;
-      transition: transform 0.45s var(--zus-spring);
-    }
-
-    .why-pillar-group:hover {
-      transform: translateY(-10px);
     }
 
     .why-top-card {
@@ -367,7 +353,34 @@
       gap: 12px;
       position: relative;
       overflow: hidden;
-      transition: transform 0.4s var(--zus-spring), box-shadow 0.4s ease;
+      cursor: pointer;
+      user-select: none;
+      border: 1.5px solid transparent;
+      transition:
+        transform 0.4s var(--zus-spring),
+        box-shadow 0.35s ease,
+        border-color 0.3s ease,
+        background-color 0.3s ease;
+    }
+
+    .why-top-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.24);
+    }
+
+    .why-top-card:active {
+      transform: scale(0.98);
+    }
+
+    .why-top-card:focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 2px;
+    }
+
+    .why-pillar-group.is-open .why-top-card {
+      border-color: rgba(94, 131, 174, 0.65);
+      background: #ffffff;
+      box-shadow: 0 16px 34px rgba(13, 50, 77, 0.28);
     }
 
     .why-top-card::after {
@@ -377,9 +390,10 @@
       background: linear-gradient(120deg, transparent 25%, rgba(94, 131, 174, 0.2) 50%, transparent 75%);
       transform: translateX(-120%);
       transition: transform 0.75s var(--apple-ease);
+      pointer-events: none;
     }
 
-    .why-pillar-group:hover .why-top-card::after {
+    .why-top-card:hover::after {
       transform: translateX(120%);
     }
 
@@ -395,8 +409,9 @@
       transition: transform 0.45s var(--zus-spring), background-color 0.3s ease, color 0.3s ease;
     }
 
-    .why-pillar-group:hover .why-icon-box {
-      transform: scale(1.16) rotate(-6deg);
+    .why-top-card:hover .why-icon-box,
+    .why-pillar-group.is-open .why-icon-box {
+      transform: scale(1.14) rotate(-6deg);
       background: #141744;
       color: #ffffff;
     }
@@ -409,8 +424,34 @@
       font-family: Georgia, "Times New Roman", serif;
     }
 
+    /* 下方折叠面板 */
+    .why-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition:
+        grid-template-rows 0.48s var(--apple-ease),
+        opacity 0.38s var(--apple-ease),
+        transform 0.48s var(--zus-spring);
+    }
+
+    .why-pillar-group.is-open .why-collapse {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: translateY(0);
+      margin-top: 12px;
+      pointer-events: auto;
+    }
+
+    .why-collapse-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
     .why-bottom-card {
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       border-radius: 14px;
       padding: 20px 22px;
       min-height: 112px;
@@ -418,13 +459,8 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
-      transition: transform 0.45s var(--zus-spring) 0.04s, background-color 0.3s ease;
-    }
-
-    .why-pillar-group:hover .why-bottom-card {
-      transform: translateY(3px);
-      background: #ffffff;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.7);
     }
 
     .why-bottom-card p {
@@ -436,40 +472,12 @@
     }
 
     /* =========================================================
-       4. OUR MISSION & OUR VISION (有机大圆角沙色容器 + 点击箭头展开)
+       4. OUR MISSION & OUR VISION (有机大圆角沙色容器 + 正常展开)
        ========================================================= */
     .story-organic-wrapper {
       padding: 86px 0 96px;
       background: #f9f9fb;
-    }
-
-    #missionVisionSection {
-      display: grid;
-      grid-template-rows: 0fr;
-      opacity: 0;
-      padding-top: 0;
-      padding-bottom: 0;
-      overflow: hidden;
-      pointer-events: none;
-      transition:
-        grid-template-rows 0.6s var(--apple-ease),
-        opacity 0.45s var(--apple-ease),
-        padding-top 0.6s var(--apple-ease),
-        padding-bottom 0.6s var(--apple-ease);
-    }
-
-    #missionVisionSection > .story-sand-container {
-      min-height: 0;
-      width: 100%;
-    }
-
-    #missionVisionSection.is-open {
-      grid-template-rows: 1fr;
-      opacity: 1;
-      padding-top: 86px;
-      padding-bottom: 96px;
-      overflow: visible;
-      pointer-events: auto;
+      scroll-margin-top: 88px;
     }
 
     .story-sand-container {
@@ -624,9 +632,8 @@
         max-width: 460px;
       }
 
-      #missionVisionSection.is-open {
-        padding-top: 64px;
-        padding-bottom: 72px;
+      .story-organic-wrapper {
+        padding: 64px 0 72px;
       }
 
       .story-sand-container {
@@ -773,9 +780,7 @@
             type="button"
             class="why-scroll-cue"
             id="whyArrowToggle"
-            aria-expanded="false"
-            aria-controls="missionVisionSection"
-            aria-label="Toggle Mission & Vision"
+            aria-label="Scroll to Mission & Vision"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="6 9 12 15 18 9" />
@@ -788,8 +793,14 @@
 
           <div class="why-cards-grid">
             <!-- Card 1 -->
-            <article class="why-pillar-group apple-reveal delay-1">
-              <div class="why-top-card">
+            <div class="why-pillar-group apple-reveal delay-1" data-why-card>
+              <div
+                class="why-top-card"
+                role="button"
+                tabindex="0"
+                aria-expanded="false"
+                aria-controls="whyDetail1"
+              >
                 <div class="why-icon-box">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="4" y="4" width="16" height="16" rx="3" />
@@ -799,14 +810,25 @@
                 </div>
                 <h3 data-i18n="aboutWhy1Title">Wide Hotel Choices</h3>
               </div>
-              <div class="why-bottom-card">
-                <p data-i18n="aboutWhy1Desc">We offer different types of hotels across Malaysia to suit everyone's needs and budget.</p>
+
+              <div class="why-collapse" id="whyDetail1">
+                <div class="why-collapse-inner">
+                  <div class="why-bottom-card">
+                    <p data-i18n="aboutWhy1Desc">We offer different types of hotels across Malaysia to suit everyone's needs and budget.</p>
+                  </div>
+                </div>
               </div>
-            </article>
+            </div>
 
             <!-- Card 2 -->
-            <article class="why-pillar-group apple-reveal delay-2">
-              <div class="why-top-card">
+            <div class="why-pillar-group apple-reveal delay-2" data-why-card>
+              <div
+                class="why-top-card"
+                role="button"
+                tabindex="0"
+                aria-expanded="false"
+                aria-controls="whyDetail2"
+              >
                 <div class="why-icon-box">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="5" width="18" height="16" rx="3" />
@@ -817,14 +839,25 @@
                 </div>
                 <h3 data-i18n="aboutWhy2Title">Easy Price Comparison</h3>
               </div>
-              <div class="why-bottom-card">
-                <p data-i18n="aboutWhy2Desc">Compare hotel prices easily and choose the best option for your budget.</p>
+
+              <div class="why-collapse" id="whyDetail2">
+                <div class="why-collapse-inner">
+                  <div class="why-bottom-card">
+                    <p data-i18n="aboutWhy2Desc">Compare hotel prices easily and choose the best option for your budget.</p>
+                  </div>
+                </div>
               </div>
-            </article>
+            </div>
 
             <!-- Card 3 -->
-            <article class="why-pillar-group apple-reveal delay-3">
-              <div class="why-top-card">
+            <div class="why-pillar-group apple-reveal delay-3" data-why-card>
+              <div
+                class="why-top-card"
+                role="button"
+                tabindex="0"
+                aria-expanded="false"
+                aria-controls="whyDetail3"
+              >
                 <div class="why-icon-box">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
@@ -833,10 +866,15 @@
                 </div>
                 <h3 data-i18n="aboutWhy3Title">Easy Hotel Booking</h3>
               </div>
-              <div class="why-bottom-card">
-                <p data-i18n="aboutWhy3Desc">Book your favourite hotel easily through our simple and user-friendly website.</p>
+
+              <div class="why-collapse" id="whyDetail3">
+                <div class="why-collapse-inner">
+                  <div class="why-bottom-card">
+                    <p data-i18n="aboutWhy3Desc">Book your favourite hotel easily through our simple and user-friendly website.</p>
+                  </div>
+                </div>
               </div>
-            </article>
+            </div>
           </div>
         </div>
       </div>
@@ -891,8 +929,18 @@
   <script src="./js/script.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      // 1. Apple 级渐进式滚动显现 (IntersectionObserver)
+      // 1. Apple 级渐进式滚动显现 (IntersectionObserver + 兜底检查)
       const revealEls = document.querySelectorAll('.apple-reveal');
+      const revealVisibleElements = () => {
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        revealEls.forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < vh * 0.94 && rect.bottom > 0) {
+            el.classList.add('is-inview');
+          }
+        });
+      };
+
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -902,33 +950,46 @@
             }
           });
         },
-        { threshold: 0.16, rootMargin: '0px 0px -40px 0px' }
+        { threshold: 0.05, rootMargin: '0px 0px -20px 0px' }
       );
-      revealEls.forEach((el) => observer.observe(el));
 
-      // 2. 点击“为什么选择我们”箭头展开/收起下方 Mission & Vision 沙色区域
+      revealEls.forEach((el) => observer.observe(el));
+      revealVisibleElements();
+      window.addEventListener('scroll', revealVisibleElements, { passive: true });
+      window.addEventListener('resize', revealVisibleElements, { passive: true });
+
+      // 2. 点击 Why Choose Us 上方卡片展开/收起下方说明卡片
+      const whyGroups = document.querySelectorAll('[data-why-card]');
+      whyGroups.forEach((group) => {
+        const trigger = group.querySelector('.why-top-card');
+        if (!trigger) return;
+
+        const toggleCard = () => {
+          const willOpen = !group.classList.contains('is-open');
+          group.classList.toggle('is-open', willOpen);
+          trigger.setAttribute('aria-expanded', String(willOpen));
+        };
+
+        trigger.addEventListener('click', toggleCard);
+        trigger.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleCard();
+          }
+        });
+      });
+
+      // 3. 点击箭头直接平滑滚动到 Mission & Vision 区域
       const whyArrowToggle = document.getElementById('whyArrowToggle');
       const missionVisionSection = document.getElementById('missionVisionSection');
 
       if (whyArrowToggle && missionVisionSection) {
         whyArrowToggle.addEventListener('click', () => {
-          const isOpen = missionVisionSection.classList.toggle('is-open');
-          whyArrowToggle.classList.toggle('is-expanded', isOpen);
-          whyArrowToggle.setAttribute('aria-expanded', String(isOpen));
-
-          if (isOpen) {
-            missionVisionSection.querySelectorAll('.apple-reveal').forEach((el) => {
-              el.classList.add('is-inview');
-              observer.unobserve(el);
-            });
-            requestAnimationFrame(() => {
-              missionVisionSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
-          }
+          missionVisionSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
       }
 
-      // 3. Company Overview 卡片 Apple 风格 3D 微倾跟随
+      // 4. Company Overview 卡片 Apple 风格 3D 微倾跟随
       const tiltCard = document.getElementById('overviewTiltCard');
       if (tiltCard && window.matchMedia('(pointer: fine)').matches) {
         tiltCard.addEventListener('mousemove', (e) => {
