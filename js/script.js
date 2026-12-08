@@ -3213,7 +3213,10 @@ const PAYMENT_I18N = {
               </svg>
             </a>
           </div>
+        </div>
+      </div>
     `;
+    
     document.body.appendChild(footerEl);
     applyTexts(currentLangCode);
   }
