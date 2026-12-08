@@ -1693,29 +1693,6 @@ let activeDetailHotelId = '';
       return;
     }
 
-    if (hotel) {
-      const list = loadJson('roomgo_bookings_v1', []);
-      list.unshift({
-        bookingId: 'RG-' + Math.floor(100000 + Math.random() * 900000),
-        hotelId: hotel.id,
-        hotelName: hotel.fullName || hotel.name,
-        location: hotel.locationLabel || hotel.city,
-        image: hotel.image,
-        dateRange: '12 Dec 2026 - 13 Dec 2026',
-        guests: hotel.stayMeta || '2 travelers, 1 room',
-        price: hotel.price,
-        status: 'Confirmed',
-        bookedAt: new Date().toLocaleDateString()
-      });
-      saveJson('roomgo_bookings_v1', list);
-    }
-
-    const dict = TRANSLATIONS[currentLangCode] || TRANSLATIONS.en;
-    await showRoomGoDialog({
-      type: 'notice',
-      title: dict.detailConfirmedTitle || 'Booking Confirmed',
-      message: dict.detailConfirmedMsg || 'Your booking request has been confirmed and synced to Recently Reviewed.'
-    });
     detailBackdrop.classList.remove('open');
     if (document.body.dataset.page === 'reviewed') {
       renderReviewedList();
@@ -1991,16 +1968,34 @@ detailBackdrop.addEventListener('click', (e) => {
     const badgeEl = document.getElementById('favCountBadge');
     if (!listEl) return;
 
+    const dict = TRANSLATIONS[currentLangCode] || TRANSLATIONS.en;
+
     if (!isUserSignedIn()) {
-      if (badgeEl) badgeEl.textContent = `0 ${(TRANSLATIONS[currentLangCode] || TRANSLATIONS.en).savedCountSuffix}`;
+      if (badgeEl) badgeEl.textContent = `0 ${dict.savedCountSuffix}`;
       listEl.innerHTML = `
         <div class="empty-state-box">
-          ${(TRANSLATIONS[currentLangCode] || TRANSLATIONS.en).noSavedHotels} <a href="signin.html" style="color:#5E83AE;font-weight:700;">${(TRANSLATIONS[currentLangCode] || TRANSLATIONS.en).signIn}</a> ${(TRANSLATIONS[currentLangCode] || TRANSLATIONS.en).saveHeartHint}
+          ${dict.noSavedHotels} <a href="signin.html" style="color:#5E83AE;font-weight:700;">${dict.signIn}</a> ${dict.saveHeartHint}
         </div>
       `;
       return;
     }
 
+    const likedHotels = favouriteIds
+      .map((id) => ALL_HOTELS.find((h) => h.id === id))
+      .filter(Boolean);
+
+    if (badgeEl) badgeEl.textContent = `${likedHotels.length} ${dict.savedCountSuffix}`;
+
+    if (!likedHotels.length) {
+      listEl.innerHTML = `
+        <div class="empty-state-box">
+          ${dict.noSavedHotels} <a href="stay.html" style="color:#5E83AE;font-weight:700;">${dict.staysLink}</a> ${dict.orText} <a href="recently-reviewed.html" style="color:#5E83AE;font-weight:700;">${dict.recentlyReviewedLink}</a> ${dict.saveHeartHint}
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = '';
     likedHotels.forEach((hotel) => {
       listEl.appendChild(createHotelRowCard(hotel, false));
     });
@@ -2757,6 +2752,23 @@ detailBackdrop.addEventListener('click', (e) => {
   window.__ROOMGO_SET_FAVS__ = (nextIds) => {
     favouriteIds = Array.isArray(nextIds) ? nextIds : [];
     saveJson(STORAGE_KEYS.FAVOURITES, favouriteIds);
+  };
+  window.__ROOMGO_CLEAR_USER_DATA__ = () => {
+    favouriteIds = [];
+    recentlyViewedIds = [];
+    try {
+      localStorage.removeItem(STORAGE_KEYS.FAVOURITES);
+      localStorage.removeItem(STORAGE_KEYS.RECENTLY_VIEWED);
+    } catch (_) {}
+    document.querySelectorAll('.like-btn').forEach((btn) => {
+      btn.classList.remove('liked');
+      btn.setAttribute('aria-label', 'Like');
+      btn.setAttribute('title', 'Like');
+      const svg = btn.querySelector('svg');
+      if (svg) svg.setAttribute('fill', 'none');
+    });
+    renderFavouriteList();
+    renderReviewedList();
   };
 
   const PAYMENT_BANKS = [
@@ -3582,6 +3594,8 @@ const PAYMENT_I18N = {
     });
 
     verifyBtn?.addEventListener('click', () => {
+      if (verifyBtn.dataset.verifying === 'true' || isNavigating) return;
+
       const entered = (otpInput?.value || '').replace(/\D/g, '').trim();
       if (entered.length !== 6) {
         setMsg('Please enter the 6-digit verification code.', '#b91c1c');
@@ -3593,7 +3607,21 @@ const PAYMENT_I18N = {
         otpInput?.focus();
         return;
       }
-      finishLogin(currentEmail);
+
+      verifyBtn.dataset.verifying = 'true';
+      verifyBtn.disabled = true;
+      if (otpInput) otpInput.disabled = true;
+      if (changeEmailBtn) changeEmailBtn.disabled = true;
+      if (resendBtn) resendBtn.disabled = true;
+
+      const originalBtnText = verifyBtn.textContent;
+      verifyBtn.textContent = 'Verifying... (3s)';
+      setMsg('Verifying code and signing you in (3s)...', '#1d4ed8');
+
+      setTimeout(() => {
+        if (isNavigating) return;
+        finishLogin(currentEmail);
+      }, 3000);
     });
 
     otpInput?.addEventListener('keydown', (e) => {
@@ -3639,6 +3667,12 @@ const PAYMENT_I18N = {
       } catch (_) {}
       window.location.href = 'signin.html';
       return;
+    }
+
+    // 同步当前 localStorage 里的收藏到内存状态，避免残留
+    const currentSavedIds = readJSON(FAV_KEY, []);
+    if (typeof window.__ROOMGO_SET_FAVS__ === 'function') {
+      window.__ROOMGO_SET_FAVS__(currentSavedIds);
     }
 
     const fallbackName = email.includes('@') ? email.split('@')[0] : email;
@@ -4048,7 +4082,7 @@ const PAYMENT_I18N = {
       });
     });
 
-    const signOutBtn = document.getElementById('rgProfSignOutBtn');
+const signOutBtn = document.getElementById('rgProfSignOutBtn');
     if (signOutBtn && !signOutBtn.dataset.boundSignOut) {
       signOutBtn.dataset.boundSignOut = '1';
       signOutBtn.addEventListener('click', async (e) => {
@@ -4087,9 +4121,83 @@ const PAYMENT_I18N = {
           return;
         }
 
+        // 退出登录：只清除登录态，保留收藏与浏览记录
         setUserEmail('');
         syncTopbarAuthButtons();
         window.location.replace('index.html');
+      });
+    }
+
+async function handleAccountDeletion() {
+      const lang = getCanonicalRoomGoLang();
+      const isZh = lang === 'zh-CN';
+      const isMs = lang === 'ms';
+
+      const confirmMsg = isZh
+        ? `注销后将永久清空当前账号的收藏夹、浏览记录、预订记录与个人资料，确定要注销 ${email} 吗？`
+        : isMs
+        ? `Menghapus akaun akan memadamkan kegemaran, sejarah, tempahan dan profil secara kekal. Teruskan untuk ${email}?`
+        : `Deleting your account will permanently clear saved stays, history, bookings, and profile data. Delete ${email}?`;
+
+      const dialogFn = window.__ROOMGO_DIALOG__;
+      let accepted = false;
+      if (typeof dialogFn === 'function') {
+        accepted = await dialogFn({
+          type: 'confirm',
+          tone: 'danger',
+          icon: 'cancel',
+          kicker: 'ROOMGO · DELETE ACCOUNT',
+          badge: `⚠️ ${email}`,
+          title: isZh ? '确认永久注销账号？' : isMs ? 'Padam akaun secara kekal?' : 'Permanently delete account?',
+          message: confirmMsg,
+          confirmText: isZh ? '确认注销' : isMs ? 'Ya, Padam Akaun' : 'Delete Account',
+          cancelText: isZh ? '取消' : isMs ? 'Batal' : 'Cancel'
+        });
+      } else {
+        accepted = window.confirm(confirmMsg);
+      }
+
+      if (!accepted) return;
+
+      setUserEmail('');
+
+      try {
+        localStorage.removeItem(FAV_KEY);
+        localStorage.removeItem('roomgo_favourites_v1');
+        localStorage.removeItem('roomgo_recently_viewed_v1');
+        localStorage.removeItem(BOOKINGS_KEY);
+        localStorage.removeItem(PROFILE_KEY);
+        localStorage.removeItem(PREF_KEY);
+        sessionStorage.removeItem('roomgo_pending_fav_v1');
+        sessionStorage.removeItem(PENDING_BOOKING_KEY);
+      } catch (_) {}
+
+      if (typeof window.__ROOMGO_CLEAR_USER_DATA__ === 'function') {
+        window.__ROOMGO_CLEAR_USER_DATA__();
+      } else if (typeof window.__ROOMGO_SET_FAVS__ === 'function') {
+        window.__ROOMGO_SET_FAVS__([]);
+      }
+
+      updateSummary();
+      drawBookings();
+      drawSavedStays();
+      syncTopbarAuthButtons();
+      window.location.replace('index.html');
+    }
+
+    const deleteAccountBtn =
+      document.getElementById('rgDeleteAccountBtn') ||
+      document.getElementById('rgProfDeleteAccountBtn') ||
+      document.querySelector('[data-action="delete-account"], [data-delete-account]');
+
+    if (!deleteAccountBtn) {
+      console.warn('[RoomGo] Delete account button not found on profile page.');
+    } else if (!deleteAccountBtn.dataset.boundDelete) {
+      deleteAccountBtn.dataset.boundDelete = '1';
+      deleteAccountBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        handleAccountDeletion();
       });
     }
 

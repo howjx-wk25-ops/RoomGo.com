@@ -117,23 +117,24 @@
         padding-right: 16px;
       }
     }
-    /* 左边列表被选中框里的字与图标强制白色 */
-body[data-page="profile"] .rg-prof-menu > .rg-prof-tab.active,
-body[data-page="profile"] .rg-prof-menu > .rg-prof-tab.active *,
-body[data-page="profile"] .rg-prof-menu > .rg-prof-tab.active span,
-body[data-page="profile"] .rg-prof-menu > .rg-prof-tab.active .rg-prof-count {
-  color: #ffffff !important;
-}
 
-/* 右侧积分横幅框里的字默认白色 */
-body[data-page="profile"] .rg-reward-banner,
-body[data-page="profile"] .rg-reward-banner *,
-body[data-page="profile"] .rg-reward-banner h3,
-body[data-page="profile"] .rg-reward-banner p,
-body[data-page="profile"] .rg-reward-banner span,
-body[data-page="profile"] .rg-reward-banner small {
-  color: #ffffff !important;
-}
+    /* 左边列表被选中框里的字与图标强制白色 */
+    body[data-page="profile"] .rg-prof-menu > .rg-prof-tab.active,
+    body[data-page="profile"] .rg-prof-menu > .rg-prof-tab.active *,
+    body[data-page="profile"] .rg-prof-menu > .rg-prof-tab.active span,
+    body[data-page="profile"] .rg-prof-menu > .rg-prof-tab.active .rg-prof-count {
+      color: #ffffff !important;
+    }
+
+    /* 右侧积分横幅框里的字默认白色 */
+    body[data-page="profile"] .rg-reward-banner,
+    body[data-page="profile"] .rg-reward-banner *,
+    body[data-page="profile"] .rg-reward-banner h3,
+    body[data-page="profile"] .rg-reward-banner p,
+    body[data-page="profile"] .rg-reward-banner span,
+    body[data-page="profile"] .rg-reward-banner small {
+      color: #ffffff !important;
+    }
   </style>
 </head>
 <body class="rg-profile-body" data-page="profile">
@@ -345,7 +346,7 @@ body[data-page="profile"] .rg-reward-banner small {
     </section>
   </main>
 
- <script src="js/script.js"></script>
+  <script src="js/script.js"></script>
   <script>
     (function () {
       const BUTTON_TEXT = {
@@ -720,6 +721,12 @@ body[data-page="profile"] .rg-reward-banner small {
 
             if (!step2) return;
 
+            if (typeof window.__ROOMGO_CLEAR_USER_DATA__ === 'function') {
+              window.__ROOMGO_CLEAR_USER_DATA__();
+            } else if (typeof window.__ROOMGO_SET_FAVS__ === 'function') {
+              window.__ROOMGO_SET_FAVS__([]);
+            }
+
             const sessionKeys = [
               'roomgo_user_email',
               'roomgo_current_user',
@@ -847,6 +854,11 @@ body[data-page="profile"] .rg-reward-banner small {
             ].forEach(purgeAccountFromKey);
 
             sessionKeys.forEach((key) => localStorage.removeItem(key));
+
+            try {
+              sessionStorage.removeItem('roomgo_pending_fav_v1');
+              sessionStorage.removeItem('roomgo_pending_booking_v1');
+            } catch (_) {}
 
             Object.keys(localStorage).forEach((key) => {
               const lk = key.toLowerCase();
