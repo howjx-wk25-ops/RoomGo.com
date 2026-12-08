@@ -117,6 +117,23 @@
         padding-right: 16px;
       }
     }
+    /* 左边列表被选中框里的字与图标强制白色 */
+body[data-page="profile"] .rg-prof-menu > .rg-prof-tab.active,
+body[data-page="profile"] .rg-prof-menu > .rg-prof-tab.active *,
+body[data-page="profile"] .rg-prof-menu > .rg-prof-tab.active span,
+body[data-page="profile"] .rg-prof-menu > .rg-prof-tab.active .rg-prof-count {
+  color: #ffffff !important;
+}
+
+/* 右侧积分横幅框里的字默认白色 */
+body[data-page="profile"] .rg-reward-banner,
+body[data-page="profile"] .rg-reward-banner *,
+body[data-page="profile"] .rg-reward-banner h3,
+body[data-page="profile"] .rg-reward-banner p,
+body[data-page="profile"] .rg-reward-banner span,
+body[data-page="profile"] .rg-reward-banner small {
+  color: #ffffff !important;
+}
   </style>
 </head>
 <body class="rg-profile-body" data-page="profile">
@@ -328,20 +345,208 @@
     </section>
   </main>
 
-  <script src="js/script.js"></script>
+ <script src="js/script.js"></script>
   <script>
     (function () {
+      const BUTTON_TEXT = {
+        zh: {
+          kicker: '已收藏心愿单',
+          status: '可预订',
+          remove: '取消收藏',
+          book: '立即预订'
+        },
+        en: {
+          kicker: 'Saved Wishlist',
+          status: 'Available',
+          remove: 'Remove',
+          book: 'Book Now'
+        },
+        ms: {
+          kicker: 'Senarai Simpanan',
+          status: 'Tersedia',
+          remove: 'Buang',
+          book: 'Tempah Sekarang'
+        }
+      };
+
+      const CITY_PHRASE_MAP = {
+        zh: {
+          'Kuala Lumpur': '吉隆坡',
+          'Penang': '槟城',
+          'Pulau Pinang': '槟城',
+          'Langkawi': '兰卡威',
+          'Melaka': '马六甲',
+          'Ipoh': '怡保',
+          'Johor Bahru': '新山',
+          'Genting Highlands': '云顶高原',
+          'Tanah Tinggi Genting': '云顶高原',
+          'Cameron Highlands': '金马仑高原',
+          'Kota Kinabalu': '亚庇',
+          'Kuching': '古晋',
+          'Malaysia': '马来西亚'
+        },
+        en: {
+          '吉隆坡': 'Kuala Lumpur',
+          '槟城': 'Penang',
+          'Pulau Pinang': 'Penang',
+          '兰卡威': 'Langkawi',
+          '浮罗交怡': 'Langkawi',
+          '马六甲': 'Melaka',
+          '怡保': 'Ipoh',
+          '新山': 'Johor Bahru',
+          '云顶高原': 'Genting Highlands',
+          'Tanah Tinggi Genting': 'Genting Highlands',
+          '金马仑高原': 'Cameron Highlands',
+          '亚庇': 'Kota Kinabalu',
+          '古晋': 'Kuching',
+          '马来西亚': 'Malaysia'
+        },
+        ms: {
+          '吉隆坡': 'Kuala Lumpur',
+          '槟城': 'Pulau Pinang',
+          'Penang': 'Pulau Pinang',
+          '兰卡威': 'Langkawi',
+          '浮罗交怡': 'Langkawi',
+          '马六甲': 'Melaka',
+          '怡保': 'Ipoh',
+          '新山': 'Johor Bahru',
+          '云顶高原': 'Tanah Tinggi Genting',
+          'Genting Highlands': 'Tanah Tinggi Genting',
+          '金马仑高原': 'Cameron Highlands',
+          '亚庇': 'Kota Kinabalu',
+          '古晋': 'Kuching',
+          '马来西亚': 'Malaysia'
+        }
+      };
+
       function detectLangCode() {
-        const storedLang =
+        let storedLang =
           localStorage.getItem('roomgo_lang') ||
+          localStorage.getItem('roomgo_lang_v1') ||
           localStorage.getItem('rg_lang') ||
           localStorage.getItem('lang') ||
-          document.documentElement.lang ||
-          'zh-CN';
-        const lower = String(storedLang).toLowerCase();
+          '';
+        if (!storedLang) {
+          try {
+            const state = JSON.parse(localStorage.getItem('roomgo_display_state_v1') || '{}');
+            storedLang = state.langCode || '';
+          } catch (_) {}
+        }
+        const lower = String(storedLang || document.documentElement.lang || 'zh-CN').toLowerCase();
         if (lower.startsWith('ms')) return 'ms';
         if (lower.startsWith('en')) return 'en';
         return 'zh';
+      }
+
+      function getCanonicalLang() {
+        const code = detectLangCode();
+        if (code === 'ms') return 'ms';
+        if (code === 'en') return 'en';
+        return 'zh-CN';
+      }
+
+      function translateCityText(text, lang) {
+        const map = CITY_PHRASE_MAP[lang];
+        if (!map || !text) return text;
+        let out = String(text);
+        const keys = Object.keys(map).sort((a, b) => b.length - a.length);
+        for (const k of keys) {
+          if (out.includes(k)) {
+            out = out.split(k).join(map[k]);
+          }
+        }
+        return out;
+      }
+
+      let isSyncingSaved = false;
+      let savedObserver = null;
+
+      function syncSavedCardsLang() {
+        if (isSyncingSaved) return;
+        const savedList = document.getElementById('rgSavedList');
+        if (!savedList) return;
+
+        isSyncingSaved = true;
+        if (savedObserver) savedObserver.disconnect();
+
+        try {
+          const lang = detectLangCode();
+          const canonicalLang = getCanonicalLang();
+          const labels = BUTTON_TEXT[lang] || BUTTON_TEXT.zh;
+          const allHotels = Array.isArray(window.__ROOMGO_ALL_HOTELS__) ? window.__ROOMGO_ALL_HOTELS__ : [];
+          const localizedList =
+            typeof window.__ROOMGO_GET_HOTELS__ === 'function' ? window.__ROOMGO_GET_HOTELS__(canonicalLang) : [];
+
+          savedList.querySelectorAll('.rg-saved-card[data-hotel-id]').forEach((card) => {
+            const hotelId = card.dataset.hotelId;
+            const rawHotel = allHotels.find((h) => h.id === hotelId);
+            const localizedHotel =
+              localizedList.find((h) => h.id === hotelId) ||
+              (typeof window.__ROOMGO_LOCALIZE_HOTEL__ === 'function'
+                ? window.__ROOMGO_LOCALIZE_HOTEL__(rawHotel || { id: hotelId }, canonicalLang)
+                : rawHotel);
+
+            const titleEl = card.querySelector('.rg-saved-title');
+            const imgEl = card.querySelector('img');
+            const metaEl = card.querySelector('.rg-saved-meta');
+            const kickerFirst = card.querySelector('.rg-saved-kicker > span:first-child');
+            const statusEl = card.querySelector('.rg-booking-status');
+            const removeBtn = card.querySelector('[data-unsave]');
+            const bookBtn = card.querySelector('[data-book-saved]');
+
+            if (localizedHotel) {
+              const displayTitle = localizedHotel.fullName || localizedHotel.name || '';
+              if (titleEl && displayTitle) titleEl.textContent = displayTitle;
+              if (imgEl && displayTitle) imgEl.alt = displayTitle;
+
+              if (metaEl) {
+                metaEl.style.whiteSpace = 'normal';
+                metaEl.style.overflow = 'visible';
+                metaEl.style.textOverflow = 'clip';
+                metaEl.style.maxWidth = 'none';
+
+                const rawLoc =
+                  localizedHotel.locationLabel ||
+                  localizedHotel.city ||
+                  (rawHotel && (rawHotel.locationLabel || rawHotel.city)) ||
+                  'Malaysia';
+                const cleanLoc = translateCityText(rawLoc, lang);
+
+                const stayRaw = String((rawHotel && rawHotel.stayMeta) || '3 nights, 2 adults');
+                const stayText = stayRaw.replace(
+                  /(\d+)\s*nights?,\s*(\d+)\s*adults?/i,
+                  (_, nights, adults) => {
+                    if (lang === 'zh') return `${nights}晚 · ${adults}位成人`;
+                    if (lang === 'ms') return `${nights} malam, ${adults} dewasa`;
+                    return `${nights} nights, ${adults} adults`;
+                  }
+                );
+
+                metaEl.innerHTML = `📍 ${cleanLoc}<br/>🛏️ ${stayText}`;
+              }
+            }
+
+            if (kickerFirst) {
+              kickerFirst.textContent = `❤️ ${labels.kicker}`;
+            }
+            if (statusEl && statusEl.classList.contains('Confirmed')) {
+              statusEl.textContent = labels.status;
+            }
+            if (removeBtn) {
+              removeBtn.textContent = labels.remove;
+            }
+            if (bookBtn) {
+              bookBtn.textContent = labels.book;
+              bookBtn.style.whiteSpace = 'nowrap';
+              bookBtn.style.maxWidth = 'none';
+            }
+          });
+        } finally {
+          isSyncingSaved = false;
+          if (savedObserver && savedList) {
+            savedObserver.observe(savedList, { childList: true, subtree: true });
+          }
+        }
       }
 
       function syncDeleteAccountLabel() {
@@ -355,6 +560,88 @@
         } else {
           textEl.textContent = '注销账号';
         }
+      }
+
+      let colorObserver = null;
+      let isEnforcingWhite = false;
+
+      function enforceWhiteText() {
+        if (isEnforcingWhite) return;
+        isEnforcingWhite = true;
+        if (colorObserver) colorObserver.disconnect();
+
+        try {
+          document
+            .querySelectorAll('.rg-prof-menu .rg-prof-tab.active, .rg-prof-menu .rg-prof-tab.active *')
+            .forEach((el) => {
+              el.style.setProperty('color', '#ffffff', 'important');
+            });
+
+          document
+            .querySelectorAll(
+              '.rg-prof-menu .rg-prof-tab:not(.active):not(.danger), .rg-prof-menu .rg-prof-tab:not(.active):not(.danger) *'
+            )
+            .forEach((el) => {
+              const c = el.style.color;
+              if (c === 'rgb(255, 255, 255)' || c === '#ffffff' || c === 'white') {
+                el.style.removeProperty('color');
+              }
+            });
+
+          document
+            .querySelectorAll('.rg-reward-banner, .rg-reward-banner *')
+            .forEach((el) => {
+              el.style.setProperty('color', '#ffffff', 'important');
+            });
+        } finally {
+          isEnforcingWhite = false;
+          if (colorObserver && document.body) {
+            colorObserver.observe(document.body, {
+              subtree: true,
+              attributes: true,
+              attributeFilter: ['class', 'style'],
+              childList: true
+            });
+          }
+        }
+      }
+
+      function initWhiteTextEnforcer() {
+        enforceWhiteText();
+
+        colorObserver = new MutationObserver(() => {
+          enforceWhiteText();
+        });
+
+        if (document.body) {
+          colorObserver.observe(document.body, {
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class', 'style'],
+            childList: true
+          });
+        }
+
+        document.addEventListener('click', () => {
+          setTimeout(enforceWhiteText, 0);
+        });
+      }
+
+      function initSavedCardsLangSync() {
+        syncSavedCardsLang();
+
+        const savedList = document.getElementById('rgSavedList');
+        if (savedList) {
+          savedObserver = new MutationObserver(() => {
+            syncSavedCardsLang();
+          });
+          savedObserver.observe(savedList, { childList: true, subtree: true });
+        }
+
+        window.addEventListener('roomgo:langchange', () => {
+          syncSavedCardsLang();
+          syncDeleteAccountLabel();
+        });
       }
 
       function initDeleteAccountHandler() {
@@ -434,6 +721,7 @@
             if (!step2) return;
 
             const sessionKeys = [
+              'roomgo_user_email',
               'roomgo_current_user',
               'rg_current_user',
               'roomgo_session',
@@ -536,6 +824,7 @@
               'rg_users',
               'roomgo_accounts',
               'roomgo_bookings',
+              'roomgo_bookings_v1',
               'rg_bookings',
               'roomgo_orders',
               'rg_orders',
@@ -544,12 +833,16 @@
               'roomgo_favorites',
               'rg_favorites',
               'roomgo_favourites',
+              'roomgo_favourites_v1',
               'rg_favourites',
+              'roomgo_recently_viewed_v1',
               'roomgo_points',
               'rg_points',
               'roomgo_profile',
               'rg_profile',
               'roomgo_user_profile',
+              'roomgo_user_profile_v1',
+              'roomgo_user_prefs_v1',
               'rg_user_profile'
             ].forEach(purgeAccountFromKey);
 
@@ -581,10 +874,16 @@
         });
       }
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initDeleteAccountHandler);
-      } else {
+      function initAll() {
         initDeleteAccountHandler();
+        initWhiteTextEnforcer();
+        initSavedCardsLangSync();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAll);
+      } else {
+        initAll();
       }
     })();
   </script>

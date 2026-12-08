@@ -7,7 +7,17 @@ document.addEventListener('DOMContentLoaded', () => {
     return 'en';
   };
 
-  function showRoomGoDialog({ type = 'notice', tone = 'primary', kicker = '', badge = '', title = '', message = '', confirmText = '', cancelText = '' } = {}) {
+  function showRoomGoDialog({
+  type = 'notice',
+  tone = 'primary',
+  icon = '',
+  kicker = '',
+  badge = '',
+  title = '',
+  message = '',
+  confirmText = '',
+  cancelText = ''
+} = {}) {
     const lang = roomGoDialogLang();
     const words = {
       'zh-CN': { ok: '知道了', cancel: '取消', confirm: '确认', success: '操作成功', question: '请确认操作', close: '关闭' },
@@ -25,11 +35,16 @@ document.addEventListener('DOMContentLoaded', () => {
       overlay.id = 'roomgoElegantDialog';
       overlay.className = 'rg-elegant-overlay';
 
-      const iconSvg = isDanger
-        ? `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`
-        : isConfirm
-        ? `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
-        : `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+const cancelSvg = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+
+const iconSvg =
+  icon === 'cancel'
+    ? cancelSvg
+    : isDanger
+    ? `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`
+    : isConfirm
+    ? `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+    : `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
 
       overlay.innerHTML = `
         <section class="rg-elegant-dialog" role="dialog" aria-modal="true" aria-labelledby="rgElegantTitle" aria-describedby="rgElegantMessage">
@@ -1027,6 +1042,7 @@ function localizeHotelRecord(hotel, lang = currentLangCode) {
   const ALL_HOTELS = [...HOTELS_DATA, ...EXTRA_REGIONAL_HOTELS];
   window.__ROOMGO_ALL_HOTELS__ = ALL_HOTELS;
   window.__ROOMGO_GET_HOTELS__ = (lang = currentLangCode) => ALL_HOTELS.map((h) => localizeHotelRecord(h, lang));
+window.__ROOMGO_LOCALIZE_HOTEL__ = localizeHotelRecord;
 
   function loadJson(key, fallback) {
     try {
@@ -1706,12 +1722,62 @@ let activeDetailHotelId = '';
     }
   });
 
-  detailBackdrop.addEventListener('click', (e) => {
+detailBackdrop.addEventListener('click', (e) => {
     if (e.target === detailBackdrop) {
       detailBackdrop.classList.remove('open');
       if (document.body.dataset.page === 'reviewed') {
         renderReviewedList();
       }
+    }
+  });
+
+  document.getElementById('detailConfirmBtn').addEventListener('click', async () => {
+    const rawHotel = ALL_HOTELS.find((h) => h.id === activeDetailHotelId);
+    const hotel = rawHotel ? localizeHotelRecord(rawHotel, currentLangCode) : null;
+    const dateRangeVal =
+      document.querySelector('#homeSearchForm input:nth-of-type(2)')?.value || '12 Dec 2026 - 13 Dec 2026';
+
+    const orderPayload = hotel
+      ? {
+          bookingId: 'RG-' + Math.floor(100000 + Math.random() * 900000),
+          hotelId: hotel.id,
+          hotelName: hotel.fullName || hotel.name,
+          location: hotel.locationLabel || hotel.city,
+          image: hotel.image,
+          dateRange: dateRangeVal,
+          guests: hotel.stayMeta || '2 travelers, 1 room',
+          price: hotel.price,
+          status: 'Confirmed',
+          bookedAt: new Date().toLocaleDateString()
+        }
+      : null;
+
+    detailBackdrop.classList.remove('open');
+
+    if (!isUserSignedIn()) {
+      redirectToSignInWithPending({ pendingBooking: orderPayload });
+      return;
+    }
+
+    if (window.RoomGoPayment && typeof window.RoomGoPayment.openCheckout === 'function') {
+      window.RoomGoPayment.openCheckout(orderPayload || {});
+      return;
+    }
+
+    if (orderPayload) {
+      const list = loadJson('roomgo_bookings_v1', []);
+      list.unshift(orderPayload);
+      saveJson('roomgo_bookings_v1', list);
+    }
+
+    const dict = TRANSLATIONS[currentLangCode] || TRANSLATIONS.en;
+    await showRoomGoDialog({
+      type: 'notice',
+      title: dict.detailConfirmedTitle || 'Booking Confirmed',
+      message: dict.detailConfirmedMsg || 'Your booking request has been confirmed and synced to Recently Reviewed.'
+    });
+    if (document.body.dataset.page === 'reviewed') {
+      renderReviewedList();
     }
   });
 
@@ -2693,6 +2759,388 @@ let activeDetailHotelId = '';
     saveJson(STORAGE_KEYS.FAVOURITES, favouriteIds);
   };
 
+  const PAYMENT_BANKS = [
+    { code: 'MB2U', name: 'Maybank2u', sub: 'FPX Instant' },
+    { code: 'CIMB', name: 'CIMB Clicks', sub: 'FPX Instant' },
+    { code: 'PBB', name: 'Public Bank · PBe', sub: 'FPX Instant' },
+    { code: 'RHB', name: 'RHB Now', sub: 'FPX Instant' },
+    { code: 'HLB', name: 'Hong Leong Connect', sub: 'FPX Instant' },
+    { code: 'AMBB', name: 'AmOnline · AmBank', sub: 'FPX Instant' }
+  ];
+
+const PAYMENT_I18N = {
+    'zh-CN': {
+      kicker: 'ROOMGO · 安全收银台',
+      title: '完成酒店订单支付',
+      sub: "支持 Touch 'n Go eWallet 与 FPX 马来西亚网银",
+      tngTitle: "Touch 'n Go eWallet",
+      tngDesc: '电子钱包余额 / 免密或扫码快捷支付',
+      fpxTitle: 'FPX 网上银行',
+      fpxDesc: '马来西亚主流银行即时转账',
+      tngApp: '唤醒 TNG App',
+      tngQr: '生成二维码',
+      tngQrNote: '使用 TNG eWallet 扫一扫完成授权',
+      tngPhone: 'TNG 手机号（可选）',
+      tngPhonePh: '例如：+60 12-345 6789',
+      fpxBank: '选择你的 FPX 银行',
+      fpxPlaceholder: '请选择合作银行',
+      fpxNeedBank: '请先选择一家 FPX 合作银行。',
+      subtotal: '房费小计',
+      fee: '税费与服务费',
+      total: '应付总额',
+      reward: '完成本单可赚取 +100 RoomGo 积分',
+      processing: '正在安全处理支付...',
+      processingSub: '正在确认交易状态，请勿关闭窗口',
+      payBtn: '立即支付',
+      cancel: '取消',
+      close: '关闭',
+      successTitle: '支付成功 · 预订已确认',
+      successSub: '订单已写入“我的预订”，可在个人中心查看。',
+      goProfile: '查看我的预订',
+      done: '完成',
+      tngBadge: 'TNG eWallet',
+      fpxBadge: 'FPX'
+    },
+    en: {
+      kicker: 'ROOMGO · SECURE CHECKOUT',
+      title: 'Complete Hotel Payment',
+      sub: "Instant confirmation via Touch 'n Go eWallet or FPX",
+      tngTitle: "Touch 'n Go eWallet",
+      tngDesc: 'Pay with eWallet balance or quick QR approval',
+      fpxTitle: 'FPX Online Banking',
+      fpxDesc: 'Direct transfer from Malaysian banks',
+      tngApp: 'Open TNG App',
+      tngQr: 'Payment QR',
+      tngQrNote: 'Scan with Touch \'n Go eWallet to approve',
+      tngPhone: 'TNG Mobile Number (optional)',
+      tngPhonePh: 'e.g. +60 12-345 6789',
+      fpxBank: 'Select your FPX bank',
+      fpxPlaceholder: 'Choose a Malaysian bank',
+      fpxNeedBank: 'Please select an FPX bank before continuing.',
+      subtotal: 'Room Subtotal',
+      fee: 'Taxes & Service Fee',
+      total: 'Total Payable',
+      reward: 'Earn +100 RoomGo Points upon completion',
+      processing: 'Processing payment securely...',
+      processingSub: 'Verifying your transaction, please wait',
+      payBtn: 'Pay Now',
+      cancel: 'Cancel',
+      close: 'Close',
+      successTitle: 'Payment Successful · Booking Confirmed',
+      successSub: 'Your order is saved to My Bookings in your profile.',
+      goProfile: 'View My Bookings',
+      done: 'Done',
+      tngBadge: 'TNG eWallet',
+      fpxBadge: 'FPX'
+    },
+    ms: {
+      kicker: 'ROOMGO · PEMBAYARAN SELAMAT',
+      title: 'Selesaikan Pembayaran Hotel',
+      sub: "Pengesahan segera melalui Touch 'n Go eWallet atau FPX",
+      tngTitle: "Touch 'n Go eWallet",
+      tngDesc: 'Bayar guna baki eWallet atau kod QR pantas',
+      fpxTitle: 'Perbankan Internet FPX',
+      fpxDesc: 'Pindahan terus bank utama Malaysia',
+      tngApp: 'Buka Aplikasi TNG',
+      tngQr: 'Kod QR',
+      tngQrNote: 'Imbas dengan Touch \'n Go eWallet untuk meluluskan',
+      tngPhone: 'No. Telefon TNG (pilihan)',
+      tngPhonePh: 'cth. +60 12-345 6789',
+      fpxBank: 'Pilih bank FPX anda',
+      fpxPlaceholder: 'Pilih bank Malaysia',
+      fpxNeedBank: 'Sila pilih bank FPX terlebih dahulu.',
+      subtotal: 'Subjumlah Bilik',
+      fee: 'Cukai & Caj Perkhidmatan',
+      total: 'Jumlah Perlu Dibayar',
+      reward: 'Peroleh +100 Mata RoomGo selepas selesai',
+      processing: 'Memproses pembayaran dengan selamat...',
+      processingSub: 'Sedang mengesahkan transaksi, sila tunggu',
+      payBtn: 'Bayar Sekarang',
+      cancel: 'Batal',
+      close: 'Tutup',
+      successTitle: 'Pembayaran Berjaya · Tempahan Disahkan',
+      successSub: 'Tempahan telah disimpan ke Tempahan Saya di profil anda.',
+      goProfile: 'Lihat Tempahan Saya',
+      done: 'Selesai',
+      tngBadge: 'TNG eWallet',
+      fpxBadge: 'FPX'
+    }
+  };
+
+  function parsePayAmount(priceRaw) {
+    if (typeof priceRaw === 'number' && Number.isFinite(priceRaw) && priceRaw > 0) {
+      return { currency: 'MYR', amount: Math.round(priceRaw) };
+    }
+    const str = String(priceRaw || '').trim();
+    const num = parseFloat(str.replace(/[^0-9.]/g, ''));
+    return {
+      currency: 'MYR',
+      amount: Number.isFinite(num) && num > 0 ? Math.round(num) : 450
+    };
+  }
+
+  function fmtPayMoney(currency, amount) {
+    return `${currency === 'MYR' ? 'MYR' : currency} ${Number(amount || 0).toLocaleString('en-US')}`;
+  }
+
+  function ensurePayStyles() {
+    if (document.getElementById('rgPayModalStyle')) return;
+    const s = document.createElement('style');
+    s.id = 'rgPayModalStyle';
+    s.textContent = `
+      .rg-pm-backdrop{position:fixed;inset:0;z-index:100060;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,16,38,.56);backdrop-filter:blur(10px)}
+      .rg-pm-card{box-sizing:border-box;width:min(520px,100%);max-height:92vh;overflow-y:auto;padding:24px;border-radius:24px;background:linear-gradient(165deg,#ffffff 0%,#f4f8fc 100%);border:1px solid rgba(255,255,255,.95);box-shadow:0 24px 70px rgba(20,23,68,.24)}
+      .rg-pm-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+      .rg-pm-kicker{font-size:10.5px;font-weight:800;letter-spacing:1.8px;color:#5E83AE;text-transform:uppercase}
+      .rg-pm-title{margin:3px 0 0;font-size:19px;font-weight:800;color:#141744}
+      .rg-pm-sub{margin:4px 0 0;font-size:12.5px;color:#52627a}
+      .rg-pm-x{width:34px;height:34px;border-radius:50%;border:1px solid #dce6f2;background:#fff;color:#141744;font-size:19px;cursor:pointer;flex-shrink:0}
+      .rg-pm-hotel{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:#fff;border:1px solid #e2eaf4;margin-bottom:14px}
+      .rg-pm-hotel img{width:72px;height:56px;border-radius:10px;object-fit:cover;flex-shrink:0}
+      .rg-pm-hname{font-size:14px;font-weight:800;color:#141744;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .rg-pm-hmeta{font-size:12px;color:#52627a;margin-top:2px}
+      .rg-pm-methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+      .rg-pm-mbtn{padding:12px;border-radius:15px;border:1.5px solid #dce6f2;background:#fff;text-align:left;cursor:pointer;transition:all .15s ease}
+      .rg-pm-mbtn.active{border-color:#141744;background:#f2f7ff;box-shadow:0 6px 16px rgba(20,23,68,.08)}
+      .rg-pm-tag{display:inline-block;padding:2px 8px;border-radius:7px;font-size:11px;font-weight:800;margin-bottom:6px}
+      .rg-pm-tag.tng{background:#e6f2ff;color:#0057b8}
+      .rg-pm-tag.fpx{background:#ffeef2;color:#b91c47}
+      .rg-pm-mtitle{font-size:13.5px;font-weight:800;color:#141744}
+      .rg-pm-mdesc{font-size:11.5px;color:#5c6d85;margin-top:2px}
+      .rg-pm-box{padding:14px;border-radius:15px;background:#fff;border:1px solid #e2eaf4;margin-bottom:14px}
+      .rg-pm-tabs{display:inline-flex;gap:6px;padding:3px;border-radius:10px;background:#eef3f9;margin-bottom:10px}
+      .rg-pm-tab{border:none;background:transparent;padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700;color:#4b5d75;cursor:pointer}
+      .rg-pm-tab.active{background:#fff;color:#141744;box-shadow:0 2px 6px rgba(20,23,68,.08)}
+      .rg-pm-input,.rg-pm-select{width:100%;box-sizing:border-box;height:40px;padding:0 12px;border-radius:10px;border:1px solid #cdd9e8;background:#f9fbfe;color:#141744;font-size:13px}
+      .rg-pm-qr{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;background:#f4f8fd;border:1px dashed #9cb5d3}
+      .rg-pm-qr-code{width:56px;height:56px;border-radius:8px;background:#fff;padding:5px;border:1px solid #dbe4f0;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;flex-shrink:0}
+      .rg-pm-qr-code i{display:block;border-radius:1px;background:#141744}
+      .rg-pm-qr-code i.b{background:#0057b8}
+      .rg-pm-qr-code i.n{background:transparent}
+      .rg-pm-sum{padding:12px 14px;border-radius:14px;background:#eef3f9;font-size:12.5px;color:#334155;margin-bottom:10px}
+      .rg-pm-row{display:flex;justify-content:space-between;margin:4px 0}
+      .rg-pm-row.tot{padding-top:7px;margin-top:7px;border-top:1px solid #d5e0ec;font-size:14.5px;font-weight:800;color:#141744}
+      .rg-pm-err{min-height:18px;font-size:12px;font-weight:700;color:#dc2626;margin-bottom:10px}
+      .rg-pm-foot{display:flex;gap:10px;justify-content:flex-end}
+      .rg-pm-btn{min-height:42px;padding:0 18px;border-radius:999px;font-size:13px;font-weight:800;cursor:pointer}
+      .rg-pm-btn:disabled{opacity:.55;cursor:not-allowed}
+      .rg-pm-btn.sec{border:1px solid #d5e0ec;background:#fff;color:#466282}
+      .rg-pm-btn.pri{border:none;background:linear-gradient(135deg,#141744,#5E83AE);color:#fff}
+      .rg-pm-spin{width:38px;height:38px;margin:0 auto 12px;border-radius:50%;border:3px solid #dce6f2;border-top-color:#141744;animation:rgPmRot .8s linear infinite}
+      @keyframes rgPmRot{to{transform:rotate(360deg)}}
+      @media(max-width:500px){.rg-pm-methods{grid-template-columns:1fr}.rg-pm-foot{flex-direction:column-reverse}.rg-pm-btn{width:100%}}
+    `;
+    document.head.appendChild(s);
+  }
+
+  window.RoomGoPayment = {
+    openCheckout(draft = {}) {
+      ensurePayStyles();
+      document.getElementById('rgPayModalBackdrop')?.remove();
+
+      const t = PAYMENT_I18N[currentLangCode] || PAYMENT_I18N.en;
+      const hotelName = String(draft.hotelName || 'RoomGo Stay').trim();
+      const hotelId = String(draft.hotelId || 'roomgo-stay').trim();
+      const location = String(draft.location || 'Malaysia').trim();
+      const image = draft.image || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80';
+      const dateRange = String(draft.dateRange || '12 Dec 2026 - 13 Dec 2026').trim();
+      const guests = String(draft.guests || '3 nights, 2 adults').trim();
+
+      const { currency, amount: baseAmount } = parsePayAmount(draft.price);
+      const feeAmount = Math.max(15, Math.round(baseAmount * 0.06));
+      const totalAmount = baseAmount + feeAmount;
+
+      let method = 'tng';
+      let tngMode = 'app';
+      let bankCode = '';
+      let busy = false;
+
+      const backdrop = document.createElement('div');
+      backdrop.id = 'rgPayModalBackdrop';
+      backdrop.className = 'rg-pm-backdrop';
+
+      const qrCells = [1,1,0,1, 1,0,1,1, 0,1,1,0, 1,1,0,1];
+
+      function renderForm() {
+        const channelBox =
+          method === 'tng'
+            ? `<div class="rg-pm-box">
+                <div class="rg-pm-tabs">
+                  <button type="button" class="rg-pm-tab ${tngMode === 'app' ? 'active' : ''}" data-tng="app">${t.tngApp}</button>
+                  <button type="button" class="rg-pm-tab ${tngMode === 'qr' ? 'active' : ''}" data-tng="qr">${t.tngQr}</button>
+                </div>
+                ${
+                  tngMode === 'qr'
+                    ? `<div class="rg-pm-qr">
+                        <div class="rg-pm-qr-code">${qrCells.map((v, i) => `<i class="${v === 0 ? 'n' : i % 3 === 0 ? 'b' : ''}"></i>`).join('')}</div>
+                        <div style="font-size:12px;color:#334155;"><strong>${fmtPayMoney(currency, totalAmount)}</strong><br/>${t.tngQrNote}</div>
+                      </div>`
+                    : `<label style="display:block;font-size:12px;font-weight:700;color:#141744;margin-bottom:6px;">${t.tngPhone}</label>
+                       <input type="tel" class="rg-pm-input" id="rgPmTngPhone" placeholder="${t.tngPhonePh}" />`
+                }
+              </div>`
+            : `<div class="rg-pm-box">
+                <label style="display:block;font-size:12px;font-weight:700;color:#141744;margin-bottom:6px;">${t.fpxBank}</label>
+                <select class="rg-pm-select" id="rgPmBank">
+                  <option value="">${t.fpxPlaceholder}</option>
+                  ${PAYMENT_BANKS.map((b) => `<option value="${b.code}" ${bankCode === b.code ? 'selected' : ''}>${b.name} (${b.sub})</option>`).join('')}
+                </select>
+              </div>`;
+
+        backdrop.innerHTML = `
+          <div class="rg-pm-card" role="dialog" aria-modal="true">
+            <div class="rg-pm-top">
+              <div>
+                <div class="rg-pm-kicker">${t.kicker}</div>
+                <h2 class="rg-pm-title">${t.title}</h2>
+                <p class="rg-pm-sub">${t.sub}</p>
+              </div>
+              <button type="button" class="rg-pm-x" id="rgPmClose" aria-label="${t.close}">×</button>
+            </div>
+
+            <div class="rg-pm-hotel">
+              <img src="${image}" alt="${hotelName}" />
+              <div style="min-width:0;flex:1;">
+                <div class="rg-pm-hname">${hotelName}</div>
+                <div class="rg-pm-hmeta">📍 ${location} · ${guests}</div>
+                <div class="rg-pm-hmeta">📅 ${dateRange}</div>
+              </div>
+            </div>
+
+            <div class="rg-pm-methods">
+              <button type="button" class="rg-pm-mbtn ${method === 'tng' ? 'active' : ''}" data-pm="tng">
+                <span class="rg-pm-tag tng">${t.tngBadge}</span>
+                <div class="rg-pm-mtitle">${t.tngTitle}</div>
+                <div class="rg-pm-mdesc">${t.tngDesc}</div>
+              </button>
+              <button type="button" class="rg-pm-mbtn ${method === 'fpx' ? 'active' : ''}" data-pm="fpx">
+                <span class="rg-pm-tag fpx">${t.fpxBadge}</span>
+                <div class="rg-pm-mtitle">${t.fpxTitle}</div>
+                <div class="rg-pm-mdesc">${t.fpxDesc}</div>
+              </button>
+            </div>
+
+            ${channelBox}
+
+            <div class="rg-pm-sum">
+              <div class="rg-pm-row"><span>${t.subtotal}</span><span>${fmtPayMoney(currency, baseAmount)}</span></div>
+              <div class="rg-pm-row"><span>${t.fee}</span><span>${fmtPayMoney(currency, feeAmount)}</span></div>
+              <div class="rg-pm-row tot"><span>${t.total}</span><span>${fmtPayMoney(currency, totalAmount)}</span></div>
+            </div>
+
+            <div style="font-size:11.5px;font-weight:700;color:#2c6e58;margin-bottom:8px;">✨ ${t.reward}</div>
+            <div class="rg-pm-err" id="rgPmErr"></div>
+
+            <div class="rg-pm-foot">
+              <button type="button" class="rg-pm-btn sec" id="rgPmCancel">${t.cancel}</button>
+              <button type="button" class="rg-pm-btn pri" id="rgPmSubmit">${t.payBtn} · ${fmtPayMoney(currency, totalAmount)}</button>
+            </div>
+          </div>
+        `;
+
+        backdrop.querySelector('#rgPmClose')?.addEventListener('click', () => {
+          if (!busy) backdrop.remove();
+        });
+        backdrop.querySelector('#rgPmCancel')?.addEventListener('click', () => {
+          if (!busy) backdrop.remove();
+        });
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop && !busy) backdrop.remove();
+        });
+
+        backdrop.querySelectorAll('[data-pm]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (busy) return;
+            method = btn.dataset.pm;
+            renderForm();
+          });
+        });
+
+        backdrop.querySelectorAll('[data-tng]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (busy) return;
+            tngMode = btn.dataset.tng;
+            renderForm();
+          });
+        });
+
+        backdrop.querySelector('#rgPmBank')?.addEventListener('change', (e) => {
+          bankCode = e.target.value;
+          const err = backdrop.querySelector('#rgPmErr');
+          if (err && bankCode) err.textContent = '';
+        });
+
+        backdrop.querySelector('#rgPmSubmit')?.addEventListener('click', () => {
+          if (busy) return;
+          if (method === 'fpx') {
+            bankCode = backdrop.querySelector('#rgPmBank')?.value || bankCode;
+            if (!bankCode) {
+              const err = backdrop.querySelector('#rgPmErr');
+              if (err) err.textContent = t.fpxNeedBank;
+              return;
+            }
+          }
+
+          busy = true;
+          backdrop.innerHTML = `
+            <div class="rg-pm-card" style="text-align:center;padding:28px 20px;">
+              <div class="rg-pm-spin"></div>
+              <h2 class="rg-pm-title">${t.processing}</h2>
+              <p class="rg-pm-sub">${t.processingSub}</p>
+            </div>
+          `;
+
+          setTimeout(() => {
+            const bookingId = 'RG-' + Math.floor(100000 + Math.random() * 900000);
+            const record = {
+              bookingId,
+              hotelId,
+              hotelName,
+              location,
+              image,
+              dateRange,
+              guests,
+              price: fmtPayMoney(currency, totalAmount),
+              paymentMethod: method === 'tng' ? t.tngBadge : `${t.fpxBadge} (${bankCode})`,
+              status: 'Confirmed',
+              bookedAt: new Date().toLocaleDateString()
+            };
+
+            const existing = loadJson('roomgo_bookings_v1', []);
+            existing.unshift(record);
+            saveJson('roomgo_bookings_v1', existing);
+            window.dispatchEvent(new CustomEvent('roomgo:bookingcreated', { detail: record }));
+
+            busy = false;
+            backdrop.innerHTML = `
+              <div class="rg-pm-card" style="text-align:center;padding:24px 20px;">
+                <div class="rg-pm-kicker">${t.kicker}</div>
+                <h2 class="rg-pm-title" style="margin-top:6px;">${t.successTitle}</h2>
+                <p class="rg-pm-sub">${t.successSub}</p>
+                <div style="margin:14px 0;padding:7px 14px;display:inline-block;border-radius:999px;background:#eef4fa;font-size:12.5px;font-weight:800;color:#141744;">
+                  ${record.bookingId} · ${record.paymentMethod} · ${record.price}
+                </div>
+                <div class="rg-pm-foot" style="justify-content:center;margin-top:6px;">
+                  <button type="button" class="rg-pm-btn sec" id="rgPmDone">${t.done}</button>
+                  <button type="button" class="rg-pm-btn pri" id="rgPmProfile">${t.goProfile}</button>
+                </div>
+              </div>
+            `;
+
+            backdrop.querySelector('#rgPmDone')?.addEventListener('click', () => backdrop.remove());
+            backdrop.querySelector('#rgPmProfile')?.addEventListener('click', () => {
+              backdrop.remove();
+              window.location.href = 'profile.html';
+            });
+          }, 900);
+        });
+      }
+
+      document.body.appendChild(backdrop);
+      renderForm();
+    }
+  };
+
   // 自动同步全局 footer（若当前页面已有 .rg-footer 或为 signin 页面则跳过）
   if (
     !document.body.classList.contains('rg-signin-body') &&
@@ -3260,90 +3708,105 @@ let activeDetailHotelId = '';
       }
     }
 
-    function drawSavedStays() {
-      const savedContainer = document.getElementById('rgSavedList');
-      if (!savedContainer) return;
+   function drawSavedStays() {
+  const savedContainer = document.getElementById('rgSavedList');
+  if (!savedContainer) return;
 
-      const lang = getCanonicalRoomGoLang();
-      const isZh = lang === 'zh-CN';
-      const isMs = lang === 'ms';
+  const lang = getCanonicalRoomGoLang();
+  const dict = (typeof TRANSLATIONS !== 'undefined' && (TRANSLATIONS[lang] || TRANSLATIONS.en)) || {};
+  const isZh = lang === 'zh-CN';
+  const isMs = lang === 'ms';
 
-      const savedIds = readJSON(FAV_KEY, []);
-      const allHotels = Array.isArray(window.__ROOMGO_ALL_HOTELS__) ? window.__ROOMGO_ALL_HOTELS__ : [];
-      const likedHotels = savedIds
-        .map((id) => allHotels.find((h) => h.id === id))
-        .filter(Boolean);
+  const savedIds = readJSON(FAV_KEY, []);
+  const allHotels = Array.isArray(window.__ROOMGO_ALL_HOTELS__) ? window.__ROOMGO_ALL_HOTELS__ : [];
+  const likedHotels = savedIds
+    .map((id) => allHotels.find((h) => h.id === id))
+    .filter(Boolean)
+    .map((rawHotel) =>
+      typeof window.__ROOMGO_LOCALIZE_HOTEL__ === 'function'
+        ? window.__ROOMGO_LOCALIZE_HOTEL__(rawHotel, lang)
+        : rawHotel
+    );
 
-      if (!likedHotels.length) {
-        savedContainer.innerHTML = `
-          <div class="rg-empty-box">
-            <strong>${isZh ? '还没有收藏任何酒店。' : isMs ? 'Belum ada hotel disimpan.' : 'No saved hotels yet.'}</strong>
-            <p style="margin:6px 0 0;font-size:13px;">
-              ${isZh ? '前往首页或住宿列表点击爱心即可收藏。' : isMs ? 'Tekan ikon hati pada hotel di laman utama untuk menyimpan.' : 'Tap the heart icon on any hotel card to save it here.'}
-            </p>
-            <a href="index.html">${isZh ? '去探索酒店' : isMs ? 'Teroka Hotel' : 'Explore Stays'}</a>
+  if (!likedHotels.length) {
+    savedContainer.innerHTML = `
+      <div class="rg-empty-box">
+        <strong>${isZh ? '还没有收藏任何酒店。' : isMs ? 'Belum ada hotel disimpan.' : 'No saved hotels yet.'}</strong>
+        <p style="margin:6px 0 0;font-size:13px;">
+          ${isZh ? '前往首页或住宿列表点击爱心即可收藏。' : isMs ? 'Tekan ikon hati pada hotel di laman utama untuk menyimpan.' : 'Tap the heart icon on any hotel card to save it here.'}
+        </p>
+        <a href="index.html">${isZh ? '去探索酒店' : isMs ? 'Teroka Hotel' : 'Explore Stays'}</a>
+      </div>
+    `;
+    return;
+  }
+
+  savedContainer.innerHTML = likedHotels
+    .map((hotel) => {
+      const stayMeta = String(hotel.stayMeta || '3 nights, 2 adults').replace(
+        /(\d+)\s*nights?,\s*(\d+)\s*adults?/i,
+        (_, nights, adults) => {
+          if (isZh) return `${nights}晚 · ${adults}位成人`;
+          const units = (dict.bookingStayMeta || 'nights, adults').split(', ');
+          return `${nights} ${units[0]}, ${adults} ${units[1]}`;
+        }
+      );
+
+      return `
+        <article class="rg-saved-card" data-hotel-id="${hotel.id}">
+          <img src="${hotel.image}" alt="${hotel.fullName || hotel.name}" />
+          <div class="rg-saved-info">
+            <div class="rg-saved-kicker">
+              <span>❤️ ${isZh ? '已收藏心愿单' : isMs ? 'Disimpan' : 'Saved Stay'}</span>
+              <span class="rg-saved-score-pill">⭐ ${hotel.score}</span>
+            </div>
+            <h3 class="rg-saved-title">${hotel.fullName || hotel.name}</h3>
+            <div class="rg-saved-meta">
+              📍 ${hotel.locationLabel || hotel.city}<br/>
+              🛏️ ${stayMeta}
+            </div>
           </div>
-        `;
-        return;
+          <div class="rg-saved-right">
+            <span class="rg-booking-status Confirmed">${isZh ? '可预订' : isMs ? 'Tersedia' : 'Available'}</span>
+            <div class="rg-saved-price">${hotel.price}</div>
+            <div class="rg-saved-actions">
+              <button type="button" class="rg-unsave-btn" data-unsave="${hotel.id}">
+                ${isZh ? '取消收藏' : isMs ? 'Buang' : 'Remove'}
+              </button>
+              <button type="button" class="rg-book-saved-btn" data-book-saved="${hotel.id}">
+                ${isZh ? '立即预订' : isMs ? 'Tempah' : 'Book'}
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  savedContainer.querySelectorAll('[data-unsave]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const targetId = btn.dataset.unsave;
+      const nextIds = readJSON(FAV_KEY, []).filter((id) => id !== targetId);
+      writeJSON(FAV_KEY, nextIds);
+      if (typeof window.__ROOMGO_SET_FAVS__ === 'function') {
+        window.__ROOMGO_SET_FAVS__(nextIds);
       }
+      updateSummary();
+      drawSavedStays();
+    });
+  });
 
-      savedContainer.innerHTML = likedHotels
-        .map(
-          (hotel) => `
-          <article class="rg-saved-card" data-hotel-id="${hotel.id}">
-            <img src="${hotel.image}" alt="${hotel.fullName || hotel.name}" />
-            <div class="rg-saved-info">
-              <div class="rg-saved-kicker">
-                <span>❤️ ${isZh ? '已收藏心愿单' : isMs ? 'Disimpan' : 'Saved Stay'}</span>
-                <span class="rg-saved-score-pill">⭐ ${hotel.score}</span>
-              </div>
-              <h3 class="rg-saved-title">${hotel.fullName || hotel.name}</h3>
-              <div class="rg-saved-meta">
-                📍 ${hotel.locationLabel || hotel.city}<br/>
-                🛏️ ${hotel.stayMeta || '3 nights, 2 adults'}
-              </div>
-            </div>
-            <div class="rg-saved-right">
-              <span class="rg-booking-status Confirmed">${isZh ? '可预订' : isMs ? 'Tersedia' : 'Available'}</span>
-              <div class="rg-saved-price">${hotel.price}</div>
-              <div class="rg-saved-actions">
-                <button type="button" class="rg-unsave-btn" data-unsave="${hotel.id}">
-                  ${isZh ? '取消收藏' : isMs ? 'Buang' : 'Remove'}
-                </button>
-                <button type="button" class="rg-book-saved-btn" data-book-saved="${hotel.id}">
-                  ${isZh ? '立即预订' : isMs ? 'Tempah' : 'Book'}
-                </button>
-              </div>
-            </div>
-          </article>
-        `
-        )
-        .join('');
-
-      savedContainer.querySelectorAll('[data-unsave]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const targetId = btn.dataset.unsave;
-          const nextIds = readJSON(FAV_KEY, []).filter((id) => id !== targetId);
-          writeJSON(FAV_KEY, nextIds);
-          if (typeof window.__ROOMGO_SET_FAVS__ === 'function') {
-            window.__ROOMGO_SET_FAVS__(nextIds);
-          }
-          updateSummary();
-          drawSavedStays();
-        });
-      });
-
-      savedContainer.querySelectorAll('[data-book-saved]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const targetId = btn.dataset.bookSaved;
-          if (typeof window.__ROOMGO_OPEN_DETAIL__ === 'function') {
-            window.__ROOMGO_OPEN_DETAIL__(targetId);
-          }
-        });
-      });
-    }
+  savedContainer.querySelectorAll('[data-book-saved]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const targetId = btn.dataset.bookSaved;
+      if (typeof window.__ROOMGO_OPEN_DETAIL__ === 'function') {
+        window.__ROOMGO_OPEN_DETAIL__(targetId);
+      }
+    });
+  });
+}
 
     let filterMode = 'all';
     function drawBookings() {
@@ -3451,15 +3914,16 @@ let activeDetailHotelId = '';
             let accepted = false;
             if (dialog) {
               accepted = await dialog({
-                type: 'confirm',
-                tone: 'danger',
-                kicker: 'ROOMGO · BOOKINGS',
-                badge: `🧾 ${id}`,
-                title: isZh ? '确认取消这笔预订？' : isMs ? 'Batalkan tempahan ini?' : 'Cancel this booking?',
-                message: confirmMsg,
-                confirmText: isZh ? '确认取消' : isMs ? 'Ya, Batalkan' : 'Cancel Booking',
-                cancelText: isZh ? '保留订单' : isMs ? 'Kekalkan' : 'Keep Booking'
-              });
+  type: 'confirm',
+  tone: 'danger',
+  icon: 'cancel',
+  kicker: 'ROOMGO · BOOKINGS',
+  badge: `🧾 ${id}`,
+  title: isZh ? '确认取消这笔预订？' : isMs ? 'Batalkan tempahan ini?' : 'Cancel this booking?',
+  message: confirmMsg,
+  confirmText: isZh ? '确认取消' : isMs ? 'Ya, Batalkan' : 'Cancel Booking',
+  cancelText: isZh ? '保留订单' : isMs ? 'Kekalkan' : 'Keep Booking'
+});
             } else {
               accepted = window.confirm(confirmMsg);
             }
@@ -3638,7 +4102,7 @@ let activeDetailHotelId = '';
       }
     });
 
-    window.addEventListener('roomgo:langchange', () => {
+    window.addEventListener('roomgo:bookingcreated', () => {
       updateSummary();
       drawBookings();
       drawSavedStays();
