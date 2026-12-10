@@ -3845,6 +3845,132 @@ const PAYMENT_I18N = {
   });
 }
 
+    function localizeBookingRecord(b, lang) {
+      const isZh = lang === 'zh-CN';
+      const isMs = lang === 'ms';
+      const allHotels = Array.isArray(window.__ROOMGO_ALL_HOTELS__) ? window.__ROOMGO_ALL_HOTELS__ : [];
+
+      const rawHotel =
+        allHotels.find((h) => h.id === b.hotelId) ||
+        allHotels.find(
+          (h) =>
+            h.name === b.hotelName ||
+            h.fullName === b.hotelName ||
+            (b.hotelName && String(b.hotelName).includes(h.name))
+        );
+
+      const locHotel =
+        rawHotel && typeof window.__ROOMGO_LOCALIZE_HOTEL__ === 'function'
+          ? window.__ROOMGO_LOCALIZE_HOTEL__(rawHotel, lang)
+          : rawHotel;
+
+      const hotelName = locHotel ? locHotel.fullName || locHotel.name : b.hotelName;
+      let location = locHotel ? locHotel.locationLabel || locHotel.city : b.location || '';
+
+      if (!locHotel && location) {
+        const cityMap = isZh
+          ? {
+              'Kuala Lumpur': '吉隆坡',
+              'Penang': '槟城',
+              'Pulau Pinang': '槟城',
+              'Langkawi': '兰卡威',
+              'Melaka': '马六甲',
+              'Ipoh': '怡保',
+              'Johor Bahru': '新山',
+              'Genting Highlands': '云顶高原',
+              'Cameron Highlands': '金马伦高原',
+              'Kota Kinabalu': '亚庇',
+              'Kuching': '古晋',
+              'Malaysia': '马来西亚'
+            }
+          : isMs
+          ? {
+              '吉隆坡': 'Kuala Lumpur',
+              '槟城': 'Pulau Pinang',
+              'Penang': 'Pulau Pinang',
+              '兰卡威': 'Langkawi',
+              '马六甲': 'Melaka',
+              '怡保': 'Ipoh',
+              '新山': 'Johor Bahru',
+              '云顶高原': 'Tanah Tinggi Genting',
+              '金马伦高原': 'Cameron Highlands',
+              '亚庇': 'Kota Kinabalu',
+              '古晋': 'Kuching',
+              '马来西亚': 'Malaysia'
+            }
+          : {
+              '吉隆坡': 'Kuala Lumpur',
+              '槟城': 'Penang',
+              'Pulau Pinang': 'Penang',
+              '兰卡威': 'Langkawi',
+              '马六甲': 'Melaka',
+              '怡保': 'Ipoh',
+              '新山': 'Johor Bahru',
+              '云顶高原': 'Genting Highlands',
+              '金马伦高原': 'Cameron Highlands',
+              '亚庇': 'Kota Kinabalu',
+              '古晋': 'Kuching',
+              '马来西亚': 'Malaysia'
+            };
+        Object.keys(cityMap)
+          .sort((a, b) => b.length - a.length)
+          .forEach((k) => {
+            if (location.includes(k)) location = location.split(k).join(cityMap[k]);
+          });
+      }
+
+      let guestsText = String(b.guests || '')
+        .replace(/(\d+)\s*(?:nights?|malam|晚)/gi, (_, n) =>
+          isZh ? `${n}晚` : isMs ? `${n} malam` : `${n} nights`
+        )
+        .replace(/(\d+)\s*(?:adults?|dewasa|位?成人)/gi, (_, n) =>
+          isZh ? `${n}位成人` : isMs ? `${n} dewasa` : `${n} adults`
+        )
+        .replace(/(\d+)\s*(?:travelers?|tetamu|位?旅客)/gi, (_, n) =>
+          isZh ? `${n}位旅客` : isMs ? `${n} tetamu` : `${n} travelers`
+        )
+        .replace(/(\d+)\s*(?:rooms?|bilik|间房)/gi, (_, n) =>
+          isZh ? `${n}间房` : isMs ? `${n} bilik` : `${n} room${Number(n) > 1 ? 's' : ''}`
+        );
+      if (isZh) {
+        guestsText = guestsText.replace(/,\s*/g, ' · ');
+      }
+
+      let dateRangeText = String(b.dateRange || '');
+      const monthEnToZh = {
+        Jan: '1月', Feb: '2月', Mar: '3月', Apr: '4月', May: '5月', Jun: '6月',
+        Jul: '7月', Aug: '8月', Sep: '9月', Oct: '10月', Nov: '11月', Dec: '12月'
+      };
+      const monthEnToMs = {
+        Jan: 'Jan', Feb: 'Feb', Mar: 'Mac', Apr: 'Apr', May: 'Mei', Jun: 'Jun',
+        Jul: 'Jul', Aug: 'Ogo', Sep: 'Sep', Oct: 'Okt', Nov: 'Nov', Dec: 'Dis'
+      };
+      if (isZh) {
+        dateRangeText = dateRangeText.replace(
+          /\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4})\b/gi,
+          (_, d, m, y) => {
+            const key = m.charAt(0).toUpperCase() + m.slice(1, 3).toLowerCase();
+            return `${y}年${monthEnToZh[key] || m}${d}日`;
+          }
+        );
+      } else if (isMs) {
+        dateRangeText = dateRangeText.replace(
+          /\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4})\b/gi,
+          (_, d, m, y) => {
+            const key = m.charAt(0).toUpperCase() + m.slice(1, 3).toLowerCase();
+            return `${d} ${monthEnToMs[key] || m} ${y}`;
+          }
+        );
+      }
+
+      return {
+        hotelName,
+        location,
+        guestsText,
+        dateRangeText
+      };
+    }
+
     let filterMode = 'all';
     function drawBookings() {
       const lang = getCanonicalRoomGoLang();
@@ -3854,8 +3980,6 @@ const PAYMENT_I18N = {
 
       const refLabel = dict.bookingRefLabel || (isZh ? '订单号：' : isMs ? 'Ruj:' : 'Ref:');
       const todayLabel = isZh ? '今天' : isMs ? 'Hari ini' : 'Today';
-      const travelerWord = dict.bookingTravelerUnit || (isZh ? '位旅客' : isMs ? 'tetamu' : 'travelers');
-      const roomWord = dict.bookingRoomUnit || (isZh ? '间房' : isMs ? 'bilik' : 'room');
       const confirmedLabel = dict.bookingStatusConfirmed || (isZh ? '已确认' : isMs ? 'Disahkan' : 'Confirmed');
       const cancelledLabel = dict.bookingStatusCancelled || (isZh ? '已取消' : isMs ? 'Dibatalkan' : 'Cancelled');
       const cancelBtnLabel = dict.bookingCancelBtn || (isZh ? '取消预订' : isMs ? 'Batal' : 'Cancel');
@@ -3888,19 +4012,17 @@ const PAYMENT_I18N = {
       bookingsContainer.innerHTML = rows
         .map((b) => {
           const statusText = b.status === 'Cancelled' ? cancelledLabel : confirmedLabel;
-          const guestsText = String(b.guests || '')
-            .replace(/\btravelers?\b/gi, travelerWord)
-            .replace(/\brooms?\b/gi, roomWord);
+          const localized = localizeBookingRecord(b, lang);
 
           return `
             <article class="rg-booking-card">
-              <img src="${b.image}" alt="${b.hotelName}" />
+              <img src="${b.image}" alt="${localized.hotelName}" />
               <div>
                 <div class="rg-booking-ref">${refLabel} ${b.bookingId} · ${b.bookedAt || todayLabel}</div>
-                <h3 class="rg-booking-title">${b.hotelName}</h3>
+                <h3 class="rg-booking-title">${localized.hotelName}</h3>
                 <div class="rg-booking-meta">
-                  📍 ${b.location}<br/>
-                  📅 ${b.dateRange} · 👤 ${guestsText}
+                  📍 ${localized.location}<br/>
+                  📅 ${localized.dateRangeText} · 👤 ${localized.guestsText}
                 </div>
               </div>
               <div class="rg-booking-right">
@@ -3917,7 +4039,7 @@ const PAYMENT_I18N = {
         })
         .join('');
 
-     bookingsContainer.querySelectorAll('[data-cancel]').forEach((btn) => {
+      bookingsContainer.querySelectorAll('[data-cancel]').forEach((btn) => {
         btn.onclick = async (event) => {
           event.preventDefault();
           event.stopPropagation();
@@ -3951,16 +4073,16 @@ const PAYMENT_I18N = {
             let accepted = false;
             if (dialog) {
               accepted = await dialog({
-  type: 'confirm',
-  tone: 'danger',
-  icon: 'cancel',
-  kicker: 'ROOMGO · BOOKINGS',
-  badge: `🧾 ${id}`,
-  title: isZh ? '确认取消这笔预订？' : isMs ? 'Batalkan tempahan ini?' : 'Cancel this booking?',
-  message: confirmMsg,
-  confirmText: isZh ? '确认取消' : isMs ? 'Ya, Batalkan' : 'Cancel Booking',
-  cancelText: isZh ? '保留订单' : isMs ? 'Kekalkan' : 'Keep Booking'
-});
+                type: 'confirm',
+                tone: 'danger',
+                icon: 'cancel',
+                kicker: 'ROOMGO · BOOKINGS',
+                badge: `🧾 ${id}`,
+                title: isZh ? '确认取消这笔预订？' : isMs ? 'Batalkan tempahan ini?' : 'Cancel this booking?',
+                message: confirmMsg,
+                confirmText: isZh ? '确认取消' : isMs ? 'Ya, Batalkan' : 'Cancel Booking',
+                cancelText: isZh ? '保留订单' : isMs ? 'Kekalkan' : 'Keep Booking'
+              });
             } else {
               accepted = window.confirm(confirmMsg);
             }
@@ -4219,6 +4341,12 @@ async function handleAccountDeletion() {
       drawSavedStays();
     });
 
+    window.addEventListener('roomgo:langchange', () => {
+      updateSummary();
+      drawBookings();
+      drawSavedStays();
+    });
+    
     updateSummary();
     drawBookings();
     drawSavedStays();
