@@ -7,7 +7,7 @@
   <title>RoomGo.com - Your Next Trip Start Here</title>
   <link rel="stylesheet" href="./css/style.css" />
   <style>
-    /* 半透明磨砂顶栏（贴合设计稿） */
+    /* 半透明磨砂顶栏 */
     .navbar {
       position: fixed;
       top: 0;
@@ -66,21 +66,21 @@
       box-shadow: 0 8px 20px rgba(94, 131, 174, 0.28);
     }
 
-    /* 保持 deals 区底部间距对称 */
     .deals-carousel-section {
       margin-bottom: 0 !important;
       padding-bottom: 8px !important;
     }
 
     /* =========================================================
-       RoomGo 品牌配色 + ~7s 抽屉推升比价 & 精致小装饰横幅
-       上下间距对称（28px auto !important），居中平衡
+       参考 p1 (Trivago) 整体构图 + 侧向滑入 & 精致装饰动画
+       横竖屏统一，三张价格横条互不重叠遮挡
        Palette: #5E83AE / #2A2A2A / #333B49 / #FDF7F2
        ========================================================= */
     .rg-trivago-banner-wrap {
       max-width: 1280px !important;
       margin: 28px auto !important;
       padding: 0 28px !important;
+      box-sizing: border-box;
     }
 
     .rg-shortcut-banner {
@@ -94,16 +94,17 @@
       display: grid;
       grid-template-columns: auto auto minmax(0, 1fr) auto;
       align-items: stretch;
-      min-height: 268px;
+      min-height: 292px;
       border-radius: 22px;
       overflow: hidden;
       background: var(--rg-cream);
-      box-shadow: 0 16px 38px rgba(51, 59, 73, 0.12);
-      border: 1px solid rgba(94, 131, 174, 0.24);
+      box-shadow: 0 18px 42px rgba(51, 59, 73, 0.13);
+      border: 1px solid rgba(94, 131, 174, 0.25);
     }
 
+    /* 左右装饰色带 */
     .rg-stripe {
-      width: 46px;
+      width: 44px;
       flex-shrink: 0;
       transform: scaleY(0);
       transform-origin: center;
@@ -122,68 +123,77 @@
     }
 
     .rg-stripe-right {
-      width: 74px;
+      width: 72px;
       background: var(--rg-brand);
       transition-delay: 0.24s;
     }
 
+    /* 中间主区域 */
     .rg-shortcut-main {
       display: grid;
-      grid-template-columns: minmax(250px, 0.95fr) minmax(420px, 1.35fr);
+      grid-template-columns: minmax(240px, 0.92fr) minmax(360px, 1.18fr);
       align-items: center;
       gap: 24px;
-      padding: 20px 36px;
+      padding: 0 40px;
       background: var(--rg-cream);
       clip-path: inset(0 100% 0 0 round 16px);
       opacity: 0;
+      min-width: 0;
       transition:
-        clip-path 0.85s var(--rg-ease) 0.18s,
-        opacity 0.5s ease 0.18s;
+        clip-path 0.85s var(--rg-ease) 0.16s,
+        opacity 0.5s ease 0.16s;
     }
 
+    /* 左侧文案区 */
     .rg-shortcut-copy {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 10px;
+      gap: 11px;
+      padding: 26px 0;
       opacity: 0;
-      transform: translateX(-22px);
-      transition: transform 0.7s var(--rg-ease) 0.42s, opacity 0.55s ease 0.42s;
+      transform: translateX(-24px);
+      min-width: 0;
+      transition: transform 0.7s var(--rg-ease) 0.4s, opacity 0.55s ease 0.4s;
     }
 
     .rg-shortcut-title {
       margin: 0;
-      font-size: clamp(22px, 2.5vw, 31px);
-      line-height: 1.22;
+      font-size: clamp(23px, 2.5vw, 32px);
+      line-height: 1.24;
       font-weight: 800;
       color: var(--rg-ink);
       letter-spacing: -0.02em;
+      overflow-wrap: anywhere;
     }
 
     .rg-shortcut-sub {
       margin: 0;
-      font-size: 13px;
+      font-size: 13.5px;
+      line-height: 1.5;
       color: var(--rg-slate);
-      opacity: 0.85;
+      opacity: 0.86;
+      overflow-wrap: anywhere;
     }
 
     .rg-shortcut-cta {
       margin-top: 4px;
-      padding: 8px 18px;
+      padding: 9px 20px;
       border-radius: 999px;
       border: 1px solid var(--rg-ink);
       background: var(--rg-ink);
       color: var(--rg-cream);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       opacity: 0;
       transform: translateY(10px);
       transition:
-        transform 0.5s var(--rg-spring) 0.65s,
-        opacity 0.45s ease 0.65s,
+        transform 0.5s var(--rg-spring) 0.62s,
+        opacity 0.45s ease 0.62s,
         background-color 0.22s ease,
-        border-color 0.22s ease;
+        border-color 0.22s ease,
+        box-shadow 0.22s ease;
     }
 
     .rg-shortcut-cta:hover {
@@ -191,80 +201,86 @@
       border-color: var(--rg-brand);
       color: #ffffff;
       transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(94, 131, 174, 0.3);
     }
 
+    /* 右侧舞台：紧贴底边，还原 p1 大手机从底部探出 */
     .rg-shortcut-stage {
       position: relative;
+      align-self: end;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      min-height: 232px;
-      padding-top: 10px;
+      padding-top: 18px;
+      min-width: 0;
     }
 
     .rg-stage-inner {
       position: relative;
-      width: 348px;
-      height: 228px;
+      width: 390px;
+      height: 274px;
       display: flex;
       justify-content: center;
       align-items: flex-end;
     }
 
+    /* 大手机框体：底部紧贴横幅底边，容纳顶部大图 + 三条互不重叠的价格横条 */
     .rg-phone-mock {
       position: relative;
-      width: 212px;
-      height: 222px;
+      width: 248px;
+      height: 268px;
       background: #ffffff;
-      border: 2.5px solid var(--rg-ink);
+      border: 3.5px solid var(--rg-ink);
       border-bottom: none;
-      border-top-left-radius: 26px;
-      border-top-right-radius: 26px;
-      padding: 8px 11px 0;
-      box-shadow: 0 16px 32px rgba(42, 42, 42, 0.14);
-      transform: translateY(58px) scale(0.95);
+      border-top-left-radius: 30px;
+      border-top-right-radius: 30px;
+      padding: 10px 14px 0;
+      box-shadow: 0 18px 36px rgba(42, 42, 42, 0.14);
+      transform: translateY(64px) scale(0.95);
       opacity: 0;
-      transition: transform 0.78s var(--rg-spring) 0.9s, opacity 0.5s ease 0.9s;
+      transition: transform 0.78s var(--rg-spring) 0.72s, opacity 0.48s ease 0.72s;
       z-index: 2;
       overflow: hidden;
+      box-sizing: border-box;
     }
 
+    /* 手机玻璃高光扫过 */
     .rg-phone-mock::after {
       content: "";
       position: absolute;
       inset: 0;
       background: linear-gradient(115deg,
-          transparent 20%,
-          rgba(255, 255, 255, 0.55) 50%,
-          transparent 80%);
+          transparent 22%,
+          rgba(255, 255, 255, 0.65) 50%,
+          transparent 78%);
       transform: translateX(-140%);
       pointer-events: none;
       z-index: 12;
     }
 
     .rg-phone-notch {
-      width: 44px;
+      width: 48px;
       height: 4px;
       border-radius: 999px;
-      background: #d8e0ea;
-      margin: 0 auto 5px;
+      background: #dce3ec;
+      margin: 0 auto 6px;
     }
 
     .rg-phone-brand {
       text-align: center;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
       color: var(--rg-brand);
-      margin-bottom: 6px;
+      margin-bottom: 7px;
       opacity: 0;
-      transition: opacity 0.4s ease 1.15s;
+      transition: opacity 0.4s ease 0.95s;
     }
 
     .rg-phone-preview {
       position: relative;
-      height: 72px;
-      border-radius: 10px;
+      height: 62px;
+      border-radius: 11px;
       overflow: hidden;
       background: #e6eef7;
     }
@@ -274,57 +290,61 @@
       height: 100%;
       object-fit: cover;
       transform: scale(1.14);
-      transition: transform 1s var(--rg-ease) 1.05s;
+      transition: transform 1s var(--rg-ease) 0.9s;
     }
 
-    .rg-phone-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-top: 6px;
-      font-size: 10.5px;
-      font-weight: 800;
-      color: var(--rg-ink);
-      opacity: 0;
-      transition: opacity 0.4s ease 1.3s;
-    }
-
-    .rg-phone-stars {
-      color: var(--rg-brand);
-      letter-spacing: 0.5px;
-    }
-
+    /* 三张酒店比价横条：纵向等距排列在手机下半部，彼此完全不重叠、不遮挡 */
     .rg-drawer-card {
       position: absolute;
-      height: 42px;
-      padding: 6px 12px;
-      border-radius: 10px;
+      left: 50%;
+      width: 286px;
+      height: 44px;
+      padding: 6px 14px;
+      border-radius: 11px;
       background: #ffffff;
-      border: 1.5px solid rgba(94, 131, 174, 0.3);
-      box-shadow: 0 10px 22px rgba(42, 42, 42, 0.14);
+      border: 1.5px solid rgba(94, 131, 174, 0.28);
+      box-shadow: 0 8px 20px rgba(42, 42, 42, 0.11);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       cursor: pointer;
       opacity: 0;
+      z-index: 5;
+      box-sizing: border-box;
       transition:
-        top 0.68s var(--rg-spring),
-        left 0.68s var(--rg-spring),
-        width 0.68s var(--rg-spring),
-        transform 0.68s var(--rg-spring),
+        transform 0.72s var(--rg-spring),
         opacity 0.42s ease,
         background-color 0.3s ease,
         border-color 0.3s ease,
-        box-shadow 0.3s ease,
-        z-index 0.2s ease;
+        box-shadow 0.3s ease;
+    }
+
+    .rg-drawer-card:hover {
+      border-color: var(--rg-brand);
+      box-shadow: 0 12px 24px rgba(94, 131, 174, 0.22);
+    }
+
+    /* 三个独立水平轨道，间距 50px（卡片高 44px，留 6px 清晰呼吸间隙，零重叠） */
+    .rg-drawer-card.card-expedia {
+      top: 114px;
+      transform: translateX(calc(-50% - 64px)) scale(0.95);
+    }
+
+    .rg-drawer-card.card-hotels {
+      top: 164px;
+      transform: translateX(calc(-50% + 64px)) scale(0.95);
+    }
+
+    .rg-drawer-card.card-hotel {
+      top: 214px;
+      transform: translateX(calc(-50% - 64px)) scale(0.95);
     }
 
     .rg-drawer-badge {
-      padding: 3px 7px;
+      padding: 3px 8px;
       border-radius: 6px;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
       background: #eaf1f8;
       color: var(--rg-slate);
@@ -341,7 +361,7 @@
     }
 
     .rg-drawer-price {
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 900;
       color: var(--rg-ink);
       white-space: nowrap;
@@ -354,39 +374,16 @@
       white-space: nowrap;
     }
 
-    .rg-drawer-card.card-expedia {
-      left: 34px;
-      width: 266px;
-      top: 138px;
-      z-index: 6;
-      transform: translateY(38px) scale(0.95);
-    }
-
-    .rg-drawer-card.card-hotels {
-      left: 62px;
-      width: 238px;
-      top: 152px;
-      z-index: 5;
-      transform: translateY(34px) scale(0.95);
-    }
-
-    .rg-drawer-card.card-hotel {
-      left: 84px;
-      width: 214px;
-      top: 174px;
-      z-index: 4;
-      transform: translateY(30px) scale(0.95);
-    }
-
+    /* p1 同款左上角胶囊折扣标签 */
     .rg-best-tag {
       position: absolute;
-      top: -12px;
-      left: 8px;
-      padding: 2px 8px;
+      top: -11px;
+      left: 10px;
+      padding: 2px 9px;
       border-radius: 6px;
       background: var(--rg-slate);
       color: var(--rg-cream);
-      font-size: 9px;
+      font-size: 9.5px;
       font-weight: 800;
       white-space: nowrap;
       box-shadow: 0 5px 12px rgba(51, 59, 73, 0.24);
@@ -396,117 +393,118 @@
       pointer-events: none;
     }
 
-    /* 周围精致小装饰 */
+    /* p1 同款：手机两侧倾斜圆角 % 徽章与星芒装饰 */
     .rg-deco {
       position: absolute;
       pointer-events: none;
       opacity: 0;
-      z-index: 9;
+      z-index: 8;
     }
 
     .rg-deco-pct {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 9px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 900;
-      box-shadow: 0 8px 18px rgba(42, 42, 42, 0.14);
-      transition: transform 0.62s var(--rg-spring), opacity 0.42s ease;
+      box-shadow: 0 8px 18px rgba(42, 42, 42, 0.13);
+      transition: transform 0.65s var(--rg-spring), opacity 0.42s ease;
     }
 
     .rg-deco-pct.p-left {
-      left: 6px;
-      top: 106px;
+      left: 8px;
+      top: 126px;
       background: #eaf1f8;
-      border: 1.5px solid var(--rg-brand);
+      border: 2px solid var(--rg-ink);
       color: var(--rg-brand);
-      transform: translate(-14px, 12px) rotate(-18deg) scale(0.6);
-      transition-delay: 2.6s;
+      transform: translate(-16px, 12px) rotate(-18deg) scale(0.55);
+      transition-delay: 2.05s;
     }
 
     .rg-deco-pct.p-right-top {
-      right: 6px;
-      top: 46px;
-      background: var(--rg-cream);
-      border: 1.5px solid var(--rg-slate);
+      right: 10px;
+      top: 78px;
+      background: #f5ebe0;
+      border: 2px solid var(--rg-ink);
       color: var(--rg-slate);
-      transform: translate(14px, 12px) rotate(18deg) scale(0.6);
-      transition-delay: 2.95s;
+      transform: translate(16px, 12px) rotate(18deg) scale(0.55);
+      transition-delay: 2.25s;
     }
 
     .rg-deco-pct.p-right-bot {
-      right: 12px;
-      bottom: 12px;
-      width: 28px;
-      height: 28px;
-      font-size: 11.5px;
+      right: 14px;
+      top: 186px;
+      width: 30px;
+      height: 30px;
+      font-size: 12px;
       background: #ffffff;
-      border: 1.5px solid var(--rg-brand);
-      color: var(--rg-ink);
-      transform: translate(14px, 14px) rotate(-12deg) scale(0.6);
-      transition-delay: 3.3s;
+      border: 2px solid var(--rg-ink);
+      color: var(--rg-brand);
+      transform: translate(16px, 14px) rotate(-12deg) scale(0.55);
+      transition-delay: 2.45s;
     }
 
     .rg-deco-spark {
-      color: var(--rg-brand);
+      color: var(--rg-ink);
       font-size: 14px;
       line-height: 1;
       transition: transform 0.55s var(--rg-spring), opacity 0.4s ease;
     }
 
     .rg-deco-spark.s1 {
-      left: 34px;
-      top: 72px;
+      left: 28px;
+      top: 96px;
       font-size: 12px;
-      color: var(--rg-slate);
       transform: scale(0.3) rotate(-25deg);
-      transition-delay: 2.45s;
+      transition-delay: 1.95s;
     }
 
     .rg-deco-spark.s2 {
-      right: 46px;
-      top: 28px;
-      font-size: 16px;
+      right: 36px;
+      top: 52px;
+      font-size: 17px;
+      color: var(--rg-brand);
       transform: scale(0.3) rotate(20deg);
-      transition-delay: 3.1s;
+      transition-delay: 2.15s;
     }
 
     .rg-deco-spark.s3 {
-      right: 52px;
-      bottom: 42px;
-      font-size: 11px;
-      color: var(--rg-slate);
+      right: 34px;
+      top: 158px;
+      font-size: 12px;
       transform: scale(0.3) rotate(15deg);
-      transition-delay: 3.45s;
+      transition-delay: 2.35s;
     }
 
     .rg-deco-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       transition: transform 0.5s var(--rg-spring), opacity 0.4s ease;
     }
 
     .rg-deco-dot.d1 {
-      left: 18px;
-      top: 150px;
-      background: var(--rg-slate);
+      left: 22px;
+      top: 172px;
+      background: var(--rg-brand);
       transform: scale(0.2);
-      transition-delay: 2.75s;
+      transition-delay: 2.2s;
     }
 
     .rg-deco-dot.d2 {
-      right: 20px;
-      top: 96px;
-      background: var(--rg-brand);
+      right: 22px;
+      top: 126px;
+      background: var(--rg-slate);
       transform: scale(0.2);
-      transition-delay: 3.2s;
+      transition-delay: 2.4s;
     }
 
-    /* 7 秒分镜关键帧阶段 */
+    /* =========================================================
+       播放态动画序列
+       ========================================================= */
     .rg-shortcut-banner.is-playing .rg-stripe {
       transform: scaleY(1);
       opacity: 1;
@@ -530,15 +528,13 @@
     .rg-shortcut-banner.is-playing .rg-phone-mock {
       opacity: 1;
       transform: translateY(0) scale(1);
-      animation: rgPhoneBob7s 4.4s ease-in-out 5.3s infinite;
     }
 
     .rg-shortcut-banner.is-playing .rg-phone-mock::after {
-      animation: rgPhoneSweep7s 1.2s var(--rg-ease) 1.15s forwards;
+      animation: rgPhoneSweep 1.15s var(--rg-ease) 0.95s forwards;
     }
 
-    .rg-shortcut-banner.is-playing .rg-phone-brand,
-    .rg-shortcut-banner.is-playing .rg-phone-meta {
+    .rg-shortcut-banner.is-playing .rg-phone-brand {
       opacity: 1;
     }
 
@@ -546,68 +542,62 @@
       transform: scale(1);
     }
 
-    .rg-shortcut-banner.is-playing .rg-drawer-card.card-hotel {
+    /* 三张酒店价格条依次从左右交错滑入居中对齐，零重叠 */
+    .rg-shortcut-banner.is-playing .rg-drawer-card.card-expedia {
       opacity: 1;
-      top: 174px;
-      z-index: 4;
-      transform: translateY(0) scale(0.98);
-      transition-delay: 1.8s;
+      transform: translateX(-50%) scale(1);
+      transition-delay: 1.15s;
     }
 
     .rg-shortcut-banner.is-playing .rg-drawer-card.card-hotels {
       opacity: 1;
-      top: 146px;
-      z-index: 5;
-      transform: translateY(0) scale(1);
-      transition-delay: 2.15s;
+      transform: translateX(-50%) scale(1);
+      transition-delay: 1.38s;
     }
 
-    .rg-shortcut-banner.is-playing .rg-drawer-card.card-expedia {
+    .rg-shortcut-banner.is-playing .rg-drawer-card.card-hotel {
       opacity: 1;
-      top: 154px;
-      z-index: 3;
-      transform: translateY(10px) scale(0.96);
-      transition-delay: 2.45s;
+      transform: translateX(-50%) scale(1);
+      transition-delay: 1.6s;
     }
 
+    /* 周边小装饰依次弹出并轻微漂浮 */
     .rg-shortcut-banner.is-playing .rg-deco-pct.p-left {
       opacity: 1;
       transform: translate(0, 0) rotate(-14deg) scale(1);
-      animation: rgFloatLeft7s 3.2s ease-in-out 3.6s infinite;
+      animation: rgFloatLeft 3.2s ease-in-out 2.8s infinite;
     }
 
     .rg-shortcut-banner.is-playing .rg-deco-pct.p-right-top {
       opacity: 1;
       transform: translate(0, 0) rotate(14deg) scale(1);
-      animation: rgFloatRight7s 3.5s ease-in-out 3.8s infinite;
+      animation: rgFloatRight 3.5s ease-in-out 3s infinite;
     }
 
     .rg-shortcut-banner.is-playing .rg-deco-pct.p-right-bot {
       opacity: 1;
       transform: translate(0, 0) rotate(-10deg) scale(1);
-      animation: rgFloatLeft7s 3.7s ease-in-out 4.0s infinite;
+      animation: rgFloatLeft 3.7s ease-in-out 3.2s infinite;
     }
 
     .rg-shortcut-banner.is-playing .rg-deco-spark {
       opacity: 1;
       transform: scale(1) rotate(0deg);
-      animation: rgSparkTwinkle7s 2.4s ease-in-out 3.5s infinite;
+      animation: rgSparkTwinkle 2.4s ease-in-out 2.7s infinite;
     }
 
     .rg-shortcut-banner.is-playing .rg-deco-dot {
-      opacity: 0.85;
+      opacity: 0.9;
       transform: scale(1);
-      animation: rgSparkTwinkle7s 2.8s ease-in-out 3.6s infinite;
+      animation: rgSparkTwinkle 2.8s ease-in-out 2.9s infinite;
     }
 
+    /* 峰值高亮：第一条最低价亮起淡蓝渐变与左上胶囊标签，位置不变、无遮挡 */
     .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-expedia {
-      top: 104px;
-      z-index: 8;
-      transform: translateY(0) scale(1.03);
-      background: #f4f8fc;
+      background: linear-gradient(90deg, #eef5fc 0%, #e4effa 100%);
       border-color: var(--rg-brand);
-      box-shadow: 0 12px 24px rgba(94, 131, 174, 0.28);
-      animation: rgExpediaPulse7s 0.75s var(--rg-spring) 4.15s;
+      box-shadow: 0 12px 24px rgba(94, 131, 174, 0.24);
+      animation: rgBestBarPulse 0.65s var(--rg-spring);
     }
 
     .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-expedia .rg-drawer-badge {
@@ -624,57 +614,21 @@
       transform: translateY(0) scale(1);
     }
 
-    .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-hotels {
-      top: 144px;
-      z-index: 5;
-      transform: translateY(2px) scale(0.98);
-      background: #ffffff;
-      border-color: rgba(94, 131, 174, 0.25);
-      box-shadow: 0 8px 18px rgba(42, 42, 42, 0.12);
-    }
-
-    .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-hotels .rg-drawer-badge {
-      background: #eaf1f8;
-      color: var(--rg-slate);
-    }
-
-    .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-hotels .rg-drawer-price {
-      color: var(--rg-ink);
-    }
-
-    .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-hotel {
-      top: 176px;
-      z-index: 3;
-      transform: translateY(4px) scale(0.96);
-      background: #ffffff;
-      border-color: rgba(94, 131, 174, 0.22);
-      box-shadow: 0 8px 18px rgba(42, 42, 42, 0.1);
-    }
-
-    .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-hotel .rg-drawer-badge {
-      background: #eaf1f8;
-      color: var(--rg-slate);
-    }
-
-    .rg-shortcut-banner.is-playing.is-peak-stage .rg-drawer-card.card-hotel .rg-drawer-price {
-      color: var(--rg-ink);
-    }
-
-    @keyframes rgExpediaPulse7s {
+    @keyframes rgBestBarPulse {
       0% {
-        transform: translateY(8px) scale(0.98);
+        transform: translateX(-50%) scale(1);
       }
 
-      55% {
-        transform: translateY(-4px) scale(1.05);
+      50% {
+        transform: translateX(-50%) scale(1.035);
       }
 
       100% {
-        transform: translateY(0) scale(1.03);
+        transform: translateX(-50%) scale(1);
       }
     }
 
-    @keyframes rgFloatLeft7s {
+    @keyframes rgFloatLeft {
 
       0%,
       100% {
@@ -686,7 +640,7 @@
       }
     }
 
-    @keyframes rgFloatRight7s {
+    @keyframes rgFloatRight {
 
       0%,
       100% {
@@ -698,21 +652,21 @@
       }
     }
 
-    @keyframes rgSparkTwinkle7s {
+    @keyframes rgSparkTwinkle {
 
       0%,
       100% {
-        opacity: 0.9;
+        opacity: 0.92;
         transform: scale(1) rotate(0deg);
       }
 
       50% {
-        opacity: 0.45;
-        transform: scale(1.22) rotate(16deg);
+        opacity: 0.42;
+        transform: scale(1.24) rotate(18deg);
       }
     }
 
-    @keyframes rgPhoneSweep7s {
+    @keyframes rgPhoneSweep {
       0% {
         transform: translateX(-140%);
       }
@@ -722,22 +676,10 @@
       }
     }
 
-    @keyframes rgPhoneBob7s {
-
-      0%,
-      100% {
-        transform: translateY(0) scale(1);
-      }
-
-      50% {
-        transform: translateY(-4px) scale(1);
-      }
-    }
-
     .rg-replay-btn {
       position: absolute;
-      right: 88px;
-      bottom: 12px;
+      right: 84px;
+      bottom: 14px;
       z-index: 15;
       width: 34px;
       height: 34px;
@@ -758,15 +700,43 @@
       transform: rotate(-45deg) scale(1.06);
     }
 
+    /* =========================================================
+       竖屏 / 窄屏：保持与横屏完全一致的手机+三横条+小装饰造型
+       ========================================================= */
     @media (max-width: 960px) {
+      .rg-trivago-banner-wrap {
+        padding: 0 14px !important;
+        margin: 20px auto !important;
+      }
+
+      .rg-shortcut-banner {
+        grid-template-columns: 12px 10px minmax(0, 1fr) 14px;
+        min-height: 0;
+        border-radius: 18px;
+      }
+
+      .rg-stripe {
+        width: 12px;
+      }
+
+      .rg-stripe-slate {
+        width: 10px;
+      }
+
+      .rg-stripe-right {
+        width: 14px;
+      }
+
       .rg-shortcut-main {
-        grid-template-columns: 1fr;
-        padding: 20px;
+        grid-template-columns: minmax(0, 1fr);
+        padding: 20px 12px 0;
+        gap: 10px;
         text-align: center;
       }
 
       .rg-shortcut-copy {
         align-items: center;
+        padding: 0 4px 6px;
         transform: translateY(14px);
       }
 
@@ -774,43 +744,109 @@
         transform: translateY(0);
       }
 
-      .rg-stripe {
-        width: 24px;
+      .rg-shortcut-title {
+        font-size: 20px;
+        line-height: 1.3;
       }
 
-      .rg-stripe-right {
-        width: 38px;
+      .rg-shortcut-sub {
+        font-size: 12.5px;
       }
 
-      .rg-replay-btn {
-        right: 48px;
-        bottom: 10px;
+      .rg-shortcut-stage {
+        width: 100%;
+        padding-top: 8px;
       }
-    }
 
-    @media (max-width: 480px) {
       .rg-stage-inner {
-        width: 304px;
+        width: 316px;
+        height: 256px;
+      }
+
+      .rg-phone-mock {
+        width: 218px;
+        height: 250px;
+        border-width: 3px;
+        border-top-left-radius: 26px;
+        border-top-right-radius: 26px;
+        padding: 8px 11px 0;
+      }
+
+      .rg-phone-preview {
+        height: 54px;
+      }
+
+      .rg-drawer-card {
+        width: 252px;
+        height: 41px;
+        padding: 5px 11px;
       }
 
       .rg-drawer-card.card-expedia {
-        left: 18px;
-        width: 256px;
+        top: 104px;
+        transform: translateX(calc(-50% - 42px)) scale(0.95);
       }
 
       .rg-drawer-card.card-hotels {
-        left: 42px;
-        width: 228px;
+        top: 151px;
+        transform: translateX(calc(-50% + 42px)) scale(0.95);
       }
 
       .rg-drawer-card.card-hotel {
-        left: 62px;
-        width: 204px;
+        top: 198px;
+        transform: translateX(calc(-50% - 42px)) scale(0.95);
+      }
+
+      .rg-deco-pct {
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+        border-radius: 8px;
+      }
+
+      .rg-deco-pct.p-left {
+        left: 0;
+        top: 116px;
+      }
+
+      .rg-deco-pct.p-right-top {
+        right: 0;
+        top: 68px;
+      }
+
+      .rg-deco-pct.p-right-bot {
+        right: 2px;
+        top: 174px;
+        width: 25px;
+        height: 25px;
+        font-size: 11px;
+      }
+
+      .rg-deco-spark.s1 {
+        left: 16px;
+        top: 86px;
+      }
+
+      .rg-deco-spark.s2 {
+        right: 22px;
+        top: 44px;
+      }
+
+      .rg-deco-spark.s3 {
+        right: 20px;
+        top: 146px;
+      }
+
+      .rg-replay-btn {
+        right: 22px;
+        bottom: 10px;
+        width: 30px;
+        height: 30px;
       }
     }
 
     /* =========================================================
-       酒店卡片推荐区：完整显示所有卡片、不裁切边缘，带层叠与选中/悬停动画
+       酒店卡片推荐区
        ========================================================= */
     .showcase-stage-wrap {
       max-width: 1280px;
@@ -1221,7 +1257,7 @@
       </div>
     </section>
 
-    <!-- 放在 Footer 正上方的 ~7s 抽屉推升比价 & 周围小装饰横幅 -->
+    <!-- 放在 Footer 正上方的 p1 风格比价横幅（侧向滑入 + 小装饰动画 + 零重叠） -->
     <section class="rg-trivago-banner-wrap" id="rgAboveFooterAnchor" aria-label="RoomGo Deal Shortcut">
       <div class="rg-shortcut-banner" id="rgShortcutBanner">
         <span class="rg-stripe rg-stripe-primary" aria-hidden="true"></span>
@@ -1230,13 +1266,14 @@
         <div class="rg-shortcut-main">
           <div class="rg-shortcut-copy">
             <h2 class="rg-shortcut-title" data-i18n="shortcutTitle">Your shortcut to finding a great deal</h2>
-            <p class="rg-shortcut-sub" data-i18n="shortcutSub">Watch top rates stack and lock the lowest price</p>
+            <p class="rg-shortcut-sub" data-i18n="shortcutSub">RoomGo.com locks the lowest rate first</p>
             <button type="button" class="rg-shortcut-cta" id="rgShortcutStartBtn" data-i18n="shortcutCta">Start
               searching</button>
           </div>
 
           <div class="rg-shortcut-stage">
             <div class="rg-stage-inner">
+              <!-- p1 同款精致折扣徽章与星芒装饰 -->
               <span class="rg-deco rg-deco-spark s1" aria-hidden="true">✦</span>
               <span class="rg-deco rg-deco-spark s2" aria-hidden="true">✦</span>
               <span class="rg-deco rg-deco-spark s3" aria-hidden="true">✦</span>
@@ -1246,6 +1283,7 @@
               <span class="rg-deco rg-deco-pct p-right-top" aria-hidden="true">%</span>
               <span class="rg-deco rg-deco-pct p-right-bot" aria-hidden="true">%</span>
 
+              <!-- 大手机底部延伸切出 -->
               <div class="rg-phone-mock">
                 <div class="rg-phone-notch" aria-hidden="true"></div>
                 <div class="rg-phone-brand">RoomGo.com</div>
@@ -1254,12 +1292,9 @@
                     src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=600&q=75"
                     alt="RoomGo featured suite preview" />
                 </div>
-                <div class="rg-phone-meta">
-                  <span data-i18n="shortcutHotelName">Divitis</span>
-                  <span class="rg-phone-stars">★★★★</span>
-                </div>
               </div>
 
+              <!-- 三张比价横条：左右交错滑入、互不重叠遮挡 -->
               <div class="rg-drawer-card card-expedia" data-card="roomgo">
                 <span class="rg-best-tag" data-i18n="shortcutLowerTag">29% lower than other sites</span>
                 <span class="rg-drawer-badge">RoomGo.com</span>
@@ -1310,7 +1345,6 @@
           shortcutTitle: 'Your shortcut to finding a great deal',
           shortcutSub: 'RoomGo.com locks the lowest rate first',
           shortcutCta: 'Start searching',
-          shortcutHotelName: 'Divitis',
           shortcutPerNight: 'per night',
           shortcutLowerTag: 'Best rate on RoomGo.com · 29% lower',
           shortcutReplay: 'Replay animation'
@@ -1319,16 +1353,14 @@
           shortcutTitle: 'Jalan pintas anda mencari tawaran hebat',
           shortcutSub: 'RoomGo.com mengunci kadar terendah dahulu',
           shortcutCta: 'Mula mencari',
-          shortcutHotelName: 'Divitis',
           shortcutPerNight: 'semalam',
           shortcutLowerTag: 'Harga terbaik di RoomGo.com · 29% lebih rendah',
           shortcutReplay: 'Main semula animasi'
         },
         'zh-CN': {
           shortcutTitle: '快速锁定超值酒店优惠的捷径',
-          shortcutSub: 'RoomGo.com 优先呈现全网更低价，自动顶升第一名',
+          shortcutSub: 'RoomGo.com 优先呈现全网更低价，自动锁定最低优惠',
           shortcutCta: '开始搜索',
-          shortcutHotelName: '迪维蒂斯',
           shortcutPerNight: '每晚',
           shortcutLowerTag: 'RoomGo.com 最低价 · 低 29%',
           shortcutReplay: '重播动画'
@@ -1459,15 +1491,15 @@
 
         setTimeout(() => {
           if (banner.classList.contains('is-playing')) {
-            animatePrices(1700);
+            animatePrices(1400);
           }
-        }, 2100);
+        }, 1250);
 
         peakTimer = setTimeout(() => {
           if (banner.classList.contains('is-playing')) {
             banner.classList.add('is-peak-stage');
           }
-        }, 4100);
+        }, 2550);
       }
 
       document.addEventListener('DOMContentLoaded', () => {
