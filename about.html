@@ -3,383 +3,539 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Contact Us - RoomGo.com</title>
+  <title>About - RoomGo.com</title>
   <link rel="stylesheet" href="./css/style.css" />
   <style>
     :root {
       --rg-navy: #141744;
-      --rg-slate: #4f647c;
-      --rg-accent: #5e83ae;
-      --rg-accent-hover: #486990;
-      --rg-muted: #6b7280;
-      --rg-border: #e5e7eb;
-      --rg-surface: #ffffff;
-      --rg-page-bg: #f8fafc;
+      --rg-slate: #4c5866;
+      --rg-sand: #e7e1d4;
+      --rg-blue: #5E83AE;
+      --apple-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --zus-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    body[data-page="contact"] {
-      background-color: var(--rg-surface);
+    body[data-page="about"] {
+      background-color: #f9f9fb;
       color: var(--rg-navy);
+      overflow-x: hidden;
     }
 
-    body[data-page="contact"] .page-content,
-    body[data-page="contact"] main {
-      margin-bottom: 0 !important;
-      padding-bottom: 0 !important;
+    .about-page-main {
+      width: 100%;
+      padding-bottom: 0;
     }
 
-    .contact-main-wrap {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 56px 28px 44px;
+    /* =========================================================
+       2. COMPANY OVERVIEW (双层柔和圆角大卡片 + 3D 微交互)
+       ========================================================= */
+    .overview-section {
+      max-width: 1080px;
+      margin: 76px auto 88px;
+      padding: 0 28px;
+      text-align: center;
+    }
+
+    .overview-heading {
+      font-size: clamp(26px, 3.2vw, 34px);
+      font-weight: 800;
+      color: #161d2b;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 34px;
+    }
+
+    .overview-outer-frame {
+      background: #f2f3f5;
+      border: 1px solid #d5d8de;
+      border-radius: 36px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(20, 23, 68, 0.05);
+      transition: transform 0.5s var(--apple-ease), box-shadow 0.5s var(--apple-ease);
+    }
+
+    .overview-outer-frame:hover {
+      box-shadow: 0 28px 64px rgba(94, 131, 174, 0.14);
+    }
+
+    .overview-inner-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 26px;
+      padding: 36px 42px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 42px;
+      align-items: center;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .overview-photo-wrap {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+    }
+
+    .overview-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.8s var(--apple-ease);
+    }
+
+    .overview-outer-frame:hover .overview-photo-wrap img {
+      transform: scale(1.06);
+    }
+
+    .overview-copy {
       display: flex;
       flex-direction: column;
-      gap: 64px;
+      gap: 18px;
+      font-size: 15px;
+      line-height: 1.75;
+      color: #2b3240;
+      font-family: Georgia, "Times New Roman", "Songti SC", serif;
     }
 
-    /* 1. 顶部三张联系卡片 */
-    .contact-info-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 28px;
+    .overview-copy p {
+      margin: 0;
     }
 
-    .contact-info-card {
-      background: var(--rg-surface);
-      border-radius: 18px;
-      padding: 32px 24px;
-      text-align: center;
-      border: 1px solid rgba(20, 23, 68, 0.06);
-      box-shadow: 0 12px 28px rgba(20, 23, 68, 0.08);
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    /* =========================================================
+       3. WHY CHOOSE US (深海波纹视差 + 点击上方卡片展开下方说明卡)
+       ========================================================= */
+    .why-band-wrapper {
+      background: #e9e2d5;
+      padding: 18px 0;
+      border-top: 1px solid #d6cebf;
+      border-bottom: 1px solid #d6cebf;
+    }
+
+    .why-ocean-banner {
+      position: relative;
+      width: 100%;
+      padding: 56px 28px 76px;
+      overflow: hidden;
+      background: #0d324d;
+    }
+
+    .why-ocean-bg {
+      position: absolute;
+      inset: -15% 0;
+      width: 100%;
+      height: 130%;
+      object-fit: cover;
+      filter: brightness(0.65) saturate(1.15);
+      will-change: transform;
+    }
+
+    .why-ocean-scrim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, rgba(16, 62, 92, 0.45), rgba(8, 28, 46, 0.78));
+      z-index: 1;
+    }
+
+    .why-container {
+      position: relative;
+      z-index: 2;
+      max-width: 1040px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
     }
 
-    .contact-info-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 18px 36px rgba(20, 23, 68, 0.12);
+    .why-scroll-cue {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #141744;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      margin-bottom: 18px;
+      animation: bounceFloat 2.4s ease-in-out infinite;
+      transition: transform 0.3s var(--zus-spring), background-color 0.2s ease, color 0.2s ease;
     }
 
-    .contact-info-icon {
+    .why-scroll-cue:hover {
+      background: #5E83AE;
+      color: #ffffff;
+      animation-play-state: paused;
+      transform: scale(1.12);
+    }
+
+    @keyframes bounceFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
+    }
+
+    .why-glass-pill {
+      padding: 14px 54px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+      margin-bottom: 48px;
+    }
+
+    .why-glass-pill h2 {
+      margin: 0;
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 5px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    .why-cards-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px;
+      align-items: start;
+    }
+
+    .why-pillar-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .why-top-card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 14px;
+      padding: 22px 18px 20px;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      border: 1.5px solid transparent;
+      transition:
+        transform 0.4s var(--zus-spring),
+        box-shadow 0.35s ease,
+        border-color 0.3s ease,
+        background-color 0.3s ease;
+    }
+
+    .why-top-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.24);
+    }
+
+    .why-top-card:active {
+      transform: scale(0.98);
+    }
+
+    .why-top-card:focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 2px;
+    }
+
+    .why-pillar-group.is-open .why-top-card {
+      border-color: rgba(94, 131, 174, 0.65);
+      background: #ffffff;
+      box-shadow: 0 16px 34px rgba(13, 50, 77, 0.28);
+    }
+
+    .why-top-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 25%, rgba(94, 131, 174, 0.2) 50%, transparent 75%);
+      transform: translateX(-120%);
+      transition: transform 0.75s var(--apple-ease);
+      pointer-events: none;
+    }
+
+    .why-top-card:hover::after {
+      transform: translateX(120%);
+    }
+
+    .why-icon-box {
       width: 44px;
       height: 44px;
+      border-radius: 12px;
+      background: #eef4fb;
+      color: #4f79a8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.45s var(--zus-spring), background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .why-top-card:hover .why-icon-box,
+    .why-pillar-group.is-open .why-icon-box {
+      transform: scale(1.14) rotate(-6deg);
+      background: #141744;
+      color: #ffffff;
+    }
+
+    .why-top-card h3 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #161d2b;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .why-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition:
+        grid-template-rows 0.48s var(--apple-ease),
+        opacity 0.38s var(--apple-ease),
+        transform 0.48s var(--zus-spring);
+    }
+
+    .why-pillar-group.is-open .why-collapse {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: translateY(0);
+      margin-top: 12px;
+      pointer-events: auto;
+    }
+
+    .why-collapse-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .why-bottom-card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 14px;
+      padding: 20px 22px;
+      min-height: 112px;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #111827;
-      margin-bottom: 2px;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.7);
     }
 
-    .contact-info-title {
+    .why-bottom-card p {
       margin: 0;
-      font-size: 20px;
-      font-weight: 700;
-      color: #111827;
-      line-height: 1.3;
-    }
-
-    .contact-info-primary {
-      font-size: 16px;
-      font-weight: 700;
-      color: #111827;
-      text-decoration: none;
-      line-height: 1.45;
-    }
-
-    .contact-info-primary.underline-link {
-      text-decoration: underline;
-      text-underline-offset: 3px;
       font-size: 13.5px;
-      font-weight: 600;
+      line-height: 1.65;
+      color: #333b48;
+      font-family: Georgia, "Times New Roman", serif;
     }
 
-    .contact-info-desc {
-      margin: 0;
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: var(--rg-muted);
-      max-width: 240px;
+    /* =========================================================
+       4. OUR MISSION & OUR VISION (有机大圆角沙色容器 + 正常展开)
+       ========================================================= */
+    .story-organic-wrapper {
+      padding: 86px 0 96px;
+      background: #f9f9fb;
+      scroll-margin-top: 88px;
     }
 
-    /* 2. 地图 + 发送留言区 */
-    .contact-message-section {
+    .story-sand-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      background: var(--rg-sand);
+      border-top-left-radius: 260px;
+      border-bottom-right-radius: 260px;
+      border-top-right-radius: 24px;
+      border-bottom-left-radius: 24px;
+      padding: 96px 76px;
+      box-shadow: 0 24px 60px rgba(84, 73, 52, 0.08);
       display: flex;
       flex-direction: column;
-      gap: 24px;
-    }
-
-    .contact-message-header {
-      text-align: right;
-    }
-
-    .contact-message-heading {
-      margin: 0 0 6px;
-      font-size: 32px;
-      font-weight: 700;
-      color: #111827;
-      letter-spacing: -0.02em;
-    }
-
-    .contact-message-sub {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--rg-muted);
-    }
-
-    .contact-split-grid {
-      display: grid;
-      grid-template-columns: 360px minmax(0, 1fr);
-      gap: 32px;
-      align-items: stretch;
-    }
-
-    .contact-map-box {
-      border-radius: 18px;
-      overflow: hidden;
-      min-height: 410px;
-      border: 1px solid var(--rg-border);
-      box-shadow: 0 10px 24px rgba(20, 23, 68, 0.06);
+      gap: 96px;
       position: relative;
-      background: #e5e7eb;
     }
 
-    #contactMap {
-      width: 100%;
-      height: 100%;
-      min-height: 410px;
-      border: 0;
-      display: block;
+    .story-row {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 56px;
+      align-items: center;
     }
 
-    .contact-map-badge {
-      position: absolute;
-      left: 12px;
-      bottom: 12px;
-      z-index: 400;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #111827;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    .story-row.is-vision {
+      grid-template-columns: 380px 1fr;
     }
 
-    .contact-form-card {
-      background: var(--rg-surface);
-      border-radius: 18px;
-      padding: 28px 32px;
-      border: 1px solid var(--rg-border);
-      box-shadow: 0 12px 30px rgba(20, 23, 68, 0.06);
+    .story-text-block {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .contact-form-row {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 18px;
     }
 
-    .contact-field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    .story-row.is-vision .story-text-block {
+      text-align: right;
+      align-items: flex-end;
     }
 
-    .contact-field label {
-      font-size: 13px;
-      font-weight: 600;
-      color: #1f2937;
-    }
-
-    .contact-field input,
-    .contact-field textarea {
-      width: 100%;
-      box-sizing: border-box;
-      border: 1px solid #d1d5db;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 13px;
-      color: #111827;
-      background: #ffffff;
-      outline: none;
-      font-family: inherit;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .contact-field input::placeholder,
-    .contact-field textarea::placeholder {
-      color: #9ca3af;
-    }
-
-    .contact-field input:focus,
-    .contact-field textarea:focus {
-      border-color: var(--rg-slate);
-      box-shadow: 0 0 0 3px rgba(79, 100, 124, 0.14);
-    }
-
-    .contact-field textarea {
-      min-height: 120px;
-      resize: vertical;
-    }
-
-    .contact-submit-row {
-      display: flex;
-      justify-content: flex-end;
-      padding-top: 4px;
-    }
-
-    .contact-submit-btn {
-      background: var(--rg-slate);
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 26px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.2s ease, transform 0.15s ease;
-    }
-
-    .contact-submit-btn:hover {
-      background: #3d4f63;
-      transform: translateY(-1px);
-    }
-
-    /* 3. Questions people ask 手风琴列表 */
-    .faq-section {
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-
-    .faq-heading {
-      margin: 0;
-      font-size: 32px;
-      font-weight: 700;
-      color: #111827;
-      letter-spacing: -0.02em;
-    }
-
-    .faq-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .faq-item {
-      border-radius: 10px;
-      overflow: hidden;
-      background: #f3f6fa;
-      border: 1px solid rgba(79, 100, 124, 0.14);
-      box-shadow: 0 3px 10px rgba(20, 23, 68, 0.04);
-    }
-
-    .faq-trigger {
-      width: 100%;
-      background: #5E83AE !important;
-      color: #ffffff !important;
-      border: none;
-      padding: 14px 18px;
-      font-size: 15px;
-      font-weight: 600;
-      text-align: left;
-      display: flex;
+    .story-title-line {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
-      font-family: inherit;
-      transition: background-color 0.2s ease;
+      gap: 18px;
     }
 
-    .faq-trigger:hover {
-      background: #486990 !important;
+    .story-row.is-vision .story-title-line {
+      flex-direction: row-reverse;
     }
 
-    .faq-trigger span,
-    .faq-trigger svg {
-      color: #ffffff !important;
+    .story-title-line h2 {
+      margin: 0;
+      font-size: clamp(28px, 3.4vw, 38px);
+      font-weight: 800;
+      color: #161d2b;
+      letter-spacing: 3px;
     }
 
-    .faq-chevron {
-      flex-shrink: 0;
-      width: 18px;
-      height: 18px;
-      transition: transform 0.25s ease;
+    .story-rule {
+      display: inline-block;
+      width: 140px;
+      height: 2px;
+      background: #7c776d;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.9s var(--apple-ease) 0.2s;
     }
 
-    .faq-item.is-open .faq-chevron {
-      transform: rotate(180deg);
+    .story-row.is-vision .story-rule {
+      transform-origin: right center;
     }
 
-    .faq-panel {
-      display: none;
-      padding: 14px 18px 16px;
-      font-size: 14px;
-      line-height: 1.65;
-      color: #374151;
-      background: #ffffff;
-      border-top: 1px solid rgba(79, 100, 124, 0.12);
+    .is-inview .story-rule {
+      transform: scaleX(1);
     }
 
-    .faq-item.is-open .faq-panel {
-      display: block;
+    .story-text-block p {
+      margin: 0;
+      max-width: 480px;
+      font-size: 16px;
+      line-height: 1.8;
+      color: #2c3340;
+      font-family: Georgia, "Times New Roman", serif;
     }
 
-    @media (max-width: 900px) {
-      .contact-info-grid {
+    .story-circle-media {
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      overflow: hidden;
+      box-shadow: 0 24px 48px rgba(32, 28, 20, 0.22);
+      border: 6px solid rgba(255, 255, 255, 0.55);
+      position: relative;
+      transition: transform 0.65s var(--apple-ease), box-shadow 0.65s var(--apple-ease);
+    }
+
+    .story-circle-media:hover {
+      transform: scale(1.04) translateY(-6px);
+      box-shadow: 0 32px 60px rgba(20, 23, 68, 0.26);
+    }
+
+    .story-circle-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.9s var(--apple-ease);
+    }
+
+    .story-circle-media:hover img {
+      transform: scale(1.08);
+    }
+
+    .apple-reveal {
+      opacity: 0;
+      transform: translateY(34px) scale(0.98);
+      filter: blur(4px);
+      transition:
+        opacity 0.85s var(--apple-ease),
+        transform 0.85s var(--apple-ease),
+        filter 0.85s var(--apple-ease);
+      will-change: opacity, transform, filter;
+    }
+
+    .apple-reveal.is-inview {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    .delay-1 { transition-delay: 0.08s; }
+    .delay-2 { transition-delay: 0.18s; }
+    .delay-3 { transition-delay: 0.28s; }
+
+    @media (max-width: 980px) {
+      .overview-inner-card {
         grid-template-columns: 1fr;
+        padding: 28px;
       }
 
-      .contact-split-grid {
-        grid-template-columns: 1fr;
+      .overview-photo-wrap {
+        height: 280px;
       }
 
-      .contact-form-card {
+      .why-cards-grid {
+        grid-template-columns: 1fr;
+        max-width: 460px;
+      }
+
+      .story-organic-wrapper {
+        padding: 64px 0 72px;
+      }
+
+      .story-sand-container {
+        border-top-left-radius: 90px;
+        border-bottom-right-radius: 90px;
+        padding: 64px 28px;
+        gap: 64px;
+      }
+
+      .story-row,
+      .story-row.is-vision {
+        grid-template-columns: 1fr;
+        text-align: center;
+        justify-items: center;
+      }
+
+      .story-row.is-vision .story-text-block {
+        text-align: center;
+        align-items: center;
+        order: 2;
+      }
+
+      .story-row.is-vision .story-circle-media {
         order: 1;
       }
 
-      .contact-map-box {
-        order: 2;
-        min-height: 300px;
-      }
-
-      #contactMap {
-        min-height: 300px;
-      }
-
-      .contact-message-header {
-        text-align: left;
-      }
-    }
-
-    @media (max-width: 600px) {
-      .contact-form-row {
-        grid-template-columns: 1fr;
-      }
-
-      .contact-form-card {
-        padding: 20px;
-      }
-
-      .faq-heading,
-      .contact-message-heading {
-        font-size: 26px;
+      .story-circle-media {
+        width: 280px;
+        height: 280px;
       }
     }
   </style>
 </head>
-<body data-page="contact">
+<body data-page="about">
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
+  <!-- 顶部导航栏（与 menu_2.html 一致） -->
   <header class="navbar">
     <a href="index.html" class="logo" aria-label="RoomGo.com">
       <img
@@ -393,18 +549,12 @@
       <a href="index.html" class="nav-item" data-nav="home" data-i18n="navHome">Home</a>
       <a href="stay.html" class="nav-item" data-nav="stays" data-i18n="navStays">Stays</a>
       <a href="menu.html" class="nav-item" data-nav="menu" data-i18n="navMenu">Menu</a>
-      <a href="about.html" class="nav-item" data-nav="about" data-i18n="navAbout">About</a>
-      <a href="contact.html" class="nav-item active" data-nav="contact" data-i18n="navContact" aria-current="page">Contact us</a>
+      <a href="about.html" class="nav-item active" data-nav="about" data-i18n="navAbout" aria-current="page">About</a>
+      <a href="contact.html" class="nav-item" data-nav="contact" data-i18n="navContact">Contact us</a>
     </nav>
 
     <div class="nav-actions">
-      <button
-        type="button"
-        class="icon-btn"
-        id="openDisplayModalBtn"
-        title="显示设置 / Display settings"
-        aria-label="显示设置"
-      >
+      <button type="button" class="icon-btn" id="openDisplayModalBtn" title="显示设置 / Display settings" aria-label="显示设置">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
           <circle cx="12" cy="12" r="9.5" />
           <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
@@ -423,28 +573,29 @@
     </div>
   </header>
 
-  <main class="page-content" id="top">
-    <section class="hero-banner" id="contactSection">
+  <main class="about-page-main" id="top">
+    <!-- 上面通栏 Banner：结构和类名与 menu_2.html 完全一致 -->
+    <section class="hero-banner" id="aboutSection">
       <img
         class="bg-img parallax-img"
         data-speed="0.22"
-        src="https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1600&q=80"
-        alt="酒店礼宾与服务台"
+        src="images/about.jpg"
+        alt="RoomGo Hotel Concierge Lobby"
       />
       <div class="hero-scrim" aria-hidden="true"></div>
       <div class="hero-ambient-glow" aria-hidden="true"></div>
 
       <div class="hero-inner">
-        <span class="hero-eyebrow" data-i18n="contactEyebrow">24/7 CONCIERGE SUPPORT</span>
-        <h1 class="section-title hero-title" data-i18n="contactTitle">- Contact Us -</h1>
+        <span class="hero-eyebrow" data-i18n="aboutEyebrow">OUR STORY &amp; MISSION</span>
+        <h1 class="section-title hero-title" data-i18n="aboutTitle">- About RoomGo -</h1>
         <p class="hero-typewriter-wrap">
-          <span class="typewriter-text" id="heroTypewriter" data-typewriter-key="contactNote"></span>
+          <span class="typewriter-text" id="heroTypewriter" data-typewriter-key="aboutNote"></span>
           <span class="typewriter-cursor" aria-hidden="true"></span>
         </p>
         <div class="hero-pills">
-          <span class="mini-tag" data-i18n="footerHelpCenter">Help center</span>
-          <span class="mini-tag" data-i18n="footerSupport24h">24H customer service</span>
-          <span class="mini-tag" data-i18n="footerFaq">FAQ</span>
+          <span class="mini-tag" data-i18n="aboutWhy1Title">Wide Hotel Choices</span>
+          <span class="mini-tag" data-i18n="aboutWhy2Title">Easy Price Comparison</span>
+          <span class="mini-tag" data-i18n="aboutWhy3Title">Easy Hotel Booking</span>
         </div>
       </div>
 
@@ -454,554 +605,267 @@
       </div>
     </section>
 
-    <div class="contact-main-wrap">
-      <!-- 1. 三张联系信息卡片 -->
-      <section class="contact-info-grid" aria-label="Contact information">
-        <article class="contact-info-card">
-          <div class="contact-info-icon" aria-hidden="true">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
-          </div>
-          <h2 class="contact-info-title" data-i18n="contactOfficeTitle">Office Location</h2>
-          <a
-            href="#contactMap"
-            class="contact-info-primary underline-link"
-            id="focusMapBtn"
-          >118, Lorong Hang Jebat, 50150<br />Kuala Lumpur, Malaysia</a>
-        </article>
+    <!-- 2. COMPANY OVERVIEW -->
+    <section class="overview-section">
+      <h2 class="overview-heading apple-reveal" data-i18n="aboutOverviewTitle">COMPANY OVERVIEW</h2>
 
-        <article class="contact-info-card">
-          <div class="contact-info-icon" aria-hidden="true">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect width="20" height="16" x="2" y="4" rx="2" />
-              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-            </svg>
+      <div class="overview-outer-frame apple-reveal delay-1" id="overviewTiltCard">
+        <div class="overview-inner-card">
+          <div class="overview-photo-wrap">
+            <img
+              src="images/hotel.jpg"
+              alt="5-Star Hotel Exterior"
+            />
           </div>
-          <h2 class="contact-info-title">
-            <a href="mailto:roomgo@gmail.com" class="contact-info-primary">roomgo@gmail.com</a>
-          </h2>
-          <p class="contact-info-desc" data-i18n="contactEmailDesc">
-            Email us anytime if you have any questions.
-          </p>
-        </article>
 
-        <article class="contact-info-card">
-          <div class="contact-info-icon" aria-hidden="true">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-            </svg>
+          <div class="overview-copy">
+            <p data-i18n="aboutOverviewP1">
+              RoomGo.com was established in 2024 with the idea of making hotel booking easier and more enjoyable for everyone. We are here to help travellers find a comfortable place to stay while exploring beautiful places in Malaysia.
+            </p>
+            <p data-i18n="aboutOverviewP2">
+              Whether you are planning a family holiday, a trip with friends, or a short getaway, RoomGo.com offers different hotel choices to suit your budget and needs.
+            </p>
+            <p data-i18n="aboutOverviewP3">
+              With our easy-to-use website, you can search for hotels, compare prices, check hotel details, and save your favourite places all in one place.
+            </p>
+            <p data-i18n="aboutOverviewP4">
+              We believe every great trip starts with a comfortable stay. Let RoomGo.com help you find the right place and make your next trip a wonderful experience!
+            </p>
           </div>
-          <h2 class="contact-info-title">
-            <a href="tel:0187665547" class="contact-info-primary">018-766-5547</a>
-          </h2>
-          <p class="contact-info-desc" data-i18n="contactPhoneDesc">
-            For any kind of support, feel free to contact us. We are always happy to help !
-          </p>
-        </article>
-      </section>
-
-      <!-- 2. Google Maps + Send us a message 表单 -->
-      <section class="contact-message-section" aria-labelledby="sendMsgHeading">
-        <div class="contact-message-header">
-          <h2 id="sendMsgHeading" class="contact-message-heading" data-i18n="contactSendHeading">
-            Send us a message
-          </h2>
-          <p class="contact-message-sub" data-i18n="contactSendSub">
-            Have any questions? Send us a message. We are happy to help !
-          </p>
         </div>
+      </div>
+    </section>
 
-        <div class="contact-split-grid">
-          <div class="contact-map-box">
-            <iframe
-              id="contactMap"
-              title="118, Lorong Hang Jebat Kuala Lumpur Google Map"
-              src="https://www.google.com/maps?q=118,+Lorong+Hang+Jebat,+50150+Kuala+Lumpur&hl=en&z=15&output=embed"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-              allowfullscreen
-            ></iframe>
-            <div class="contact-map-badge">118, Lorong Hang Jebat, Kuala Lumpur</div>
+    <!-- 3. WHY CHOOSE US -->
+    <section class="why-band-wrapper" id="whyChooseUs">
+      <div class="why-ocean-banner">
+        <img
+          class="why-ocean-bg parallax-img"
+          data-speed="0.18"
+          src="images/WATER.jpg "
+          alt="Deep Ocean Ripples"
+        />
+        <div class="why-ocean-scrim" aria-hidden="true"></div>
+
+        <div class="why-container">
+          <button
+            type="button"
+            class="why-scroll-cue"
+            id="whyArrowToggle"
+            aria-label="Scroll to Mission & Vision"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+
+          <div class="why-glass-pill apple-reveal">
+            <h2 data-i18n="aboutWhyTitle">Why Choose Us</h2>
           </div>
 
-          <form class="contact-form-card" id="contactForm">
-            <div class="contact-form-row">
-              <div class="contact-field">
-                <label for="contactName" data-i18n="contactNameLabel">Name</label>
-                <input
-                  id="contactName"
-                  name="name"
-                  type="text"
-                  required
-                  data-i18n-placeholder="contactNamePlaceholder"
-                  placeholder="Full Name"
-                />
+          <div class="why-cards-grid">
+            <div class="why-pillar-group apple-reveal delay-1" data-why-card>
+              <div
+                class="why-top-card"
+                role="button"
+                tabindex="0"
+                aria-expanded="false"
+                aria-controls="whyDetail1"
+              >
+                <div class="why-icon-box">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="4" width="16" height="16" rx="3" />
+                    <line x1="9" y1="9" x2="9" y2="15" />
+                    <line x1="15" y1="9" x2="15" y2="15" />
+                  </svg>
+                </div>
+                <h3 data-i18n="aboutWhy1Title">Wide Hotel Choices</h3>
               </div>
 
-              <div class="contact-field">
-                <label for="contactEmail" data-i18n="contactEmailLabel">Email</label>
-                <input
-                  id="contactEmail"
-                  name="email"
-                  type="email"
-                  required
-                  data-i18n-placeholder="contactEmailPlaceholder"
-                  placeholder="you@example.com"
-                />
+              <div class="why-collapse" id="whyDetail1">
+                <div class="why-collapse-inner">
+                  <div class="why-bottom-card">
+                    <p data-i18n="aboutWhy1Desc">We offer different types of hotels across Malaysia to suit everyone's needs and budget.</p>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div class="contact-field">
-              <label for="contactPhone" data-i18n="contactPhoneLabel">Phone Number</label>
-              <input
-                id="contactPhone"
-                name="phone"
-                type="tel"
-                data-i18n-placeholder="contactPhonePlaceholder"
-                placeholder="No."
-              />
+            <div class="why-pillar-group apple-reveal delay-2" data-why-card>
+              <div
+                class="why-top-card"
+                role="button"
+                tabindex="0"
+                aria-expanded="false"
+                aria-controls="whyDetail2"
+              >
+                <div class="why-icon-box">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="5" width="18" height="16" rx="3" />
+                    <line x1="16" y1="3" x2="16" y2="7" />
+                    <line x1="8" y1="3" x2="8" y2="7" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                </div>
+                <h3 data-i18n="aboutWhy2Title">Easy Price Comparison</h3>
+              </div>
+
+              <div class="why-collapse" id="whyDetail2">
+                <div class="why-collapse-inner">
+                  <div class="why-bottom-card">
+                    <p data-i18n="aboutWhy2Desc">Compare hotel prices easily and choose the best option for your budget.</p>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div class="contact-field">
-              <label for="contactMsg" data-i18n="contactMsgLabel">Message</label>
-              <textarea
-                id="contactMsg"
-                name="message"
-                rows="5"
-                required
-                data-i18n-placeholder="contactMsgPlaceholder"
-                placeholder="Tell us about your trip or booking question..."
-              ></textarea>
-            </div>
+            <div class="why-pillar-group apple-reveal delay-3" data-why-card>
+              <div
+                class="why-top-card"
+                role="button"
+                tabindex="0"
+                aria-expanded="false"
+                aria-controls="whyDetail3"
+              >
+                <div class="why-icon-box">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                    <line x1="7" y1="7" x2="7.01" y2="7" />
+                  </svg>
+                </div>
+                <h3 data-i18n="aboutWhy3Title">Easy Hotel Booking</h3>
+              </div>
 
-            <div class="contact-submit-row">
-              <button type="submit" class="contact-submit-btn" data-i18n="contactSubmit">
-                Send Message
-              </button>
-            </div>
-          </form>
-        </div>
-      </section>
-
-      <!-- 3. Questions people ask (FAQ 手风琴) -->
-      <section class="faq-section" id="faqSection" aria-labelledby="faqHeading">
-        <h2 id="faqHeading" class="faq-heading" data-i18n="faqHeading">Questions people ask</h2>
-
-        <div class="faq-list" id="faqList">
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false">
-              <span>1.What is RoomGo.com?</span>
-              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
-            <div class="faq-panel">
-              RoomGo.com is a curated hotel discovery and booking platform helping travelers explore stays, compare room options, and plan trips across Malaysia with clear pricing and multi-language support.
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false">
-              <span>2.How can I book a hotel?</span>
-              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
-            <div class="faq-panel">
-              Browse available properties on the Stays or Menu pages, select your preferred dates, room type, and guest count, then follow the on-screen confirmation steps to complete your reservation.
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false">
-              <span>3.Can I compare hotel prices?</span>
-              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
-            <div class="faq-panel">
-              Yes. You can filter stays by location, budget, and room features to easily compare nightly rates and pick the option that best fits your itinerary.
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false">
-              <span>4.Can I save my favourite hotels?</span>
-              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
-            <div class="faq-panel">
-              Yes. Sign in to your RoomGo account and bookmark your favorite properties so you can revisit them anytime when planning future trips.
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false">
-              <span>5.Can I cancel my booking?</span>
-              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
-            <div class="faq-panel">
-              Cancellation eligibility and refund timelines depend on each hotel's specific rate policy shown at booking. Please check your booking details or contact our support team for assistance.
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false">
-              <span>6.Do I need an account to book a hotel?</span>
-              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
-            <div class="faq-panel">
-              You can browse and compare hotels freely as a guest, while signing in makes it easier to save favorites, manage reservations, and sync your preferences across sessions.
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false">
-              <span>7.Does RoomGo.com only offer hotels in Malaysia?</span>
-              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
-            <div class="faq-panel">
-              Our core featured catalog focuses on destinations across Malaysia—such as Kuala Lumpur, Penang, Langkawi, Melaka, Ipoh, Johor Bahru, Genting Highlands, Cameron Highlands, Kota Kinabalu, and Kuching—and continues expanding over time.
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false">
-              <span>8.How can I contact customer service?</span>
-              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
-            <div class="faq-panel">
-              You can reach us anytime by emailing roomgo@gmail.com, calling 018-766-5547, or submitting the "Send us a message" form above.
+              <div class="why-collapse" id="whyDetail3">
+                <div class="why-collapse-inner">
+                  <div class="why-bottom-card">
+                    <p data-i18n="aboutWhy3Desc">Book your favourite hotel easily through our simple and user-friendly website.</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
+
+    <!-- 4. OUR MISSION & OUR VISION -->
+    <section class="story-organic-wrapper" id="missionVisionSection">
+      <div class="story-sand-container">
+        <div class="story-row apple-reveal">
+          <div class="story-text-block">
+            <div class="story-title-line">
+              <h2 data-i18n="aboutMissionTitle">Our Mission</h2>
+              <span class="story-rule" aria-hidden="true"></span>
+            </div>
+            <p data-i18n="aboutMissionDesc">
+              Our mission is to make hotel booking simple, easy, and convenient for everyone. We want to help users find suitable hotels at reasonable prices and enjoy a smooth booking experience.
+            </p>
+          </div>
+
+          <div class="story-circle-media">
+            <img
+              src="images/mission.jpg"
+              alt="Friendly Hotel Hospitality Team"
+            />
+          </div>
+        </div>
+
+        <div class="story-row is-vision apple-reveal">
+          <div class="story-circle-media">
+            <img
+              src="images/ct-hw-hotel (1).jpg"
+              alt="Traveller Enjoying Scenic Lake View Suite"
+            />
+          </div>
+
+          <div class="story-text-block">
+            <div class="story-title-line">
+              <h2 data-i18n="aboutVisionTitle">Our Vision</h2>
+              <span class="story-rule" aria-hidden="true"></span>
+            </div>
+            <p data-i18n="aboutVisionDesc">
+              Our vision is to become a trusted hotel booking website in Malaysia. We hope to provide more hotel choices, improve our services, and become a popular choice for people looking for hotels.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script src="./js/script.js"></script>
   <script>
-    (function () {
-      const FIXED_OFFICE_ADDR = '118, Lorong Hang Jebat, 50150<br />Kuala Lumpur, Malaysia';
-
-      const CONTACT_I18N = {
-        zh: {
-          officeTitle: '办公地址',
-          emailDesc: '有任何疑问随时发邮件给我们。',
-          phoneDesc: '如需任何协助，欢迎随时致电，我们很乐意为您服务！',
-          mapBadge: '118, Lorong Hang Jebat, Kuala Lumpur',
-          mapHl: 'zh-CN',
-          sendHeading: '给我们留言',
-          sendSub: '有任何问题？欢迎发送留言，我们将尽快为您解答！',
-          nameLabel: '姓名',
-          namePh: '您的姓名',
-          emailLabel: '电子邮箱',
-          emailPh: 'you@example.com',
-          phoneLabel: '联系电话',
-          phonePh: '电话号码',
-          msgLabel: '留言内容',
-          msgPh: '请告诉我们您的行程或预订问题...',
-          submitBtn: '发送留言',
-          sentMsg: '留言已发送，我们的住宿顾问将尽快与您联系。',
-          faqHeading: '常见问题',
-          faqs: [
-            {
-              q: '1. 什么是 RoomGo.com？',
-              a: 'RoomGo.com 是一个精选住宿发现与预订平台，帮助旅客探索酒店、对比房型并规划马来西亚各地行程，提供清晰的价格与多语言支持。'
-            },
-            {
-              q: '2. 如何预订酒店？',
-              a: '您可以在 Stays 或 Menu 页面浏览可选住宿，选择入住日期、房型与入住人数后，按页面提示完成确认与支付即可。'
-            },
-            {
-              q: '3. 可以对比酒店价格吗？',
-              a: '可以。您可以按地区、预算和房型特色筛选房源，轻松对比每晚价格并选择最适合行程的住宿。'
-            },
-            {
-              q: '4. 可以收藏喜欢的酒店吗？',
-              a: '可以。登录 RoomGo 账号后即可收藏心仪酒店，方便日后规划行程时随时查看。'
-            },
-            {
-              q: '5. 可以取消预订吗？',
-              a: '是否可免费取消及退款时间取决于预订时显示的各酒店房价政策。请查看您的订单详情或联系客服获取协助。'
-            },
-            {
-              q: '6. 预订酒店必须注册/登录账号吗？',
-              a: '游客状态下也可自由浏览和对比酒店；登录后则更方便保存收藏、管理订单并在不同会话间同步偏好。'
-            },
-            {
-              q: '7. RoomGo.com 只有马来西亚的酒店吗？',
-              a: '目前核心精选房源集中在马来西亚热门目的地——如吉隆坡、槟城、兰卡威、马六甲、怡保、新山、云顶高原、金马仑高原、亚庇和古晋，并会持续拓展。'
-            },
-            {
-              q: '8. 如何联系客服？',
-              a: '您可以随时发送邮件至 roomgo@gmail.com、致电 018-766-5547，或通过上方“给我们留言”表单与我们联系。'
-            }
-          ]
-        },
-        en: {
-          officeTitle: 'Office Location',
-          emailDesc: 'Email us anytime if you have any questions.',
-          phoneDesc: 'For any kind of support, feel free to contact us. We are always happy to help !',
-          mapBadge: '118, Lorong Hang Jebat, Kuala Lumpur',
-          mapHl: 'en',
-          sendHeading: 'Send us a message',
-          sendSub: 'Have any questions? Send us a message. We are happy to help !',
-          nameLabel: 'Name',
-          namePh: 'Full Name',
-          emailLabel: 'Email',
-          emailPh: 'you@example.com',
-          phoneLabel: 'Phone Number',
-          phonePh: 'No.',
-          msgLabel: 'Message',
-          msgPh: 'Tell us about your trip or booking question...',
-          submitBtn: 'Send Message',
-          sentMsg: 'Message sent! Our team will get back to you shortly.',
-          faqHeading: 'Questions people ask',
-          faqs: [
-            {
-              q: '1.What is RoomGo.com?',
-              a: 'RoomGo.com is a curated hotel discovery and booking platform helping travelers explore stays, compare room options, and plan trips across Malaysia with clear pricing and multi-language support.'
-            },
-            {
-              q: '2.How can I book a hotel?',
-              a: 'Browse available properties on the Stays or Menu pages, select your preferred dates, room type, and guest count, then follow the on-screen confirmation steps to complete your reservation.'
-            },
-            {
-              q: '3.Can I compare hotel prices?',
-              a: 'Yes. You can filter stays by location, budget, and room features to easily compare nightly rates and pick the option that best fits your itinerary.'
-            },
-            {
-              q: '4.Can I save my favourite hotels?',
-              a: 'Yes. Sign in to your RoomGo account and bookmark your favorite properties so you can revisit them anytime when planning future trips.'
-            },
-            {
-              q: '5.Can I cancel my booking?',
-              a: "Cancellation eligibility and refund timelines depend on each hotel's specific rate policy shown at booking. Please check your booking details or contact our support team for assistance."
-            },
-            {
-              q: '6.Do I need an account to book a hotel?',
-              a: 'You can browse and compare hotels freely as a guest, while signing in makes it easier to save favorites, manage reservations, and sync your preferences across sessions.'
-            },
-            {
-              q: '7.Does RoomGo.com only offer hotels in Malaysia?',
-              a: 'Our core featured catalog focuses on destinations across Malaysia—such as Kuala Lumpur, Penang, Langkawi, Melaka, Ipoh, Johor Bahru, Genting Highlands, Cameron Highlands, Kota Kinabalu, and Kuching—and continues expanding over time.'
-            },
-            {
-              q: '8.How can I contact customer service?',
-              a: 'You can reach us anytime by emailing roomgo@gmail.com, calling 018-766-5547, or submitting the "Send us a message" form above.'
-            }
-          ]
-        },
-        ms: {
-          officeTitle: 'Lokasi Pejabat',
-          emailDesc: 'Hantarkan e-mel kepada kami pada bila-bila masa jika ada pertanyaan.',
-          phoneDesc: 'Untuk sebarang bantuan, hubungi kami bila-bila masa. Kami sedia membantu!',
-          mapBadge: '118, Lorong Hang Jebat, Kuala Lumpur',
-          mapHl: 'ms',
-          sendHeading: 'Hantarkan mesej kepada kami',
-          sendSub: 'Ada sebarang soalan? Hantarkan mesej kepada kami. Kami sedia membantu!',
-          nameLabel: 'Nama',
-          namePh: 'Nama Penuh',
-          emailLabel: 'E-mel',
-          emailPh: 'anda@contoh.com',
-          phoneLabel: 'Nombor Telefon',
-          phonePh: 'No. Telefon',
-          msgLabel: 'Mesej',
-          msgPh: 'Beritahu kami tentang perjalanan atau soalan tempahan anda...',
-          submitBtn: 'Hantar Mesej',
-          sentMsg: 'Mesej telah dihantar. Pasukan kami akan menghubungi anda tidak lama lagi.',
-          faqHeading: 'Soalan lazim',
-          faqs: [
-            {
-              q: '1. Apakah RoomGo.com?',
-              a: 'RoomGo.com ialah platform carian dan tempahan hotel terpilih yang membantu pengembara meneroka penginapan, membandingkan pilihan bilik dan merancang perjalanan di seluruh Malaysia dengan harga jelas serta sokongan pelbagai bahasa.'
-            },
-            {
-              q: '2. Bagaimana cara menempah hotel?',
-              a: 'Layari penginapan tersedia di halaman Stays atau Menu, pilih tarikh, jenis bilik dan bilangan tetamu, kemudian ikuti langkah pengesahan pada skrin untuk melengkapkan tempahan.'
-            },
-            {
-              q: '3. Bolehkah saya membandingkan harga hotel?',
-              a: 'Ya. Anda boleh menapis penginapan mengikut lokasi, bajet dan ciri bilik untuk membandingkan kadar semalam serta memilih pilihan paling sesuai.'
-            },
-            {
-              q: '4. Bolehkah saya menyimpan hotel kegemaran?',
-              a: 'Ya. Log masuk ke akaun RoomGo anda dan simpan hartanah kegemaran supaya mudah dirujuk semula untuk perjalanan akan datang.'
-            },
-            {
-              q: '5. Bolehkah saya membatalkan tempahan?',
-              a: 'Kelayakan pembatalan dan tempoh bayaran balik bergantung pada polisi kadar setiap hotel yang dipaparkan semasa tempahan. Sila semak butiran tempahan atau hubungi pasukan sokongan kami.'
-            },
-            {
-              q: '6. Adakah saya memerlukan akaun untuk menempah hotel?',
-              a: 'Anda boleh melayari dan membandingkan hotel sebagai tetamu, manakala log masuk memudahkan penyimpanan kegemaran, pengurusan tempahan dan penyelarasan tetapan.'
-            },
-            {
-              q: '7. Adakah RoomGo.com hanya menawarkan hotel di Malaysia?',
-              a: 'Katalog utama kami tertumpu pada destinasi di seluruh Malaysia—seperti Kuala Lumpur, Pulau Pinang, Langkawi, Melaka, Ipoh, Johor Bahru, Tanah Tinggi Genting, Cameron Highlands, Kota Kinabalu dan Kuching—dan akan terus berkembang.'
-            },
-            {
-              q: '8. Bagaimana cara menghubungi khidmat pelanggan?',
-              a: 'Anda boleh menghubungi kami pada bila-bila masa melalui e-mel roomgo@gmail.com, telefon 018-766-5547, atau borang "Hantarkan mesej kepada kami" di atas.'
-            }
-          ]
-        }
+    document.addEventListener('DOMContentLoaded', () => {
+      const revealEls = document.querySelectorAll('.apple-reveal');
+      const revealVisibleElements = () => {
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        revealEls.forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < vh * 0.94 && rect.bottom > 0) {
+            el.classList.add('is-inview');
+          }
+        });
       };
 
-      function getContactLang() {
-        let raw = '';
-        if (window.RoomGoI18n && typeof window.RoomGoI18n.getLang === 'function') {
-          raw = window.RoomGoI18n.getLang();
-        }
-        if (!raw) {
-          raw =
-            localStorage.getItem('roomgo_lang') ||
-            localStorage.getItem('roomgo_lang_v1') ||
-            localStorage.getItem('rg_lang') ||
-            '';
-        }
-        if (!raw) {
-          try {
-            const st = JSON.parse(localStorage.getItem('roomgo_display_state_v1') || '{}');
-            raw = st.langCode || '';
-          } catch (_) {}
-        }
-        const lower = String(raw || document.documentElement.lang || 'en').toLowerCase();
-        if (lower.startsWith('zh')) return 'zh';
-        if (lower.startsWith('ms')) return 'ms';
-        return 'en';
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-inview');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.05, rootMargin: '0px 0px -20px 0px' }
+      );
+
+      revealEls.forEach((el) => observer.observe(el));
+      revealVisibleElements();
+      window.addEventListener('scroll', revealVisibleElements, { passive: true });
+      window.addEventListener('resize', revealVisibleElements, { passive: true });
+
+      const whyGroups = document.querySelectorAll('[data-why-card]');
+      whyGroups.forEach((group) => {
+        const trigger = group.querySelector('.why-top-card');
+        if (!trigger) return;
+
+        const toggleCard = () => {
+          const willOpen = !group.classList.contains('is-open');
+          group.classList.toggle('is-open', willOpen);
+          trigger.setAttribute('aria-expanded', String(willOpen));
+        };
+
+        trigger.addEventListener('click', toggleCard);
+        trigger.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleCard();
+          }
+        });
+      });
+
+      const whyArrowToggle = document.getElementById('whyArrowToggle');
+      const missionVisionSection = document.getElementById('missionVisionSection');
+
+      if (whyArrowToggle && missionVisionSection) {
+        whyArrowToggle.addEventListener('click', () => {
+          missionVisionSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
       }
 
-      document.addEventListener('DOMContentLoaded', () => {
-        const mapFrame = document.getElementById('contactMap');
-        const focusMapBtn = document.getElementById('focusMapBtn');
-
-        if (focusMapBtn && mapFrame) {
-          focusMapBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            mapFrame.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          });
-        }
-
-        function applyContactPageLang() {
-          const lang = getContactLang();
-          const t = CONTACT_I18N[lang] || CONTACT_I18N.en;
-
-          const officeTitle = document.querySelector('.contact-info-title[data-i18n="contactOfficeTitle"]');
-          if (officeTitle) officeTitle.textContent = t.officeTitle;
-
-          if (focusMapBtn && !focusMapBtn.dataset.initialized) {
-            focusMapBtn.innerHTML = FIXED_OFFICE_ADDR;
-            focusMapBtn.dataset.initialized = 'true';
-          }
-
-          const emailDesc = document.querySelector('[data-i18n="contactEmailDesc"]');
-          if (emailDesc) emailDesc.textContent = t.emailDesc;
-
-          const phoneDesc = document.querySelector('[data-i18n="contactPhoneDesc"]');
-          if (phoneDesc) phoneDesc.textContent = t.phoneDesc;
-
-          const mapBadge = document.querySelector('.contact-map-badge');
-          if (mapBadge) mapBadge.textContent = t.mapBadge;
-
-          if (mapFrame && mapFrame.dataset.hl !== t.mapHl) {
-            mapFrame.dataset.hl = t.mapHl;
-            mapFrame.src = `https://www.google.com/maps?q=118,+Lorong+Hang+Jebat,+50150+Kuala+Lumpur&hl=${encodeURIComponent(t.mapHl)}&z=15&output=embed`;
-          }
-
-          const sendHeading = document.getElementById('sendMsgHeading');
-          if (sendHeading) sendHeading.textContent = t.sendHeading;
-
-          const sendSub = document.querySelector('[data-i18n="contactSendSub"]');
-          if (sendSub) sendSub.textContent = t.sendSub;
-
-          const nameLabel = document.querySelector('label[for="contactName"]');
-          if (nameLabel) nameLabel.textContent = t.nameLabel;
-          const nameInput = document.getElementById('contactName');
-          if (nameInput) nameInput.placeholder = t.namePh;
-
-          const emailLabel = document.querySelector('label[for="contactEmail"]');
-          if (emailLabel) emailLabel.textContent = t.emailLabel;
-          const emailInput = document.getElementById('contactEmail');
-          if (emailInput) emailInput.placeholder = t.emailPh;
-
-          const phoneLabel = document.querySelector('label[for="contactPhone"]');
-          if (phoneLabel) phoneLabel.textContent = t.phoneLabel;
-          const phoneInput = document.getElementById('contactPhone');
-          if (phoneInput) phoneInput.placeholder = t.phonePh;
-
-          const msgLabel = document.querySelector('label[for="contactMsg"]');
-          if (msgLabel) msgLabel.textContent = t.msgLabel;
-          const msgInput = document.getElementById('contactMsg');
-          if (msgInput) msgInput.placeholder = t.msgPh;
-
-          const submitBtn = document.querySelector('#contactForm .contact-submit-btn');
-          if (submitBtn) submitBtn.textContent = t.submitBtn;
-
-          const faqHeading = document.getElementById('faqHeading');
-          if (faqHeading) faqHeading.textContent = t.faqHeading;
-
-          document.querySelectorAll('#faqList .faq-item').forEach((item, idx) => {
-            const entry = t.faqs[idx];
-            if (!entry) return;
-            const qSpan = item.querySelector('.faq-trigger > span');
-            const aPanel = item.querySelector('.faq-panel');
-            if (qSpan) qSpan.textContent = entry.q;
-            if (aPanel) aPanel.textContent = entry.a;
-          });
-        }
-
-        applyContactPageLang();
-        setTimeout(applyContactPageLang, 80);
-
-        window.addEventListener('roomgo:langchange', () => {
-          applyContactPageLang();
-          setTimeout(applyContactPageLang, 50);
+      const tiltCard = document.getElementById('overviewTiltCard');
+      if (tiltCard && window.matchMedia('(pointer: fine)').matches) {
+        tiltCard.addEventListener('mousemove', (e) => {
+          const rect = tiltCard.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          tiltCard.style.transform = `perspective(1200px) rotateX(${(-y * 3.5).toFixed(2)}deg) rotateY(${(x * 3.5).toFixed(2)}deg) translateY(-4px)`;
         });
-
-        document.addEventListener('click', () => {
-          setTimeout(applyContactPageLang, 50);
+        tiltCard.addEventListener('mouseleave', () => {
+          tiltCard.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) translateY(0)';
         });
-
-        // FAQ 手风琴切换
-        document.querySelectorAll('.faq-trigger').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const item = btn.closest('.faq-item');
-            if (!item) return;
-            const isOpen = item.classList.toggle('is-open');
-            btn.setAttribute('aria-expanded', String(isOpen));
-          });
-        });
-
-        // 联系表单提交
-        const form = document.getElementById('contactForm');
-        if (form) {
-          form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const lang = getContactLang();
-            const t = CONTACT_I18N[lang] || CONTACT_I18N.en;
-            if (typeof window.showRoomGoDialog === 'function') {
-              window.showRoomGoDialog({ type: 'notice', message: t.sentMsg });
-            } else {
-              alert(t.sentMsg);
-            }
-            form.reset();
-          });
-        }
-      });
-    })();
+      }
+    });
   </script>
 </body>
 </html>
